@@ -426,7 +426,7 @@ function clientCareSection(homepage = false) {
 
 function aboutContent(route) {
   return intro("ABOUT 4u Digital", "You know your business. I’ll build the technology.",
-    "Work directly with the person designing and building your website, app, or software. I handle the screens people see, the systems behind them, and the work it takes to launch.",
+    "I’m a web design artist. I design and build websites, apps, and software, and you work directly with me from the first sketch to launch.",
     `<div class="page-actions">${bookingLink()}<a class="text-link" href="${local(route, "work/")}">Explore the projects <span aria-hidden="true">→</span></a></div>${bookingDestinationNote()}`) +
     `<section class="page-section"><h2>What I can build for you.</h2><p>From a portfolio or business website to an Apple app, a customer portal, or a tool for your team. We can connect accounts, shared records, and payments where they help.</p><a class="text-link" href="${local(route, "services/")}">Find the right service <span aria-hidden="true">→</span></a></section>` +
     `<section class="page-section"><h2>How we work together.</h2><ol class="page-list about-process"><li><strong>Talk through the idea.</strong> We’ll get clear on who will use it and what it needs to do.</li><li><strong>Agree on scope and price.</strong> You’ll know what’s included before I start.</li><li><strong>Review, launch, and hand over.</strong> See the work as it develops and get a clear plan for running it after launch.</li></ol></section>` +
@@ -580,8 +580,8 @@ function guidePage() {
 
 export async function generateSEO(output) {
   const home = { path: "/", title: "Website Design & Development | 4u Digital",
-    description: "Custom website design and development for businesses and individuals. View project examples, see starting prices, and work directly with the developer.",
-    modified: "2026-11-21",
+    description: "Work directly with a web design artist on your business website, online shop, or personal portfolio. See project examples and starting prices at 4u Digital.",
+    modified: "2026-11-27",
   };
   let html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   html = html.replace(/<head>[\s\S]*?<\/head>/, pageHead(home, true));
@@ -602,7 +602,7 @@ export async function generateSEO(output) {
   };
   const about = { path: "/about/", title: "About 4u Digital | Custom Technology for Your Business",
     description: "4u Digital builds custom apps, websites, and business software. Learn how an idea becomes a defined scope, working technology, and a launch plan.",
-    type: "AboutPage", modified: "2026-11-20", breadcrumbs: [{ name: "About 4u Digital", path: "/about/" }],
+    type: "AboutPage", modified: "2026-11-27", breadcrumbs: [{ name: "About 4u Digital", path: "/about/" }],
   };
   const contact = { path: "/contact/", title: "Discuss Your App, Website or Software Project | 4u Digital",
     description: "Contact 4u Digital about your website, app, or business software. Book your first video consultation through BriefBooth or email a project inquiry.",

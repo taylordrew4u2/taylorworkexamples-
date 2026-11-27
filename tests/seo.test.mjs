@@ -597,9 +597,14 @@ test("salon and restaurant services explain the business workflow and connect to
     assert.equal(sitemapDates.get(`/insights/${article.slug}/`), "2026-11-20",
       `${article.title}: the generated opening and navigation changed while the publication date remains unchanged`);
   }
-  const websiteSearchUpdates = new Set(["/", "/services/website-development/", "/new-york-city/"]);
+  const latestUpdates = new Map([
+    ["/", "2026-11-27"],
+    ["/about/", "2026-11-27"],
+    ["/services/website-development/", "2026-11-21"],
+    ["/new-york-city/", "2026-11-21"],
+  ]);
   for (const route of routes) {
-    const expectedModified = websiteSearchUpdates.has(route) ? "2026-11-21" : "2026-11-20";
+    const expectedModified = latestUpdates.get(route) ?? "2026-11-20";
     assert.equal(sitemapDates.get(route), expectedModified, `${route}: the modification date reflects its latest content change`);
   }
 });
