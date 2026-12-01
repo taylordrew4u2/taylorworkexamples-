@@ -25,6 +25,8 @@ for (const javaScriptEnabled of [true, false]) {
         const actions = hero.locator(".simple-actions");
         await expect(actions.getByRole("link")).toHaveCount(2);
         const booking = actions.locator("[data-booking-link]");
+        await expect(booking).toContainText("Book a consultation");
+        await expect(booking).toHaveClass(/button-dark/);
         await expect(booking).toHaveAttribute("href", bookingURL);
         await expect(booking).toHaveAttribute("target", "_blank");
         await expect(booking).toHaveAttribute("rel", /noopener/);

@@ -213,7 +213,7 @@ function bookingLink(className = "button button-dark") {
 }
 
 function bookingDestinationNote() {
-  return `<p class="booking-destination booking-destination-note">Online via BriefBooth (opens in a new tab). Requests are reviewed before confirmation.</p>`;
+  return `<p class="booking-destination booking-destination-note">Free 30-minute video consultation on Google Meet via BriefBooth (opens in a new tab). Requests are reviewed before confirmation.</p>`;
 }
 
 function faqBlock(title, faqs, id = "") {
@@ -631,7 +631,7 @@ export async function generateSEO(output) {
     { ...about, html: frame(about, aboutContent(about.path)) },
     { ...contact, html: frame(contact, intro("", "What would you like to build?",
       "Tell me what you’d like a website, app, or software to do. A rough idea is enough.",
-      `<div class="page-actions contact-options"><div>${bookingLink()}<p>Choose a time for a video consultation on BriefBooth (opens in a new tab). I’ll review your request before confirming.</p></div><div><a class="text-link" href="${local(contact.path, "project-brief/")}">Open project planner <span aria-hidden="true">→</span></a><p>Prefer to write? This optional form sends me your ideas and files. Use it before or after a call.</p></div></div>`) +
+      `<div class="page-actions contact-options"><div>${bookingLink()}<p>Free 30-minute video consultation on Google Meet via BriefBooth (opens in a new tab). I’ll review your request before confirming.</p></div><div><a class="text-link" href="${local(contact.path, "project-brief/")}">Open project planner <span aria-hidden="true">→</span></a><p>Prefer to write? This optional form sends me your ideas and files. Use it before or after a call.</p></div></div>`) +
       `<section class="page-section"><h2>A quick question first?</h2><p>Email ${inquiry("general", site.email, "", "text-link")}. A short description of what you need is enough.</p></section>` +
       `<section class="page-section"><h2>In-person consultations in NYC</h2><p>If you’re unsure what you need or the technology has to fit a specific space, we can arrange a visit in Manhattan, Brooklyn, or parts of Queens.</p><a class="text-link" href="${local(contact.path, "new-york-city/")}">About NYC consultations <span aria-hidden="true">→</span></a></section>` +
       `<section class="page-section existing-client-resource"><h2>Already working together?</h2><p>Use the <a class="text-link" href="${local(contact.path, "project-kickoff/")}">kickoff form</a> to record the agreed scope, approvals, and handover.</p></section>`) },
