@@ -399,11 +399,16 @@ for (const project of projects) {
       }
     }
 
-    const source = page.locator("#development").getByRole("link", {
-      name: `${project.title} ${project.codeAvailable === false ? "project repository" : "source code"} on GitHub`, exact: false,
-    });
-    await expect(source).toHaveAttribute("href", project.repoUrl);
-    await expect(source).toBeVisible();
+    if (project.repoUrl) {
+      const source = page.locator("#development").getByRole("link", {
+        name: `${project.title} ${project.codeAvailable === false ? "project repository" : "source code"} on GitHub`, exact: false,
+      });
+      await expect(source).toHaveAttribute("href", project.repoUrl);
+      await expect(source).toBeVisible();
+    } else {
+      await expect(page.locator("#development .project-source-link")).toHaveCount(0);
+      await expect(page.locator('.project-story-hero a[href="https://lovestorycinema.com/"]')).toBeVisible();
+    }
     await expect(page.locator("#development .project-technical")).not.toHaveAttribute("open");
     await page.locator("#development .project-technical > summary").click();
     if (project.notes) await expect(page.locator("#development")).toContainText(project.notes);
