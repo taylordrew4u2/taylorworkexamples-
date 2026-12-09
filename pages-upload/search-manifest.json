@@ -1,0 +1,281 @@
+{
+  "brand": "4u Digital",
+  "published": "2026-10-14",
+  "pages": [
+    {
+      "path": "/",
+      "title": "Website Design & Development | 4u Digital",
+      "description": "Work directly with a web design artist on your business website, online shop, or personal portfolio. See project examples and starting prices at 4u Digital."
+    },
+    {
+      "path": "/services/",
+      "title": "App, Website & Business Software Services | 4u Digital",
+      "description": "Custom website development, web applications, native apps, and business software by 4u Digital. Compare services and see real project examples."
+    },
+    {
+      "path": "/pricing/",
+      "title": "Website, App & Custom Software Pricing | 4u Digital",
+      "description": "See prices for custom websites, web apps, Apple apps, and business software from 4u Digital. Agree the full scope and price before building."
+    },
+    {
+      "path": "/services/website-development/",
+      "title": "Business & Personal Website Design | 4u Digital",
+      "description": "Website design and development for businesses and individuals: company websites, online shops, and personal portfolios. View examples and discuss your project."
+    },
+    {
+      "path": "/services/web-app-development/",
+      "title": "Web App Development for Business Workflows | 4u Digital",
+      "description": "Custom tools that work in a browser, including booking systems, customer portals, and shared team tools. See 4u Digital projects."
+    },
+    {
+      "path": "/services/app-development/",
+      "title": "iPhone, iPad & Mac App Development | 4u Digital",
+      "description": "Apps for iPhone, iPad, and Mac, including writing, scheduling, and desktop tools. Explore 4u Digital examples and discuss your app."
+    },
+    {
+      "path": "/services/custom-software-development/",
+      "title": "Custom Software Development for Your Business | 4u Digital",
+      "description": "Custom software for internal tools, document tasks, and connections between existing systems. See examples and discuss your project with 4u Digital."
+    },
+    {
+      "path": "/services/salon-booking-app-development/",
+      "title": "Custom Salon Booking Apps & Websites | 4u Digital",
+      "description": "Custom salon booking websites and apps for services, staff, appointment requests, and schedule management. Discuss your booking workflow with 4u Digital."
+    },
+    {
+      "path": "/services/restaurant-ordering-app-development/",
+      "title": "Custom Restaurant Ordering Apps & Websites | 4u Digital",
+      "description": "Custom restaurant ordering websites and apps for menus, pickup, staff order queues, and payment workflows. Plan your ordering system with 4u Digital."
+    },
+    {
+      "path": "/work/",
+      "title": "Website, App & Software Project Portfolio | 4u Digital",
+      "description": "See 15 selected 4u Digital software projects: websites, business web apps, native apps, and desktop tools. View original product images and development details."
+    },
+    {
+      "path": "/work/love-story-cinema/",
+      "title": "Love Story Cinema — Website | 4u Digital",
+      "description": "Explore real wedding films, read planning guides, and choose how to contact the filmmaker. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/pixelated-records/",
+      "title": "Pixelated Records — Website | 4u Digital",
+      "description": "Explore a record shop and bar through its rooms, menus, and venue information. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/freescript/",
+      "title": "FreeScript — Mac screenwriting application | 4u Digital",
+      "description": "Write your screenplay. FreeScript handles the formatting as you type. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/briefbooth/",
+      "title": "BriefBooth — Booking web application | 4u Digital",
+      "description": "Give clients one link to explain their needs and request a consultation. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/i-can-run-a-show/",
+      "title": "I Can Run A Show — Web application | 4u Digital",
+      "description": "Plan a live show, collect performer contracts, and run cues from your phone. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/bitbinder/",
+      "title": "The BitBinder — iOS app | 4u Digital",
+      "description": "An iPhone writing notebook for comedians to capture jokes and build a set. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/trip-handler/",
+      "title": "The Trip Handler — Web application | 4u Digital",
+      "description": "Organize a group trip, from guest approvals to meals, schedules, and shared expenses. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/bill-spilt/",
+      "title": "BillSpilt — Web application | 4u Digital",
+      "description": "Track roommate expenses and see who needs to pay whom. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/my-gig-calendar/",
+      "title": "My Gig Calendar — iOS app | 4u Digital",
+      "description": "Keep gigs organized and turn show details into a fan calendar and promotional flyers. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/micro-short-film-website/",
+      "title": "Micro-short Film Website — Website | 4u Digital",
+      "description": "Present a short film through artwork, festival recognition, and its cast and crew. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/nyc-open-mic-master-list/",
+      "title": "NYC Open Mic Master List — Directory web application | 4u Digital",
+      "description": "Find New York City open mics through a searchable map and directory, with reviewed source imports and host updates. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/open-micer-timer/",
+      "title": "Open Micer Timer — iOS app | 4u Digital",
+      "description": "Keep an open-mic set on time with a countdown and visual cue. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/pins-and-needles-comedy/",
+      "title": "Pins & Needles Comedy — Website | 4u Digital",
+      "description": "Promote a comedy show and connect audience submissions with producer controls. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/sobstage/",
+      "title": "SobStage — Desktop application | 4u Digital",
+      "description": "Record separate microphone tracks and listen to a shared mix in one desktop app. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/work/tlc-massage-wellness/",
+      "title": "TLC Massage Wellness — Website | 4u Digital",
+      "description": "Browse treatments, request a visit, and give the owner tools to manage the website. See the screens, workflows, and development details in the 4u Digital portfolio."
+    },
+    {
+      "path": "/guides/website-or-app/",
+      "title": "Website, Web App, or Software? A Practical Guide | 4u Digital",
+      "description": "Compare websites, web apps, native Apple apps, and custom software by the task, users, and device requirements. Find a practical starting point with 4u Digital."
+    },
+    {
+      "path": "/insights/",
+      "title": "Business Website, App & Software Guides | 4u Digital",
+      "description": "Practical website guides for salons, restaurants, and local shops, plus advice on pricing, comparing quotes, and planning apps or business software."
+    },
+    {
+      "path": "/insights/simple-business-website/",
+      "title": "What a Simple Business Website Needs | 4u Digital",
+      "description": "Need a straightforward business website? Start with clear services, useful photos, accurate details, and an easy way for customers to contact you."
+    },
+    {
+      "path": "/insights/one-page-vs-multi-page-website/",
+      "title": "One-Page vs Multi-Page Business Website | 4u Digital",
+      "description": "Decide whether your business needs one focused page or separate service pages, using the questions customers ask and the content you actually have."
+    },
+    {
+      "path": "/insights/salon-business-website/",
+      "title": "Simple Salon Business Websites | 4u Digital",
+      "description": "Plan a straightforward salon website with treatment details, genuine photos, team information, current opening hours, and your existing booking link."
+    },
+    {
+      "path": "/insights/restaurant-business-website/",
+      "title": "Simple Restaurant Business Websites | 4u Digital",
+      "description": "Plan a restaurant website with a readable menu, current hours, location, real food photos, and clear dine-in or takeout information for phone visitors."
+    },
+    {
+      "path": "/insights/local-shop-website/",
+      "title": "Simple Local Shop Websites | 4u Digital",
+      "description": "Give your local shop a clear website with current hours, location, genuine photos, an overview of what you stock, and easy contact details on a phone."
+    },
+    {
+      "path": "/insights/hourly-vs-fixed-price-development/",
+      "title": "Hourly vs Fixed-Price Development | 4u Digital",
+      "description": "Compare hourly, fixed-price, and retainer arrangements for a business website, including unclear scope, review points, and the work each can cover."
+    },
+    {
+      "path": "/insights/why-website-quotes-vary/",
+      "title": "Why Website Quotes Vary | 4u Digital",
+      "description": "Understand why website quotes differ by content, editing tools, forms, accounts, and launch work, then compare proposals against the same clear brief."
+    },
+    {
+      "path": "/insights/website-app-ongoing-costs/",
+      "title": "Website and App Ongoing Costs | 4u Digital",
+      "description": "Plan for domain renewals, hosting, business email, maintenance, and service accounts after launch, with clear ownership and responsibilities for each."
+    },
+    {
+      "path": "/insights/project-changes-and-pricing/",
+      "title": "Project Changes and Website Pricing | 4u Digital",
+      "description": "See how added pages, editing needs, and workflow changes affect website scope, and how a clear change discussion can keep project decisions practical."
+    },
+    {
+      "path": "/insights/custom-software-vs-existing-tools/",
+      "title": "Custom Software or Existing Tools? | 4u Digital",
+      "description": "Before commissioning custom software, check where your current tools fall short, what can connect, and who will look after the finished system."
+    },
+    {
+      "path": "/insights/what-to-bring-to-a-developer/",
+      "title": "What to Bring to a Developer | 4u Digital",
+      "description": "Prepare for a developer conversation with a real task, sample information, and a few decisions. You do not need a technical specification to begin."
+    },
+    {
+      "path": "/insights/client-portal-for-small-business/",
+      "title": "Planning a Small Business Client Portal | 4u Digital",
+      "description": "Consider a client portal around the information customers need, the actions they take, and who can access each record. Start with one useful task."
+    },
+    {
+      "path": "/insights/website-launch-checklist/",
+      "title": "A Practical Website Launch Checklist | 4u Digital",
+      "description": "Review your website before launch by following a customer task, checking contact routes, and agreeing access, content updates, and handover details."
+    },
+    {
+      "path": "/insights/freelance-developer-vs-agency/",
+      "title": "Freelance Developer vs Agency: Choosing a Fit | 4u Digital",
+      "description": "Compare a direct developer relationship with an agency team by communication, scope, specialist needs, and ongoing responsibilities."
+    },
+    {
+      "path": "/insights/diy-vs-custom-website/",
+      "title": "DIY Website vs Custom Development: When to Build | 4u Digital",
+      "description": "A website builder can suit basic business information. Learn when editing needs, bookings, permissions, or connected workflows justify custom development."
+    },
+    {
+      "path": "/insights/salon-booking-website/",
+      "title": "Planning a Salon Booking Website | 4u Digital",
+      "description": "Plan salon services, staff, appointment durations, requests, confirmations, and optional reminders or deposits before choosing a booking website build."
+    },
+    {
+      "path": "/insights/restaurant-ordering-app/",
+      "title": "Planning a Restaurant Ordering App | 4u Digital",
+      "description": "Define menu options, pickup or delivery, order acceptance, staff handling, payments, and POS access before building a restaurant ordering app."
+    },
+    {
+      "path": "/insights/spreadsheet-to-business-software/",
+      "title": "From Spreadsheet to Business Software | 4u Digital",
+      "description": "Plan shared records, permissions, review steps, imports, and exports before replacing a spreadsheet with custom business software."
+    },
+    {
+      "path": "/insights/first-version-app-features/",
+      "title": "Planning First-Version App Features and MVP Scope | 4u Digital",
+      "description": "Define an app's first useful task, users, accounts, payments, review criteria, and maintenance responsibilities before adding more features."
+    },
+    {
+      "path": "/new-york-city/",
+      "title": "Website Design & Development in NYC | 4u Digital",
+      "description": "Custom website design and development for NYC businesses and individuals. Start online; visits in Manhattan, Brooklyn, and parts of Queens by arrangement."
+    },
+    {
+      "path": "/offer/",
+      "title": "Website Offer for New York City Businesses | 4u Digital",
+      "description": "A custom website for $1,500, or $3,000 with booking or ordering built in, for the first ten eligible New York City business projects agreed by November 30, 2026. Subject to scope and capacity; the code is yours."
+    },
+    {
+      "path": "/project-kickoff/",
+      "title": "Project Kickoff Checklist | 4u Digital",
+      "description": "Plan your 4u Digital project after consultation: first-version scope, approvals, assets, account access, and a clear handover before building."
+    },
+    {
+      "path": "/project-brief/",
+      "title": "Plan Your Website, App or Software Project | 4u Digital",
+      "description": "A guided project brief for your website, app or custom software. Explore features, colors, content and workflows, upload references, and send your ideas to 4u Digital."
+    },
+    {
+      "path": "/privacy/",
+      "title": "Privacy Policy | 4u Digital",
+      "description": "How TaylorDrew4u LLC, operating as 4u Digital, handles project inquiries, private planner answers and uploads, device drafts, and consultation links."
+    },
+    {
+      "path": "/terms/",
+      "title": "Website Terms | 4u Digital",
+      "description": "How to use the 4u Digital website, share a project idea, and understand the difference between an inquiry and agreed client work."
+    },
+    {
+      "path": "/guarantee/",
+      "title": "Guarantee, Refunds & Support | 4u Digital",
+      "description": "The existing 4u Digital 30-day money-back guarantee after launch, included reasonable changes, optional support, code ownership, and website-offer benefits."
+    },
+    {
+      "path": "/about/",
+      "title": "About 4u Digital | Custom Technology for Your Business",
+      "description": "4u Digital builds custom apps, websites, and business software. Learn how an idea becomes a defined scope, working technology, and a launch plan."
+    },
+    {
+      "path": "/contact/",
+      "title": "Discuss Your App, Website or Software Project | 4u Digital",
+      "description": "Contact 4u Digital about your website, app, or business software. Book your first video consultation through BriefBooth or email a project inquiry."
+    }
+  ]
+}
