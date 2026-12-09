@@ -1,6 +1,11 @@
-// Capabilities reflect the selected personal projects. Business uses are
+// Capabilities reflect the selected projects. Business uses are
 // illustrative starting points for a new build, not client work or results.
 export const projectClientUses = {
+  LoveStoryCinema: {
+    capabilities: ["Adaptive film playback", "Contact preferences", "Private request dashboard"],
+    businessUse: "A photographer or another service business could combine a visual portfolio, searchable guidance, and contact preferences with a private request workspace. This is an illustrative comparable need.",
+    serviceSlug: "website-development",
+  },
   "pixelatedrecordsnyc-old-layout": {
     capabilities: ["Photo-led navigation", "Readable menus", "Owner content controls"],
     businessUse: "A shop, bar, or other local venue could present its space, menus, and information through a photographic website that staff can update. This is an illustrative comparable need, not a claim of commissioned client work.",

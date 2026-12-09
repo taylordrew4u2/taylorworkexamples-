@@ -142,7 +142,7 @@ for (const javaScriptEnabled of [true, false]) {
         await expect(evidence.locator(".range-apps > li")).toHaveCount(3);
         const disclosure = hiring.locator(".portfolio-disclosure");
         await expect(disclosure).toHaveCount(1);
-        await expect(disclosure).toContainText(/selected personal projects/i);
+        await expect(disclosure).toContainText(/selected projects/i);
         await expect(disclosure).toContainText(/custom code.*100% yours/i);
         await expect(disclosure).toContainText(/unless you give permission/i);
         await expectDirectBooking(hiring.locator("[data-booking-link]"));

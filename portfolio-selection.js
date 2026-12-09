@@ -1,5 +1,6 @@
 // Curated public portfolio. Repository inventory is evidence, not an automatic publishing list.
 export const portfolioProjectIds = [
+  "LoveStoryCinema",
   "pixelatedrecordsnyc-old-layout",
   "FreeScript",
   "Showrunner-ICanRunAShow",

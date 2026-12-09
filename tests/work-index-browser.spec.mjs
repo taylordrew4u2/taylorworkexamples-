@@ -63,7 +63,7 @@ test("clients can search the capability and illustrative business context as wel
   await page.goto("/work/");
   await filterToggle(page).click();
   const search = page.getByRole("searchbox", { name: "Search projects", exact: true });
-  for (const [query, id] of [["Repayment planning", "Bill-Spilt"], ["suppliers", "nycstandupopenmicmaster"]]) {
+  for (const [query, id] of [["Love Story Cinema", "LoveStoryCinema"], ["Repayment planning", "Bill-Spilt"], ["suppliers", "nycstandupopenmicmaster"]]) {
     await search.fill(query);
     await expectResults(page, projects.filter((project) => project.id === id));
     const card = page.locator(`.seo-project-card[data-project-id="${id}"]`);

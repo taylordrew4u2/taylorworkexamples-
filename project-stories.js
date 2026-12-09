@@ -1,6 +1,14 @@
 // Client-facing explanations of the existing catalog workflows.
 // Each description matches the workflow heading at the same index in projects.js.
 export const projectStories = {
+  LoveStoryCinema: {
+    audience: "Couples looking for a wedding filmmaker and the studio managing consultation requests",
+    workflowDescriptions: [
+      "Preview two real wedding films on a phone or desktop, then open adaptive playback to watch the full stories.",
+      "Search 142 FAQs or browse 100 guides, then request contact by video, phone, text, or email.",
+      "Review requests in the private dashboard, confirm call details, and keep working notes separate from the couple’s request status.",
+    ],
+  },
   "pixelatedrecordsnyc-old-layout": {
     audience: "venue visitors and the staff who update the website",
     workflowDescriptions: [

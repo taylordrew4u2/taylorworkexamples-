@@ -1,5 +1,7 @@
 # Portfolio preferences
 
+- On December 9, 2026 the owner explicitly added **Love Story Cinema** at `/work/love-story-cinema/`, linking to `https://lovestorycinema.com/`. This is an approved live-site exception to the public-repository requirement and prior fourteen-project selection. Do not create a source link or imply its private application code is public. Use genuine desktop/mobile captures and its original logo. Keep the existing three homepage previews unchanged, and do not claim measured conversion or search-ranking results, active consultation email alerts, or absolute download prevention.
+
 - Never use emojis in site copy, interface controls, custom graphics, or client-facing writing. Keep original project artwork unchanged.
 - Use **4u Digital** as the independent public business brand, with exact casing. Do not add personal owner credits, a Taylor Drew biography, or stand-up promotion. GitHub profile and project source links are permitted. Exclude the personal stand-up website (`taylordrewwebsite`) from published portfolio pages and data. The primary public address is **https://customtechbuilt4u.com/**.
 - Use **admin@customtechbuilt4u.com** for all 4u Digital business email communication, portfolio contact links, inquiry drafts, clipboard content, and structured metadata.

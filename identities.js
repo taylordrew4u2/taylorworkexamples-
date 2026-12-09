@@ -1,5 +1,20 @@
 // Genuine product icons and client-facing explanations. BriefBooth verified October 19, 2026.
 export const projectIdentities = {
+  LoveStoryCinema: {
+    purpose: "Explore real wedding films, read planning guides, and choose how to contact the filmmaker.",
+    workflows: [
+      "Explore the wedding films",
+      "Choose how to connect",
+      "Review consultation requests",
+    ],
+    previewContext: "Live website · Captured December 9, 2026",
+    icon: "./assets/love-story-cinema/logo.png",
+    iconWidth: 1451,
+    iconHeight: 1084,
+    iconSource: "https://lovestorycinema.com/assets/love-story-cinema-logo.png",
+    iconKind: "brand-mark",
+    iconNotes: "Original Love Story Cinema logo downloaded from the public website on December 9, 2026. Full canvas, original colors, transparency, and proportions preserved.",
+  },
   "pixelatedrecordsnyc-old-layout": {
     purpose: "Explore a record shop and bar through its rooms, menus, and venue information.",
     workflows: [

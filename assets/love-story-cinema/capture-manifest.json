@@ -1,0 +1,173 @@
+{
+  "project": "Love Story Cinema",
+  "sourceOrigin": "https://lovestorycinema.com",
+  "captureStartedAt": "2026-12-09T18:47:14.780Z",
+  "method": {
+    "automation": "Project @playwright/test",
+    "browserEngine": "Chromium",
+    "browserVersion": "156.0.8078.79",
+    "deviceScaleFactor": 1,
+    "reducedMotion": "reduce",
+    "fullPage": false,
+    "imageEncoding": "Browser PNG converted to lossless WebP with verified identical decoded pixels; no resizing, color changes, retouching, or added overlays",
+    "formsSubmitted": false,
+    "privateDataEntered": false
+  },
+  "captures": [
+    {
+      "file": "home-desktop.webp",
+      "requestedUrl": "https://lovestorycinema.com/",
+      "finalUrl": "https://lovestorycinema.com/",
+      "capturedAt": "2026-12-09T18:47:17.218Z",
+      "httpStatus": 200,
+      "pageTitle": "NYC Wedding Videographer | Love Story Cinema",
+      "width": 1440,
+      "height": 1000,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "mobileEmulation": "none",
+      "state": "Initial top-of-page viewport",
+      "documentState": {
+        "scrollX": 0,
+        "scrollY": 0,
+        "fonts": "loaded",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "dialogOpen": false,
+        "allImagesLoaded": true,
+        "videosPlaying": 0
+      },
+      "format": "webp",
+      "bytes": 128218,
+      "sha256": "831d680bb5a00b2c3ac017aaa78470a14c203bef3fb6cf7f5535425770ad1db4",
+      "losslessPixelRoundtripVerified": true
+    },
+    {
+      "file": "home-mobile.webp",
+      "requestedUrl": "https://lovestorycinema.com/",
+      "finalUrl": "https://lovestorycinema.com/",
+      "capturedAt": "2026-12-09T18:47:19.604Z",
+      "httpStatus": 200,
+      "pageTitle": "NYC Wedding Videographer | Love Story Cinema",
+      "width": 390,
+      "height": 844,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mobileEmulation": "iPhone13 viewport/touch/user agent in Chromium",
+      "state": "Initial top-of-page viewport",
+      "documentState": {
+        "scrollX": 0,
+        "scrollY": 0,
+        "fonts": "loaded",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "dialogOpen": false,
+        "allImagesLoaded": true,
+        "videosPlaying": 0
+      },
+      "format": "webp",
+      "bytes": 44994,
+      "sha256": "12d7f472ee6e71e3974eb1ebc8dbb07e2cec5d774b56919931e785d877c34eb2",
+      "losslessPixelRoundtripVerified": true
+    },
+    {
+      "file": "contact-desktop.webp",
+      "requestedUrl": "https://lovestorycinema.com/",
+      "finalUrl": "https://lovestorycinema.com/",
+      "capturedAt": "2026-12-09T18:47:21.604Z",
+      "httpStatus": 200,
+      "pageTitle": "NYC Wedding Videographer | Love Story Cinema",
+      "width": 1440,
+      "height": 1000,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "mobileEmulation": "none",
+      "state": "Homepage communication chooser open, no selection or personal input",
+      "documentState": {
+        "scrollX": 0,
+        "scrollY": 0,
+        "fonts": "loaded",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "dialogOpen": true,
+        "allImagesLoaded": true,
+        "videosPlaying": 0
+      },
+      "format": "webp",
+      "bytes": 109278,
+      "sha256": "eece5d40c12cad4662527b7c946f3bfef97bc981889eff0ffe665ab39b669dba",
+      "losslessPixelRoundtripVerified": true
+    },
+    {
+      "file": "journal-desktop.webp",
+      "requestedUrl": "https://lovestorycinema.com/journal/",
+      "finalUrl": "https://lovestorycinema.com/journal/",
+      "capturedAt": "2026-12-09T18:47:23.859Z",
+      "httpStatus": 200,
+      "pageTitle": "NYC Wedding Videographer Guides | Love Story Cinema",
+      "width": 1440,
+      "height": 1000,
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "mobileEmulation": "none",
+      "state": "Initial top-of-page viewport",
+      "documentState": {
+        "scrollX": 0,
+        "scrollY": 0,
+        "fonts": "loaded",
+        "viewport": {
+          "width": 1440,
+          "height": 1000
+        },
+        "dialogOpen": false,
+        "allImagesLoaded": true,
+        "videosPlaying": 0
+      },
+      "format": "webp",
+      "bytes": 36140,
+      "sha256": "a5fb3ae1716df1f21e169b274b4141820569a14786b529b20863080aebf648d8",
+      "losslessPixelRoundtripVerified": true
+    }
+  ],
+  "logo": {
+    "file": "logo.png",
+    "sourceUrl": "https://lovestorycinema.com/assets/love-story-cinema-logo.png",
+    "finalUrl": "https://lovestorycinema.com/assets/love-story-cinema-logo.png",
+    "fetchedAt": "2026-12-09T18:47:17.984Z",
+    "httpStatus": 200,
+    "contentType": "image/png",
+    "etag": "\"941e02357545bd6e02aca320b04610f3-ssl\"",
+    "width": 1451,
+    "height": 1084,
+    "bytes": 175161,
+    "sha256": "6471febff72ab445b14386d0731f1835bccdc124febf0d1567e59c4803831444",
+    "downloadMethod": "Unmodified original PNG HTTP response body through Chromium",
+    "byteForByteDownloadVerified": true,
+    "transformed": false
+  },
+  "verification": {
+    "visualReviewComplete": true,
+    "allFontsAndImagesLoaded": true,
+    "allCaptureDimensionsVerified": true,
+    "allWebpPixelsMatchOriginalBrowserCaptures": true,
+    "scriptErrors": [],
+    "blockedWriteAttempts": [],
+    "visuallyReviewedAt": "2026-12-09T18:48:30.639Z",
+    "visualReview": "Reviewed all four final viewport captures: original ivory/black/white UI, loaded fonts and film stills, correct mobile arrangement, all four chooser methods, and journal opening. Original transparent black logo inspected on a white browser background without modifying logo.png."
+  },
+  "captureCompletedAt": "2026-12-09T18:47:24.036Z"
+}

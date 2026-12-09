@@ -5,7 +5,7 @@ import { projectClientUses } from "../content/project-client-uses.js";
 import { projectBuildCare } from "../content/project-build-care.js";
 import { bookingURL } from "../booking.js";
 
-const representatives = ["BriefBooth.com", "The-Bit-Binder", "micro-short-website", "usbmic"]
+const representatives = ["LoveStoryCinema", "BriefBooth.com", "The-Bit-Binder", "micro-short-website", "usbmic"]
   .map((id) => projects.find((project) => project.id === id));
 
 async function expectTapTarget(link, width) {
@@ -47,7 +47,7 @@ for (const javaScriptEnabled of [true, false]) {
           const hero = page.locator(".project-story-hero");
           await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName(project.title);
           await expect(hero.locator(".page-lead")).toHaveText(project.purpose);
-          await expect(hero.locator(".project-personal-note")).toHaveText("Selected personal project");
+          await expect(hero.locator(".project-personal-note")).toHaveText(project.portfolioLabel || "Selected personal project");
           await expect(page.locator("#overview .project-quick-capabilities li")).toHaveText(context.capabilities);
           await expect(hero.locator(".project-quick-capabilities")).toHaveCount(0);
           const coverTop = await page.locator("#project-cover").evaluate((element) => element.getBoundingClientRect().top + scrollY);
@@ -59,7 +59,8 @@ for (const javaScriptEnabled of [true, false]) {
           await expect(extraFeatures).toHaveAttribute("open", "");
           await expect(extraFeatures.locator(".project-quick-capabilities")).toBeVisible();
           const status = hero.locator(".project-release-status");
-          if (project.demoLabel === "App Store") await expect(status).toHaveText("On the App Store");
+          if (project.releaseStatus) await expect(status).toHaveText(project.releaseStatus);
+          else if (project.demoLabel === "App Store") await expect(status).toHaveText("On the App Store");
           else if (project.id === "usbmic") {
             await expect(status).toHaveText("Release candidate");
             await expect(hero.locator(".project-release-note")).toContainText(/physical[- ]microphone.*pending|pending.*physical[- ]microphone/i);
@@ -67,10 +68,14 @@ for (const javaScriptEnabled of [true, false]) {
 
           const actions = hero.locator(".page-actions");
           await expect(actions.locator("[data-booking-link]")).toHaveCount(0);
-          await expect(actions.locator("a")).toHaveCount(project.demoUrl ? 2 : 1);
-          const source = actions.locator(`a[href="${project.repoUrl}"]`);
-          await expect(source).toHaveText(project.codeAvailable === false ? /Project repository/ : /Source code/);
-          await expectTapTarget(source, width);
+          await expect(actions.locator("a")).toHaveCount(Number(Boolean(project.demoUrl)) + Number(Boolean(project.repoUrl)));
+          if (project.repoUrl) {
+            const source = actions.locator(`a[href="${project.repoUrl}"]`);
+            await expect(source).toHaveText(project.codeAvailable === false ? /Project repository/ : /Source code/);
+            await expectTapTarget(source, width);
+          } else {
+            await expect(actions.locator('a[href="null"], a[href="undefined"]')).toHaveCount(0);
+          }
           for (const action of await actions.locator("a").all()) {
             await expect(action).toHaveAttribute("target", "_blank");
             await expect(action).toHaveAttribute("rel", /noopener/);

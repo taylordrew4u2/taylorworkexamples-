@@ -438,6 +438,7 @@ export const guide = {
 };
 
 export const projectSlugs = {
+  LoveStoryCinema: "love-story-cinema",
   "pixelatedrecordsnyc-old-layout": "pixelated-records",
   FreeScript: "freescript",
   "BriefBooth.com": "briefbooth",

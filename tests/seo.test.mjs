@@ -100,10 +100,10 @@ test("revised prices stay consistent across all public pages and structured offe
 });
 
 test("the sitemap indexes exactly the public service, project, guide, and business pages", async () => {
-  assert.equal(projects.length, 14);
+  assert.equal(projects.length, 15);
   assert.equal(articles.length, 19);
   assert.equal(services.length, 6);
-  assert.equal(routes.length, 54);
+  assert.equal(routes.length, 55);
   assert.equal(site.origin, origin);
   assert.equal(new Set(routes).size, routes.length);
   const xml = await readFile(path.join(output, "sitemap.xml"), "utf8");
@@ -489,7 +489,8 @@ test("project and service content is crawlable in production HTML before JavaScr
     const html = documents.get(route);
     assert.equal(h1s(html)[0], project.title);
     assert.ok(text(html).includes(project.purpose));
-    assert.ok(tags(html, "a").some((tag) => tag.href === project.repoUrl), `${project.title}: allowed GitHub source link`);
+    if (project.repoUrl) assert.ok(tags(html, "a").some((tag) => tag.href === project.repoUrl), `${project.title}: allowed GitHub source link`);
+    else assert.doesNotMatch(html, /href="(?:null|undefined)"/);
     for (const workflow of project.workflows) assert.ok(text(html).includes(workflow));
   }
   for (const service of services) {
@@ -598,6 +599,8 @@ test("salon and restaurant services explain the business workflow and connect to
       `${article.title}: the generated opening and navigation changed while the publication date remains unchanged`);
   }
   const latestUpdates = new Map([
+    ["/work/", "2026-12-09"],
+    ["/work/love-story-cinema/", "2026-12-09"],
     ["/", "2026-11-27"],
     ["/about/", "2026-11-27"],
     ["/services/website-development/", "2026-11-21"],
@@ -815,7 +818,7 @@ test("minimal project stories preserve original workflows, optional technical co
       assert.ok(text(technical[2]).includes(original), `${project.title}: optional technical details retain the original evidence`);
     }
     const source = tags(html, "a").find((tag) => tag.class?.split(/\s+/).includes("project-source-link"));
-    assert.equal(source?.href, project.repoUrl, `${project.title}: source remains directly accessible outside optional details`);
+    assert.equal(source?.href || null, project.repoUrl, `${project.title}: genuine public source links remain directly accessible`);
     if (project.demoUrl) assert.ok(tags(html, "a").some((tag) => tag.href === project.demoUrl),
       `${project.title}: its real live or app destination is retained`);
   }
@@ -1048,7 +1051,7 @@ test("immutable caching applies only to content-versioned assets and keeps one c
   }
 });
 
-test("published pages, data, routes, and assets contain only the fourteen selected projects", async () => {
+test("published pages, data, routes, and assets contain only the fifteen selected projects", async () => {
   const excludedIds = ["Role-Call", "bleepkit", "dictype", "vlognudge", "taylordrewwebsite"];
   const excludedProjects = auditedProjects.filter((project) => excludedIds.includes(project.id));
   assert.equal(excludedProjects.length, 5, "Unselected projects still exist in the internal audited inventory");
@@ -1079,7 +1082,7 @@ test("published pages, data, routes, and assets contain only the fourteen select
   }
   const publicModule = await readFile(path.join(output, "public-projects.js"), "utf8");
   for (const project of projects) {
-    assert.ok(publicModule.includes(project.repoUrl), `${project.title}: GitHub source remains public`);
+    if (project.repoUrl) assert.ok(publicModule.includes(project.repoUrl), `${project.title}: GitHub source remains public`);
   }
   for (const [route, html] of documents) {
     for (const link of tags(html, "a").filter((tag) => tag.href?.startsWith("mailto:"))) {

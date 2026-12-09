@@ -2,12 +2,80 @@ import { projectVisuals } from "./visuals.js?v=29";
 import { projectIdentities } from "./identities.js?v=29";
 import { publicRepositories, repositoryVerifiedAt } from "./repository-state.js?v=29";
 
-// The public GitHub snapshot determines which projects are listed.
+// The public GitHub snapshot determines which projects are listed, alongside
+// the owner-approved Love Story Cinema live-site exception.
 // Source links and screenshot provenance stay alongside each project.
 export const email = "admin@customtechbuilt4u.com";
 
 // experiment marks focused utilities and development projects for the tools filter.
 export const projects = [
+  {
+    id: "LoveStoryCinema",
+    title: "Love Story Cinema",
+    category: "web",
+    projectType: "Website",
+    portfolioLabel: "Selected website build",
+    summary:
+      "A mobile-first wedding-film website with real film previews, adaptive playback, planning guides, and a protected consultation workspace.",
+    stack: ["HTML", "CSS", "JavaScript", "Node.js", "Netlify", "PostgreSQL"],
+    features: [
+      "Two full-length wedding films with adaptive HLS playback",
+      "Animated film previews with reduced-motion and still-image fallbacks",
+      "Video, phone, text, and email contact preferences",
+      "Protected consultation management and private meeting notes",
+      "Searchable FAQs and 100 interlinked wedding-planning guides",
+    ],
+    repoUrl: null,
+    codeAvailable: false,
+    demoUrl: "https://lovestorycinema.com/",
+    demoLabel: "Live site",
+    image: "./assets/love-story-cinema/home-desktop.webp",
+    imageAlt:
+      "Love Story Cinema homepage introducing its wedding films with previews of Haley and Dylan and Gabriella and Joseph.",
+    portrait: false,
+    tone: "dark",
+    badge: "LIVE WEBSITE",
+    releaseStatus: "Live website",
+    experiment: false,
+    modified: "2026-12-09",
+    sources: [
+      "https://lovestorycinema.com/",
+      "https://lovestorycinema.com/",
+      "https://lovestorycinema.com/journal/",
+      "https://lovestorycinema.com/faq",
+    ],
+    clientSummary:
+      "Help couples explore the films and choose how to contact the filmmaker.",
+    demonstrates: [
+      "Responsive film-led website design",
+      "Adaptive video playback",
+      "Public contact and protected management workflows",
+      "Searchable static publishing",
+    ],
+    challenge:
+      "Show the filmmaker’s work clearly on phones while making the next conversation easy to request.",
+    build:
+      "A responsive website with two real wedding films, motion-aware previews, adaptive playback, a searchable journal and FAQ, and a protected consultation workspace.",
+    highlights: [
+      {
+        title: "Explore the films",
+        text: "Preview both wedding stories and open either full-length film from the homepage.",
+        source: "https://lovestorycinema.com/",
+      },
+      {
+        title: "Choose how to connect",
+        text: "Request a video or phone conversation, or choose text or email for an asynchronous reply.",
+        source: "https://lovestorycinema.com/",
+      },
+      {
+        title: "Find planning answers",
+        text: "Search the FAQs or browse 100 interlinked wedding-film planning guides.",
+        source: "https://lovestorycinema.com/journal/",
+      },
+    ],
+    notes:
+      "Live website captures from December 9, 2026 preserve the original interface, supplied wedding footage, and logo. Contact requests are reviewed manually; preferred times are not instantly confirmed appointments. No private consultation records are shown, and no public source repository is linked.",
+  },
   {
     id: "pixelatedrecordsnyc-old-layout",
     title: "Pixelated Records",
@@ -1023,7 +1091,7 @@ export const projects = [
       "https://github.com/taylordrew4u2/vlognudge/blob/main/README.md",
     ],
   },
-].filter((project) => Object.hasOwn(publicRepositories, project.id));
+].filter((project) => Object.hasOwn(publicRepositories, project.id) || project.id === "LoveStoryCinema");
 
 // Keep visual evidence separate from the project copy and merge it into canonical entries.
 for (const project of projects) {
@@ -1038,10 +1106,10 @@ for (const project of projects) {
   project.sources = [...new Set([...project.sources, ...visualSources, project.iconSource].filter(Boolean))];
 }
 
-// Attach verified public repository status to the visible catalog.
+// Attach verified public repository status when a repository is available.
 for (const project of projects) {
   const repository = publicRepositories[project.id];
-  project.repositoryVerifiedAt = repository?.verifiedAt || repositoryVerifiedAt;
+  project.repositoryVerifiedAt = repository?.verifiedAt || (repository ? repositoryVerifiedAt : null);
   project.sourceAvailable = Boolean(repository);
   project.repositoryArchived = repository?.archived || false;
   project.repositoryHead = repository?.headSha || null;
@@ -1049,7 +1117,7 @@ for (const project of projects) {
   project.documentationUrl = repository
     ? `${repository.repoUrl}${repository.readmeAvailable ? "#readme" : ""}`
     : null;
-  if (repository.archived) {
+  if (repository?.archived) {
     project.notes = [project.notes, "The source repository is archived; this remains a completed work example."].filter(Boolean).join(" ");
   }
 }
