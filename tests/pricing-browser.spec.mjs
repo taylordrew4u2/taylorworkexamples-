@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { pricing } from "../content/pricing.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
 async function expectTapTarget(locator, width) {
   await expect(locator).toBeVisible();
@@ -36,7 +36,7 @@ for (const javaScriptEnabled of [true, false]) {
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(pricing.heading);
         await expect(page.locator(".pricing-card")).toHaveCount(6);
         await expect(page.locator(".pricing-amount").first()).toBeInViewport({ ratio: 1 });
-        const amounts = [/^\$1,500$/, /^\$3,000$/, /^From\s+\$4,500$/, /^From\s+\$6,000$/, /^From\s+\$4,500$/, /^\$75\s*\/hour$/];
+        const amounts = [/^\$300$/, /^\$600$/, /^From\s+\$900$/, /^From\s+\$1,200$/, /^From\s+\$900$/, /^\$25\s*\/hour$/];
         for (const [index, entry] of pricing.entries.entries()) {
           const card = page.locator(`[data-pricing-id="${entry.id}"]`);
           await expect(card.locator("h2")).toHaveText(entry.title);
@@ -75,26 +75,12 @@ for (const javaScriptEnabled of [true, false]) {
         await footerPricing.focus();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(/\/pricing\/$/);
-        const booking = page.locator("main [data-booking-link]");
+        const booking = page.locator("main [data-consultation-link]");
         await expect(booking).toHaveCount(1);
         await expectTapTarget(booking, width);
-        await expect(booking).toHaveAttribute("href", bookingURL);
-        await expect(booking).toHaveAttribute("target", "_blank");
-        await expect(booking).toHaveAttribute("rel", /\bnoopener\b/);
-        await expect(booking).toHaveAttribute("rel", /\bnoreferrer\b/);
-        await expect(page.locator(".pricing-closing .booking-destination")).toContainText("Requests are reviewed before confirmation.");
-        // Stub the external destination; never submit a real consultation request.
-        await page.context().route(bookingURL, route => route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>Booking handoff test</title><h1>Booking handoff test</h1>" }));
-        await booking.focus();
-        const pendingPopup = page.waitForEvent("popup");
-        await page.keyboard.press("Enter");
-        const popup = await pendingPopup;
-        try {
-          await expect(popup).toHaveURL(bookingURL);
-          await expect(page).toHaveURL(/\/pricing\/$/);
-        } finally {
-          await popup.close();
-        }
+        await expectConsultationLink(booking);
+        await expect(page.locator(".pricing-closing .booking-destination")).toContainText(/phone, Zoom, email, or text/);
+        await followConsultationLink(page, booking);
       });
     }
   });

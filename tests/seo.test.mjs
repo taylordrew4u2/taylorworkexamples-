@@ -13,7 +13,7 @@ import { site, services, projectSlugs } from "../seo-content.js";
 import { articles, articleTopics } from "../seo-articles.js";
 import { clientTestimonials } from "../content/client-testimonials.js";
 import { localConsultation } from "../seo-local.js";
-import { bookingURL } from "../booking.js";
+import { bookingURL, consultationURL } from "../booking.js";
 import { projectClientUses } from "../content/project-client-uses.js";
 import { projectBuildCare } from "../content/project-build-care.js";
 import { clientCare } from "../client-care.js";
@@ -38,7 +38,7 @@ const decode = (value = "") => value.replace(/&#(x[\da-f]+|\d+);/gi, (_, code) =
 const attributes = (tag) => {
   const result = Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(["'])([\s\S]*?)\2/g)]
     .map(([, name, , value]) => [name.toLowerCase(), decode(value)]));
-  if (/\sdata-booking-link(?=\s|=|>)/i.test(tag)) result["data-booking-link"] ??= "";
+  if (/\sdata-consultation-link(?=\s|=|>)/i.test(tag)) result["data-consultation-link"] ??= "";
   return result;
 };
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, "gi"))].map(([tag]) => attributes(tag));
@@ -84,18 +84,20 @@ before(async () => {
 
 test("revised prices stay consistent across all public pages and structured offers", () => {
   for (const [route, html] of documents) {
-    assert.doesNotMatch(html, /\$(?:1,200|1,900|3,750|4,750|190\b|475\b|575\b|950\b|9\.50\b|4\.75\b|70(?:\D|$)|35\/hour)/, `${route}: no superseded development prices`);
+    assert.doesNotMatch(html, /\$(?:1,900|3,750|4,750|190\b|475\b|575\b|950\b|9\.50\b|4\.75\b|70(?:\D|$)|35\/hour)/, `${route}: no superseded development prices`);
   }
   const offer = documents.get("/offer/");
-  assert.match(text(offer), /A website you own, for \$1,500\./);
-  assert.match(text(offer), /WEBSITE \+ BOOKING OR ORDERING \$3,000/);
+  assert.match(text(offer), /A website you own, for \$300\./);
+  assert.match(text(offer), /WEBSITE \+ BOOKING OR ORDERING \$600/);
   const structuredOffer = schemaNodes(offer).find(node => hasType(node, "Service"))?.offers;
   assert.ok(structuredOffer, "the website has a structured offer");
-  assert.equal(Number(structuredOffer.price), 1500);
+  assert.equal(Number(structuredOffer.price), 300);
   assert.equal(structuredOffer.priceCurrency, "USD");
+  assert.equal(structuredOffer.validThrough, undefined);
+  assert.doesNotMatch(offer, /first (?:ten|10) eligible|November 30|2026-11-30/i);
   const visiblePricing = text(documents.get("/pricing/"));
-  assert.match(visiblePricing, /Additional work \$75\s*\/hour/);
-  assert.match(visiblePricing, /additional changes \$37\.50\/hour/);
+  assert.match(visiblePricing, /Additional work \$25\s*\/hour/);
+  assert.match(visiblePricing, /additional changes \$12\.50\/hour/);
   assert.doesNotMatch(visiblePricing, /Additional work \$10\s*\/hour/);
 });
 
@@ -148,13 +150,13 @@ test("pricing publishes the six scoped budgets, original commitments, and one co
     const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(entry.amount) ? 0 : 2, maximumFractionDigits: 2 }).format(entry.amount);
     for (const value of [entry.title, entry.summary, amount, ...entry.includes]) assert.ok(content.includes(value), `${entry.title}: ${value}`);
     assert.equal(content.includes("From "), entry.kind === "starting-budget");
-    assert.equal(content.includes("Limited NYC website offer"), entry.kind === "nyc-offer");
+    assert.equal(content.includes("Website package"), entry.kind === "fixed-price");
     assert.equal(content.includes("/hour"), entry.kind === "hourly");
   }
   for (const section of launchOffer.sections) assert.ok(visible.includes(section.text), `${section.heading}: unchanged full offer scope and terms`);
   for (const section of clientCare.sections) assert.ok(visible.includes(section.text), `${section.id}: unchanged shared commitment`);
   const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)[1];
-  assert.equal(tags(main, "a").filter((tag) => "data-booking-link" in tag).length, 1);
+  assert.equal(tags(main, "a").filter((tag) => "data-consultation-link" in tag).length, 1);
   assert.equal(tags(main, "a").filter((tag) => tag.href?.startsWith("mailto:")).length, 0);
   assert.ok(tags(documents.get("/services/"), "a").some((tag) => tag.href && pathname(tag.href, "/services/") === pricing.path));
   for (const [route, page] of documents) {
@@ -407,10 +409,10 @@ test("business guides and consultation details are discoverable, truthful, and r
   for (const route of ["/", "/contact/", hubRoute]) {
     const html = documents.get(route);
     if (route !== "/") assert.ok(linksTo(html, route, localRoute), `${route}: reachable consultation page`);
-    assert.match(text(html), /video consultation|Meet online/i);
+    assert.match(text(html), /phone, Zoom, email, or text|Phone call.*Zoom.*Email.*Text/i);
     assert.match(text(html), /New York City|Manhattan/);
     assert.match(text(html), /in.person/i);
-    assert.match(text(html), /space|workflow/i);
+    assert.match(text(html), /project|space|workflow/i);
   }
   assert.ok(linksTo(documents.get("/"), "/", hubRoute), "the homepage links to the guide hub");
   const hub = documents.get(hubRoute);
@@ -446,20 +448,17 @@ test("business guides and consultation details are discoverable, truthful, and r
   assert.deepEqual(service.areaServed, { "@type": "City", name: "New York City" });
   for (const route of routes.filter((route) => route !== localRoute)) {
     for (const schema of schemaNodes(documents.get(route)).filter((node) => hasType(node, "Service"))) {
-      if (route === "/offer/") assert.deepEqual(schema.areaServed, { "@type": "City", name: "New York City" });
-      else assert.equal(schema.areaServed, undefined, `${route}: no invented local service claim`);
+      assert.equal(schema.areaServed, undefined, `${route}: no invented local service claim`);
     }
   }
   for (const slug of localConsultation.serviceSlugs) assert.ok(linksTo(local, localRoute, `/services/${slug}/`));
-  const consultations = tags(local, "a").filter((tag) => Object.hasOwn(tag, "data-booking-link"));
+  const consultations = tags(local, "a").filter((tag) => Object.hasOwn(tag, "data-consultation-link"));
   assert.ok(consultations.length > 0, "the local page provides the actual booking destination");
   for (const action of consultations) {
-    assert.equal(action.href, bookingURL);
-    assert.equal(action.target, "_blank");
-    assert.match(action.rel, /\bnoopener\b/);
-    assert.match(action.rel, /\bnoreferrer\b/);
+    assert.equal(new URL(action.href, `${origin}${localRoute}`).href, `${origin}${consultationURL}`);
+    assert.equal(action.target, undefined);
   }
-  assert.match(text(local), /Start with a video consultation/i);
+  assert.match(text(local), /phone, Zoom, email, or text/i);
   assert.match(text(local), /See the space before deciding on the software\./);
   assert.match(text(local), /reception desk, booking handoff, order station/);
   assert.match(text(local), /in-person consultation can help us understand the work before choosing what to build/);
@@ -529,7 +528,7 @@ test("minimal service pages retain complete planning information and all client 
     assert.ok(!tags(main, "a").some((tag) => tag.href?.startsWith("mailto:")),
       `${service.title}: email does not compete with the booking action`);
     assert.doesNotMatch(main, /<form\b|<iframe\b|type="(?:date|time|datetime-local)"/i,
-      `${service.title}: consultation scheduling stays on BriefBooth`);
+      `${service.title}: the short consultation form stays on its dedicated contact page`);
   }
 });
 
@@ -568,7 +567,7 @@ test("salon and restaurant services explain the business workflow and connect to
     assert.equal(title(html), service.metaTitle);
     assert.equal(h1s(html)[0], serviceHeadings[service.slug]);
     assert.equal(metadata(html, "description")[0]?.content, service.description);
-    assert.equal(sitemapDates.get(route), "2026-11-20");
+    assert.equal(sitemapDates.get(route), "2026-12-15");
     assert.ok(linksTo(homeServices, "/", "/services/web-app-development/"), "homepage gives a clear general workflow starting point");
     assert.ok(linksTo(documents.get("/services/"), "/services/", route), `${service.title}: service directory entry`);
     for (const content of [service.intro, service.proofIntro, ...service.when.flatMap(({ title, text }) => [title, text]),
@@ -589,25 +588,18 @@ test("salon and restaurant services explain the business workflow and connect to
     assert.ok(serviceGuide, `${service.title}: the planning guide remains part of the published collection`);
     assert.ok(linksTo(html, route, guideRoute), `${service.title}: relevant planning guide`);
     assert.ok(linksTo(documents.get(guideRoute), guideRoute, route), `${service.title}: guide links back to the service`);
-    assert.equal(sitemapDates.get(guideRoute), "2026-11-20");
+    assert.equal(sitemapDates.get(guideRoute), "2026-12-15");
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || "";
     assert.ok(!tags(main, "a").some((tag) => tag.href?.startsWith("mailto:")),
       `${service.title}: the service uses direct booking without a competing email request`);
   }
   for (const article of articles.filter((entry) => !entry.modified)) {
-    assert.equal(sitemapDates.get(`/insights/${article.slug}/`), "2026-11-20",
+    assert.equal(sitemapDates.get(`/insights/${article.slug}/`), "2026-12-15",
       `${article.title}: the generated opening and navigation changed while the publication date remains unchanged`);
   }
-  const latestUpdates = new Map([
-    ["/work/", "2026-12-09"],
-    ["/work/love-story-cinema/", "2026-12-09"],
-    ["/", "2026-11-27"],
-    ["/about/", "2026-11-27"],
-    ["/services/website-development/", "2026-11-21"],
-    ["/new-york-city/", "2026-11-21"],
-  ]);
+
   for (const route of routes) {
-    const expectedModified = latestUpdates.get(route) ?? "2026-11-20";
+    const expectedModified = "2026-12-15";
     assert.equal(sitemapDates.get(route), expectedModified, `${route}: the modification date reflects its latest content change`);
   }
 });
@@ -797,7 +789,7 @@ test("minimal project stories preserve original workflows, optional technical co
       html.indexOf('id="project-views"') < html.indexOf('id="your-business"'),
     `${project.title}: the real workflow and gallery precede the illustrative business offer`);
     const businessLinks = tags(business, "a");
-    assert.ok(businessLinks.some((tag) => tag.href === bookingURL));
+    assert.ok(businessLinks.some((tag) => tag.href && new URL(tag.href, `${origin}${route}`).href === `${origin}${consultationURL}`));
     assert.ok(businessLinks.some((tag) => tag.href && sameSite(tag.href, route) &&
       pathname(tag.href, route) === `/services/${projectClientUses[project.id].serviceSlug}/`),
     `${project.title}: links to the relevant development service`);
@@ -806,11 +798,9 @@ test("minimal project stories preserve original workflows, optional technical co
     assert.match(text(business), /custom code is 100% yours/);
     assert.match(text(business), /Client work stays private unless you give permission/);
     assert.doesNotMatch(html, /class="[^"]*\bproject-build-cta\b/, `${project.title}: the same booking pitch is not repeated after the gallery`);
-    const consultation = businessLinks.find((tag) => Object.hasOwn(tag, "data-booking-link"));
-    assert.equal(consultation?.href, bookingURL, `${project.title}: clients can book directly from the project evidence`);
-    assert.equal(consultation.target, "_blank");
-    assert.match(consultation.rel, /\bnoopener\b/);
-    assert.match(consultation.rel, /\bnoreferrer\b/);
+    const consultation = businessLinks.find((tag) => Object.hasOwn(tag, "data-consultation-link"));
+    assert.equal(new URL(consultation?.href, `${origin}${route}`).href, `${origin}${consultationURL}`, `${project.title}: clients can request a consultation from the project evidence`);
+    assert.equal(consultation.target, undefined);
     const technical = html.match(/<details\b([^>]*\bclass="[^"]*\bproject-technical\b[^"]*"[^>]*)>([\s\S]*?)<\/details>/i);
     assert.ok(technical, `${project.title}: technical context uses a native disclosure`);
     assert.doesNotMatch(technical[1], /\bopen\b/i, `${project.title}: technical details start collapsed`);
@@ -847,7 +837,7 @@ test("all local document references exist and remain inside the GitHub Pages sub
   }
 });
 
-test("every public page offers the exact supplied booking destination without JavaScript", () => {
+test("every public page reaches the contact-method form without JavaScript", () => {
   assert.equal(bookingURL, "https://briefbooth.com/book/4u-digital");
   for (const route of routes) {
     const html = documents.get(route);
@@ -855,25 +845,29 @@ test("every public page offers the exact supplied booking destination without Ja
     assert.ok(header, `${route}: a site header is present`);
     const action = tags(header, "a").find((tag) => tag.class?.split(/\s+/).includes("nav-contact"));
     assert.ok(action, `${route}: the primary booking link is present`);
-    assert.ok(Object.hasOwn(action, "data-booking-link"));
-    assert.equal(action.href, bookingURL);
+    assert.ok(Object.hasOwn(action, "data-consultation-link"));
+    assert.equal(new URL(action.href, `${origin}${route}`).href, `${origin}${consultationURL}`);
     assert.ok(text(header).includes("Book a consultation"));
-    const bookingLinks = tags(html, "a").filter((tag) => Object.hasOwn(tag, "data-booking-link"));
+    const bookingLinks = tags(html, "a").filter((tag) => Object.hasOwn(tag, "data-consultation-link"));
     assert.ok(bookingLinks.length >= 1, `${route}: booking is available in the shared header`);
     assert.doesNotMatch(html, /class="mobile-consultation"/, `${route}: booking does not use a floating dock`);
     for (const link of bookingLinks) {
-      assert.equal(link.href, bookingURL, `${route}: no queries, fragments, or private data are added to booking links`);
-      assert.equal(link.target, "_blank");
-      assert.match(link.rel, /\bnoopener\b/);
-      assert.match(link.rel, /\bnoreferrer\b/);
+      assert.equal(new URL(link.href, `${origin}${route}`).href, `${origin}${consultationURL}`, `${route}: contact links contain no private data`);
+      assert.equal(link.target, undefined);
     }
-    assert.doesNotMatch(html, /id="consultation-(?:form|email|times|project|copy|draft)"/);
-    assert.doesNotMatch(text(html), /\bRequest a consultation\b/);
+    if (route !== "/contact/") assert.doesNotMatch(html, /id="consultation-request"/);
+    else {
+      assert.match(html, /id="consultation-request"/);
+      assert.match(html, /name="preferredChannel" value="phone"/);
+      assert.match(html, /name="preferredChannel" value="zoom"/);
+      assert.match(html, /name="preferredChannel" value="email"/);
+      assert.match(html, /name="preferredChannel" value="text"/);
+    }
     for (const mail of tags(html, "a").filter((tag) => tag.href?.startsWith("mailto:"))) {
       const draft = new URL(mail.href);
       assert.equal(draft.pathname, "admin@customtechbuilt4u.com");
-      assert.doesNotMatch(draft.searchParams.get("subject") || "", /consultation/i,
-        `${route}: consultation booking does not open an old email request`);
+      if (route !== "/contact/") assert.doesNotMatch(draft.searchParams.get("subject") || "", /consultation/i,
+        `${route}: the consultation email fallback is confined to the contact form`);
     }
     assert.ok(tags(html, "a").some((tag) => tag.href && sameSite(tag.href, route) && pathname(tag.href, route) === "/contact/"),
       `${route}: the contact page remains reachable`);

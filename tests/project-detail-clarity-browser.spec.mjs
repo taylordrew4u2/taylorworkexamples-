@@ -3,7 +3,7 @@ import { projects } from "../public-projects.js";
 import { projectSlugs } from "../seo-content.js";
 import { projectClientUses } from "../content/project-client-uses.js";
 import { projectBuildCare } from "../content/project-build-care.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
 const representatives = ["LoveStoryCinema", "BriefBooth.com", "The-Bit-Binder", "micro-short-website", "usbmic"]
   .map((id) => projects.find((project) => project.id === id));
@@ -18,11 +18,8 @@ async function expectTapTarget(link, width) {
 }
 
 async function expectDirectBooking(link) {
-  await expect(link).toHaveAttribute("href", bookingURL);
-  await expect(link).toHaveAttribute("data-booking-link", "");
-  await expect(link).toHaveAttribute("target", "_blank");
-  await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
-  await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
+  await expectConsultationLink(link);
+  await expect(link).toHaveAttribute("data-consultation-link", "");
   await expect(link).toContainText("Book a consultation");
 }
 
@@ -32,14 +29,10 @@ for (const javaScriptEnabled of [true, false]) {
 
     for (const project of representatives) {
       test(`${project.title} helps a mobile client understand the project, their own build, and the next step`, async ({ page }) => {
-        // Each case exercises two phone widths, native disclosures and a booking popup.
+        // Each case exercises two phone widths, native disclosures and the contact link.
         test.setTimeout(120_000);
         const route = `/work/${projectSlugs[project.id]}/`;
         const context = projectClientUses[project.id];
-        await page.context().route(bookingURL, (request) => request.fulfill({
-          status: 200, contentType: "text/html",
-          body: "<!doctype html><title>Booking handoff test</title><h1>Booking handoff test</h1>",
-        }));
         for (const width of [320, 390]) {
           await page.setViewportSize({ width, height: 900 });
           await page.goto(route);
@@ -67,7 +60,7 @@ for (const javaScriptEnabled of [true, false]) {
           } else await expect(status).toHaveCount(0);
 
           const actions = hero.locator(".page-actions");
-          await expect(actions.locator("[data-booking-link]")).toHaveCount(0);
+          await expect(actions.locator("[data-consultation-link]")).toHaveCount(0);
           await expect(actions.locator("a")).toHaveCount(Number(Boolean(project.demoUrl)) + Number(Boolean(project.repoUrl)));
           if (project.repoUrl) {
             const source = actions.locator(`a[href="${project.repoUrl}"]`);
@@ -121,20 +114,11 @@ for (const javaScriptEnabled of [true, false]) {
           ) && Boolean(document.querySelector("#project-views").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING)),
           "The illustrative business use follows the real workflow and original gallery").toBe(true);
           await expect(business.locator("form, input, select, textarea, iframe")).toHaveCount(0);
-          const booking = business.locator("[data-booking-link]");
+          const booking = business.locator("[data-consultation-link]");
           await expectDirectBooking(booking);
           await expectTapTarget(booking, width);
           await booking.focus();
-          const pendingPopup = page.waitForEvent("popup");
-          await page.keyboard.press("Enter");
-          const popup = await pendingPopup;
-          try {
-            await expect(popup).toHaveURL(bookingURL);
-            await expect(popup.getByRole("heading", { level: 1 })).toHaveText("Booking handoff test");
-            await expect(page).toHaveURL(new RegExp(`${route}#project-views$`));
-          } finally {
-            await popup.close();
-          }
+          await followConsultationLink(page, booking);
           await expect(page.locator(".mobile-consultation")).toHaveCount(0);
           await expect(page.locator(".planner-shortcut")).toHaveCount(0);
           const planner = page.locator("footer").getByRole("link", { name: "Project planner", exact: true });

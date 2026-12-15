@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 import { clientCare } from "../client-care.js";
 import { launchOfferPaymentTerms, launchOfferContentChangeTerms } from "../seo-offer.js";
 
@@ -18,11 +18,8 @@ async function expectTapTarget(link, width) {
 }
 
 async function expectBooking(link) {
-  await expect(link).toHaveAttribute("href", bookingURL);
-  await expect(link).toHaveAttribute("data-booking-link", "");
-  await expect(link).toHaveAttribute("target", "_blank");
-  await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
-  await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
+  await expectConsultationLink(link);
+  await expect(link).toHaveAttribute("data-consultation-link", "");
   await expect(link).toHaveAccessibleName(/^Book a consultation\b/);
 }
 
@@ -59,7 +56,7 @@ for (const javaScriptEnabled of [true, false]) {
           if (await menu.isVisible()) await menu.click();
           const navigation = page.getByRole("navigation", { name: "Main navigation", exact: true });
           await expect(navigation).toBeVisible();
-          await expectBooking(navigation.locator("[data-booking-link]"));
+          await expectBooking(navigation.locator("[data-consultation-link]"));
           if (await menu.isVisible()) await page.keyboard.press("Escape");
 
           const contents = main.getByRole("navigation", { name: "On this page", exact: true });

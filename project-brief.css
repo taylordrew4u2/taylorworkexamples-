@@ -233,7 +233,7 @@
 .brief-option input:focus-visible { outline: 0; }
 .brief-bottom-note { color: var(--brief-muted); font-size: .8125rem; line-height: 1.7; margin-top: 1.5rem; }
 .brief-bottom-note a { color: #151515; text-decoration: underline; text-underline-offset: .25rem; }
-.brief-bottom-note [data-booking-link] { min-height: 2.75rem; }
+.brief-bottom-note [data-consultation-link] { min-height: 2.75rem; }
 .brief-notice, .brief-fallback { padding: 1rem; background: #f1f1f1; border: 1px solid #888; border-radius: .6rem; margin-bottom: 1.5rem; font-size: .875rem; line-height: 1.7; overflow-wrap: anywhere; }
 .brief-fallback a { text-decoration: underline; }
 .brief-honey { display: none; }

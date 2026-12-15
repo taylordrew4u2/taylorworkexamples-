@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 
 const check = expect.configure({ timeout: 2500 });
 const resourceRoutes = new Set(["/project-brief/", "/project-kickoff/", "/privacy/", "/terms/", "/guarantee/", "/404.html"]);
@@ -19,10 +19,7 @@ async function publishedRoutes() {
 
 async function expectBookingLink(link, width) {
   await check(link).toBeVisible();
-  await check(link).toHaveAttribute("href", bookingURL);
-  await check(link).toHaveAttribute("target", "_blank");
-  await check(link).toHaveAttribute("rel", /\bnoopener\b/);
-  await check(link).toHaveAttribute("rel", /\bnoreferrer\b/);
+  await expectConsultationLink(link, check);
   await check(link).toContainText("Book a consultation");
   const box = await link.boundingBox();
   check(box.width, "The booking target has a usable tap width").toBeGreaterThanOrEqual(44);
@@ -86,7 +83,7 @@ for (const width of [320, 390]) {
             check(navigationLinkCount, "The menu exposes real navigation choices").toBeGreaterThan(1);
           }
           for (const link of await navigationLinks.all()) await check(link).toBeVisible();
-          const navBooking = navigation.locator("[data-booking-link]");
+          const navBooking = navigation.locator("[data-consultation-link]");
           await check(navBooking).toHaveCount(1);
           await expectBookingLink(navBooking, width);
           if (hasMenu) {
@@ -114,11 +111,16 @@ for (const width of [320, 390]) {
           check(new URL(await planner.getAttribute("href"), page.url()).pathname).toBe("/project-brief/");
           result.checks.push("plain planner footer link");
 
-          if (!resourceRoutes.has(route)) {
-            const nextStep = route === "/contact/" ? main.locator("[data-booking-link]") : main.locator([
-              ".page-callout [data-booking-link]", ".project-build-cta [data-booking-link]",
-              "#consultation [data-booking-link]", "#work-with-me [data-booking-link]",
-              "#your-business [data-booking-link]",
+          if (route === "/contact/") {
+            await check(main.locator("#consultation-request")).toBeVisible();
+            await check(main.getByRole("radio")).toHaveCount(4);
+            await check(main.locator("#consultation-email-fallback")).toBeVisible();
+            result.checks.push("contact preferences and email fallback");
+          } else if (!resourceRoutes.has(route)) {
+            const nextStep = main.locator([
+              ".page-callout [data-consultation-link]", ".project-build-cta [data-consultation-link]",
+              "#consultation [data-consultation-link]", "#work-with-me [data-consultation-link]",
+              "#your-business [data-consultation-link]",
             ].join(", "));
             check(await nextStep.count(), "A marketing page offers a content-level consultation action beyond its header")
               .toBeGreaterThan(0);
@@ -128,7 +130,7 @@ for (const width of [320, 390]) {
 
           const footer = page.locator("footer");
           await check(footer).toHaveCount(1);
-          await check(footer.locator("[data-booking-link]")).toHaveCount(0);
+          await check(footer.locator("[data-consultation-link]")).toHaveCount(0);
           await check(footer.locator('a[href^="mailto:admin@customtechbuilt4u.com"]')).toHaveCount(1);
           await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
           const lastFooterLink = footer.locator("a:visible").last();

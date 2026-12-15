@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { serviceHeadings } from "./service-page-fixtures.mjs";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 
 async function expectTapTarget(link, width) {
   await expect(link).toBeVisible();
@@ -24,17 +24,13 @@ for (const javaScriptEnabled of [true, false]) {
         await expect(hero.getByRole("heading", { level: 1 })).toHaveText("I build websites for businesses and individuals.");
         const actions = hero.locator(".simple-actions");
         await expect(actions.getByRole("link")).toHaveCount(2);
-        const booking = actions.locator("[data-booking-link]");
-        await expect(booking).toHaveAttribute("href", bookingURL);
-        await expect(booking).toHaveAttribute("target", "_blank");
-        await expect(booking).toHaveAttribute("rel", /noopener/);
-        await expect(booking).toHaveAttribute("rel", /noreferrer/);
+        const booking = actions.locator("[data-consultation-link]");
+        await expectConsultationLink(booking);
         await expectTapTarget(booking, width);
         const browse = actions.getByRole("link", { name: /^See examples/ });
         await expect(browse).toHaveAttribute("href", "#work-title");
         await expectTapTarget(browse, width);
-        await expect(page.locator("#consultation")).toContainText(/BriefBooth.*new tab/i);
-        await expect(page.locator("#consultation")).toContainText(/reviewed before confirmation/i);
+        await expect(page.locator("#consultation")).toContainText(/phone.*Zoom.*email.*text/i);
         await expect(page.locator("main > section")).toHaveCount(4);
         await expect(page.locator(".mobile-consultation")).toHaveCount(0);
         await expect(hero.locator("form, input, select, textarea, [role='tablist']")).toHaveCount(0);
@@ -62,7 +58,7 @@ for (const javaScriptEnabled of [true, false]) {
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(new RegExp(`/services/${slug}/$`));
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(serviceHeadings[slug]);
-        await expect(page.locator(".page-intro [data-booking-link]")).toHaveAttribute("href", bookingURL);
+        await expectConsultationLink(page.locator(".page-intro [data-consultation-link]"));
       }
     });
   });

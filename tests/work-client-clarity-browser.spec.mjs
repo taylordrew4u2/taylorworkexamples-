@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { projects } from "../public-projects.js";
 import { projectSlugs } from "../seo-content.js";
 import { projectClientUses } from "../content/project-client-uses.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
 async function expectTapTarget(link, width) {
   await expect(link).toBeVisible();
@@ -14,10 +14,7 @@ async function expectTapTarget(link, width) {
 }
 
 async function expectDirectBooking(link) {
-  await expect(link).toHaveAttribute("href", bookingURL);
-  await expect(link).toHaveAttribute("target", "_blank");
-  await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
-  await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
+  await expectConsultationLink(link);
   await expect(link).toContainText("Book a consultation");
 }
 
@@ -96,35 +93,22 @@ for (const javaScriptEnabled of [true, false]) {
 
     test("the short opening leads with work and the closing preserves the consultation path", async ({ page }) => {
       test.setTimeout(120_000);
-      // Keep the booking handoff local; no real appointment or email is created.
-      await page.context().route(bookingURL, (route) => route.fulfill({
-        status: 200, contentType: "text/html",
-        body: "<!doctype html><title>Booking handoff test</title><h1>Booking handoff test</h1>",
-      }));
+      // Follow the contact link without submitting a request.
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto("/work/");
         const opening = page.locator(".page-intro");
         await expect(opening.locator(".page-lead")).toContainText(/business websites, booking tools, and apps/i);
         await expect(opening.getByRole("heading", { level: 1 })).toHaveText("Projects.");
-        await expect(opening.locator("[data-booking-link]")).toHaveCount(0);
-        const booking = page.locator("main [data-booking-link]").last();
+        await expect(opening.locator("[data-consultation-link]")).toHaveCount(0);
+        const booking = page.locator("main [data-consultation-link]").last();
         await expect(page.locator(".mobile-consultation")).toHaveCount(0);
         await booking.focus();
         await expectDirectBooking(booking);
         await expectTapTarget(booking, width);
         await expect(opening.locator("form, input, select, textarea")).toHaveCount(0);
         await booking.focus();
-        const pendingPopup = page.waitForEvent("popup");
-        await page.keyboard.press("Enter");
-        const popup = await pendingPopup;
-        try {
-          await expect(popup).toHaveURL(bookingURL);
-          await expect(popup.getByRole("heading", { level: 1 })).toHaveText("Booking handoff test");
-          await expect(page).toHaveURL(/\/work\/$/);
-        } finally {
-          await popup.close();
-        }
+        await followConsultationLink(page, booking);
         const hiring = page.locator("#work-with-me");
         await expect(hiring.locator(".work-hiring-grid")).toHaveCount(0);
         for (const commitment of [/scope and price/i, /custom code/i, /30.day money.back guarantee/i]) {
@@ -145,7 +129,7 @@ for (const javaScriptEnabled of [true, false]) {
         await expect(disclosure).toContainText(/selected projects/i);
         await expect(disclosure).toContainText(/custom code.*100% yours/i);
         await expect(disclosure).toContainText(/unless you give permission/i);
-        await expectDirectBooking(hiring.locator("[data-booking-link]"));
+        await expectDirectBooking(hiring.locator("[data-consultation-link]"));
         const terms = hiring.locator('a[href="../guarantee/"]');
         await expectTapTarget(terms, width);
         await terms.focus();

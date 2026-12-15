@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 
 async function interceptContactNavigation(page) {
   await page.evaluate(() => document.addEventListener("click", (event) => {
-    if (event.target.closest?.('a[href^="mailto:"], a[data-booking-link]')) event.preventDefault();
+    if (event.target.closest?.('a[href^="mailto:"], a[data-booking-link], a[data-consultation-link]')) event.preventDefault();
   }, true));
 }
 
@@ -43,6 +44,20 @@ async function contactEvents(page) {
 
 const bookingURL = "https://briefbooth.com/book/4u-digital";
 
+async function legacyBookingLink(page) {
+  // The dormant legacy adapter remains supported, but public CTAs now lead to
+  // the on-site form. Exercise its old privacy rules with an explicit fixture.
+  await page.evaluate((href) => {
+    const link = document.createElement("a");
+    link.id = "legacy-booking-test";
+    link.href = href;
+    link.setAttribute("data-booking-link", "");
+    link.textContent = "Legacy consultation link";
+    document.querySelector("main").append(link);
+  }, bookingURL);
+  return page.locator("#legacy-booking-test");
+}
+
 test("disabled analytics leaves booking usable and sends nothing", async ({ page }) => {
   await page.goto("/");
   await interceptContactNavigation(page);
@@ -58,8 +73,8 @@ test("disabled analytics leaves booking usable and sends nothing", async ({ page
     });
   });
   expect(initialized).toBe(false);
-  const booking = page.locator(".simple-actions [data-booking-link]");
-  await expect(booking).toHaveAttribute("href", bookingURL);
+  const booking = page.locator(".simple-actions [data-consultation-link]");
+  await expectConsultationLink(booking);
   await booking.focus();
   await page.keyboard.press("Enter");
   expect(await contactEvents(page)).toEqual([]);
@@ -71,7 +86,7 @@ test("booking tracking records the current public page and excludes query values
   await interceptContactNavigation(page);
   expect(await enableTestAnalytics(page)).toBe(true);
   expect(await page.evaluate(() => window.__analyticsTestAPI.initAnalytics(document, window.__analyticsTestWindow))).toBe(false);
-  const booking = page.locator("#consultation [data-booking-link]");
+  const booking = await legacyBookingLink(page);
   await expect(booking).toHaveAttribute("href", bookingURL);
   await booking.focus();
   await page.keyboard.press("Enter");
@@ -86,7 +101,7 @@ test("booking tracking rejects changed URLs and private query parameters", async
   await page.goto("/");
   await interceptContactNavigation(page);
   expect(await enableTestAnalytics(page)).toBe(true);
-  const booking = page.locator(".simple-actions [data-booking-link]");
+  const booking = await legacyBookingLink(page);
   for (const destination of [
     `${bookingURL}?email=private@example.test`, `${bookingURL}#private-note`,
     "https://briefbooth.com/book/another-business", "https://example.com/book/4u-digital",
@@ -118,7 +133,7 @@ test("a project page's quiet footer email is tracked once without reading its dr
   ]);
 });
 
-test("service consultation requests identify the service carrying the button", async ({ page }) => {
+test("the new service consultation path emits no legacy booking event", async ({ page }) => {
   await page.goto("/services/restaurant-ordering-app-development/");
   expect(await enableTestAnalytics(page)).toBe(true);
   const menu = page.getByRole("button", { name: "Open navigation", exact: true });
@@ -126,13 +141,11 @@ test("service consultation requests identify the service carrying the button", a
   if (hasMenu) await menu.click();
   const consultation = page.locator(".page-nav .nav-contact");
   await expect(consultation).toBeVisible();
-  await expect(consultation).toHaveAttribute("href", bookingURL);
+  await expectConsultationLink(consultation);
   await consultation.evaluate((element) => element.addEventListener("click", (event) => event.preventDefault()));
   await consultation.click();
   if (hasMenu) await page.keyboard.press("Escape");
-  expect(await contactEvents(page)).toEqual([
-    { name: "Contact intent", data: { page: "/services/restaurant-ordering-app-development/", action: "consultation-booking" } },
-  ]);
+  expect(await contactEvents(page)).toEqual([]);
 });
 
 test("privacy preferences and blocked analytics leave booking and email actions working", async ({ page }) => {
@@ -141,8 +154,8 @@ test("privacy preferences and blocked analytics leave booking and email actions 
   expect(await enableTestAnalytics(page, { privacy: { globalPrivacyControl: true } })).toBe(false);
   expect(await contactEvents(page)).toEqual([]);
   expect(await enableTestAnalytics(page, { blocked: true })).toBe(true);
-  const booking = page.locator(".simple-actions [data-booking-link]");
-  await expect(booking).toHaveAttribute("href", bookingURL);
+  const booking = page.locator(".simple-actions [data-consultation-link]");
+  await expectConsultationLink(booking);
   await booking.focus();
   await page.keyboard.press("Enter");
   const email = page.locator("#contact a[href^='mailto:']").first();

@@ -1,0 +1,40 @@
+.contact-page .page-intro { max-width: 44rem; margin-bottom: 2rem; }
+.consultation-request-section { max-width: 42rem; margin-bottom: 3rem; scroll-margin-top: 2rem; }
+.consultation-request { display: grid; gap: 1.35rem; }
+.consultation-request [hidden], .consultation-request[hidden], .consultation-result[hidden] { display: none; }
+.consultation-channel-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.consultation-channel-fieldset legend { margin-bottom: .8rem; font-size: 1.1rem; font-weight: 650; }
+.consultation-channels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.consultation-channel { position: relative; cursor: pointer; }
+.consultation-channel input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.consultation-channel span { display: flex; justify-content: center; align-items: center; min-height: 3.4rem; padding: .6rem; border: 1px solid #aaa; border-radius: .65rem; background: #fff; text-align: center; font-weight: 600; }
+.consultation-channel input:checked + span { color: #fff; background: #171717; border-color: #171717; }
+.consultation-channel input:focus-visible + span { outline: 3px solid #555; outline-offset: 3px; }
+.consultation-channel input:disabled + span { opacity: .6; cursor: wait; }
+.consultation-field { display: grid; gap: .45rem; min-width: 0; }
+.consultation-field label { font-weight: 600; }
+.consultation-field label span { font-weight: 400; color: #575757; }
+.consultation-field input, .consultation-field textarea { box-sizing: border-box; width: 100%; min-height: 3rem; padding: .8rem .9rem; color: #171717; background: #fff; border: 1px solid #999; border-radius: .55rem; font: inherit; font-size: 1rem; }
+.consultation-field textarea { resize: vertical; }
+.consultation-field input:focus-visible, .consultation-field textarea:focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
+.consultation-hint, .consultation-permission, .consultation-fallback { margin: 0; color: #575757; font-size: .9rem; line-height: 1.6; }
+.consultation-permission a { text-decoration: underline; text-underline-offset: .15em; }
+.consultation-request .button { justify-self: start; min-width: 10.5rem; }
+.consultation-request button:disabled { opacity: .6; cursor: wait; }
+.consultation-status { margin: 0; line-height: 1.6; }
+.consultation-status:empty { display: none; }
+.consultation-status[data-state="error"] { padding: .9rem; background: #f3f3f3; border-left: 3px solid #444; }
+.consultation-fallback { margin-top: 1.6rem; }
+.consultation-fallback a { color: #171717; }
+.consultation-result { padding: 1.7rem; border: 1px solid #aaa; border-radius: .65rem; }
+.consultation-result h2 { margin-top: 0; }
+.consultation-result .text-link { display: inline-flex; margin-top: 1rem; }
+.consultation-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.contact-other-options { max-width: 42rem; }
+.contact-other-options details { border-top: 1px solid #ddd; padding-block: 1rem; }
+.contact-other-options summary { cursor: pointer; font-weight: 600; }
+.contact-other-options details p { margin-bottom: 0; }
+@media (max-width: 480px) {
+  .consultation-channels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .consultation-request .button { width: 100%; }
+}

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { projects } from "../public-projects.js";
 import { projectSlugs, services } from "../seo-content.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 
 const routes = ["/work/", "/services/", ...projects.map((project) => `/work/${projectSlugs[project.id]}/`),
   ...services.map((service) => `/services/${service.slug}/`)];
@@ -34,12 +34,9 @@ for (const javaScriptEnabled of [true, false]) {
             const opening = page.locator(".page-intro");
             const actions = opening.locator(".page-actions a");
             expect(await actions.count(), "The opening has at most two choices").toBeLessThanOrEqual(2);
-            const booking = page.locator("main [data-booking-link]").last();
+            const booking = page.locator("main [data-consultation-link]").last();
             await expect(booking).toHaveCount(1);
-            await expect(booking).toHaveAttribute("href", bookingURL);
-            await expect(booking).toHaveAttribute("target", "_blank");
-            await expect(booking).toHaveAttribute("rel", /\bnoopener\b/);
-            await expect(booking).toHaveAttribute("rel", /\bnoreferrer\b/);
+            await expectConsultationLink(booking);
             await expect(booking).toHaveAccessibleName(/^Book a consultation/);
             await expectPhoneTarget(booking, width);
             await booking.focus();

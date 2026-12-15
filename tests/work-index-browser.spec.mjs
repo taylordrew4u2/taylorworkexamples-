@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { projects } from "../public-projects.js";
 import { projectSlugs } from "../seo-content.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 import { projectClientUses } from "../content/project-client-uses.js";
 
 const typeOf = (project) => project.projectType === "Website"
@@ -50,9 +50,6 @@ test("dedicated portfolio filters work by pointer and keyboard without removing 
       const href = new URL(await link.getAttribute("href"), page.url()).href;
       expect(allowed, "Cards link only to their own story and genuine product destination").toContain(href);
       if (href !== destination) {
-        await expect(link).toHaveAttribute("target", "_blank");
-        await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
-        await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
       }
     }
     await expect(card.locator(".work-project-live-link")).toHaveCount(project.demoUrl ? 1 : 0);
@@ -123,10 +120,10 @@ test("portfolio browsing fits narrow phones while preserving full-color artwork 
       await expect(image).toHaveCSS("filter", "none");
       await expect(image).toHaveCSS("mix-blend-mode", "normal");
       await expect(card.locator(".seo-project-cover")).toHaveCSS("filter", "none");
-      const booking = page.locator("main [data-booking-link]").last();
+      const booking = page.locator("main [data-consultation-link]").last();
       await expect(page.locator(".mobile-consultation")).toHaveCount(0);
       await booking.focus();
-      await expect(booking).toHaveAttribute("href", bookingURL);
+      await expectConsultationLink(booking);
       await expect(booking).toBeInViewport({ ratio: 1 });
       await expect(page.locator(".planner-shortcut")).toHaveCount(0);
       const planner = page.locator("footer").getByRole("link", { name: "Project planner", exact: true });

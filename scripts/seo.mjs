@@ -11,7 +11,8 @@ import { projectStories } from "../project-stories.js";
 import { projectClientUses } from "../content/project-client-uses.js";
 import { projectBuildCare } from "../content/project-build-care.js";
 import { escape, enquiryURL } from "../render-projects.js";
-import { bookingURL } from "../booking.js";
+import { consultationURL } from "../booking.js";
+import { renderConsultationRequest } from "../consultation-request-view.js";
 import { addInquirySource } from "../contact-context.js";
 import { renderRangeProof } from "../range-proof.js";
 import { renderKickoffForm } from "../kickoff-view.js";
@@ -28,6 +29,7 @@ const assetsFrom = (route) => "../".repeat(Math.max(0, route.split("/").filter(B
 const local = (route, target = "") => `${assetsFrom(route) || "./"}${target}`;
 const absolute = (asset) => `${origin}/${asset.replace(/^\.\//, "")}`;
 const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
+const formatPrice = (value) => new Intl.NumberFormat("en-US", { style: "currency", currency: pricing.currency, minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value);
 
 function organization() {
   return {
@@ -73,12 +75,10 @@ function graph(page) {
       "@type": "Service", "@id": `${url}#service`, url,
       name: page.offer.title, description: page.offer.intro,
       provider: { "@id": organizationId },
-      areaServed: { "@type": "City", name: "New York City" },
       offers: {
-        "@type": "Offer", url, name: "Custom business website",
+        "@type": "Offer", url, name: "Custom website",
         price: page.offer.price, priceCurrency: "USD",
-        validThrough: page.offer.validUntil,
-        description: "Up to five pages. First ten eligible NYC projects agreed by November 30, 2026, subject to scope and capacity.",
+        description: page.offer.scopeDescription,
       },
     });
   }
@@ -147,6 +147,7 @@ export function pageHead(page, homepage = false) {
     <script type="module" src="${local(page.path, "navigation.js")}?v=${release}"></script>
     ${page.kickoffForm ? `<script type="module" src="${local(page.path, "kickoff-form.js")}?v=${release}"></script>` : ""}
     ${page.projectBrief ? `<link rel="stylesheet" href="${local(page.path, "project-brief.css")}?v=${release}" /><script type="module" src="${local(page.path, "project-brief.js")}?v=${release}"></script>` : ""}
+    ${page.consultationRequest ? `<link rel="stylesheet" href="${local(page.path, "consultation-request.css")}?v=${release}" /><script type="module" src="${local(page.path, "consultation-request.js")}?v=${release}"></script>` : ""}
     ${page.projectIndex ? `<script type="module" src="${local(page.path, "projects-page.js")}?v=${release}"></script>` : ""}
     ${homepage ? `<script type="module" src="./app.js?v=${release}"></script>` : ""}
   </head>`;
@@ -187,7 +188,8 @@ function frame(page, content) {
     "/project-kickoff/": "kickoff-page", "/project-brief/": "project-brief-page", "/contact/": "contact-page", "/about/": "about-page",
     "/privacy/": "privacy-page", "/offer/": "offer-page", "/pricing/": "pricing-page", "/guides/website-or-app/": "comparison-page",
   }[page.path] || "");
-  return sourceEmailLinks(`<!doctype html><html lang="en">${pageHead(page)}<body class="content-page ${pageClass}">${header(page.path)}<main id="main" class="page-main wrap">${breadcrumbs(page)}${content}</main>${footer(page.path)}</body></html>`, page.path);
+  return sourceEmailLinks(`<!doctype html><html lang="en">${pageHead(page)}<body class="content-page ${pageClass}">${header(page.path)}<main id="main" class="page-main wrap">${breadcrumbs(page)}${content}</main>${footer(page.path)}</body></html>`, page.path)
+    .replaceAll(`href="${consultationURL}"`, `href="${local(page.path, consultationURL.slice(1))}"`);
 }
 
 function sourceEmailLinks(html, route) {
@@ -209,11 +211,11 @@ function inquiry(topic = "general", text = "Tell me what you need", reference = 
 }
 
 function bookingLink(className = "button button-dark") {
-  return `<a class="${className}" data-booking-link href="${bookingURL}" target="_blank" rel="noopener noreferrer">Book a consultation <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>`;
+  return `<a class="${className}" data-consultation-link href="${consultationURL}">Book a consultation <span aria-hidden="true">→</span></a>`;
 }
 
 function bookingDestinationNote() {
-  return `<p class="booking-destination booking-destination-note">Free 30-minute video consultation on Google Meet via BriefBooth (opens in a new tab). Requests are reviewed before confirmation.</p>`;
+  return `<p class="booking-destination booking-destination-note">Free consultation by phone, Zoom, email, or text. Choose what works for you.</p>`;
 }
 
 function faqBlock(title, faqs, id = "") {
@@ -304,7 +306,7 @@ function servicesContent(route) {
   return intro("", "Services", "Websites, apps, and tools for your business. If you’re unsure what you need, we can work it out together.") +
     `<section id="service-choices" class="page-section service-choice-section" aria-labelledby="service-choices-title"><h2 id="service-choices-title" class="sr-only">Services</h2>${serviceCards(route, services.filter((service) => !industrySlugs.includes(service.slug)))}</section>` +
     `<p class="service-pricing-link"><a class="text-link" href="${local(route, "guides/website-or-app/")}">Compare websites, web apps, and native apps <span aria-hidden="true">→</span></a><a class="text-link" href="${local(route, "pricing/")}">See starting prices <span aria-hidden="true">→</span></a></p>` +
-    `<details id="services-website-offer" class="service-extra"><summary>NYC website offer</summary><p>A custom website for $1,500, or $3,000 with booking or ordering. First ten eligible New York City projects agreed by November 30, 2026, subject to scope and capacity.</p><a class="text-link" href="${local(route, "offer/")}">See what’s included <span aria-hidden="true">→</span></a></details>` +
+    `<details id="services-website-offer" class="service-extra"><summary>Website packages</summary><p>${escape(launchOffer.intro)} We agree the scope and total price before building.</p><a class="text-link" href="${local(route, "offer/")}">See what’s included <span aria-hidden="true">→</span></a></details>` +
     `<details class="service-extra service-industry-links"><summary>Salon and restaurant projects</summary><nav class="related-links" aria-label="Industry services">${services.filter((service) => industrySlugs.includes(service.slug)).map((service) => `<a href="${local(route, `services/${service.slug}/`)}">${escape(serviceChoices[service.slug].heading)} <span aria-hidden="true">→</span></a>`).join("")}<a href="${local(route, "services/website-development/")}">Local shops and other businesses <span aria-hidden="true">→</span></a></nav></details>` +
     `<aside class="page-callout service-closing"><h2>Have a project in mind?</h2><p>Tell me what you need. We’ll agree on the scope and price before work starts.</p><div class="page-actions">${bookingLink()}</div>${bookingDestinationNote()}</aside>`;
 }
@@ -345,7 +347,7 @@ function articleIndex(route) {
 }
 
 function consultationCallout(route) {
-  return `<aside class="page-callout consultation-callout"><div><p class="eyebrow">FROM IDEA TO A CLEAR NEXT STEP</p><h2>Let’s talk about your project.</h2><p>A website, a mobile app, a web platform, desktop software, or a custom business workflow: we can work out what fits your business. Start with a video consultation through BriefBooth. If you are unsure what you need, or the technology depends on a particular space, we can arrange an in-person consultation in the NYC area.</p></div><div class="page-actions">${bookingLink()}<a class="text-link" href="${local(route, "new-york-city/")}">New York City consultations ↗</a></div></aside>`;
+  return `<aside class="page-callout consultation-callout"><div><p class="eyebrow">FROM IDEA TO A CLEAR NEXT STEP</p><h2>Let’s talk about your project.</h2><p>A website, a mobile app, a web platform, desktop software, or a custom business workflow: we can work out what fits your business. Choose how to connect: phone, Zoom, email, or text. If you are unsure what you need, or the technology depends on a particular space, we can arrange an in-person consultation in the NYC area.</p></div><div class="page-actions">${bookingLink()}<a class="text-link" href="${local(route, "new-york-city/")}">New York City consultations ↗</a></div></aside>`;
 }
 
 function kickoffPage() {
@@ -411,7 +413,7 @@ function localPage() {
   };
   const content = intro("NEW YORK CITY", localConsultation.heading, localConsultation.intro,
     `<div class="page-actions">${bookingLink()}<a class="text-link" href="mailto:${site.email}">${site.email} ↗</a></div>${bookingDestinationNote()}`) +
-    `<section class="page-section local-meeting-choices" aria-labelledby="meeting-choices-title"><h2 id="meeting-choices-title">Choose how we work through it.</h2><div class="page-columns"><article><h3>Start with a video call.</h3><p>Bring a rough idea, a question, or an example of something you want to make easier. Pick a time through BriefBooth.</p></article><article><h3>Arrange a visit in NYC.</h3><p>We can walk through your space if you’re unsure what you need or the technology has to fit a specific workflow. Visits are available in Manhattan, Brooklyn, and parts of Queens.</p></article></div></section>` +
+    `<section class="page-section local-meeting-choices" aria-labelledby="meeting-choices-title"><h2 id="meeting-choices-title">Choose how we work through it.</h2><div class="page-columns"><article><h3>Connect your way.</h3><p>Choose phone, Zoom, email, or text. Bring a rough idea, a question, or an example of something you want to make easier. For calls, we’ll agree a time together.</p></article><article><h3>Arrange a visit in NYC.</h3><p>We can walk through your space if you’re unsure what you need or the technology has to fit a specific workflow. Visits are available in Manhattan, Brooklyn, and parts of Queens.</p></article></div></section>` +
     `<section class="page-section" aria-labelledby="consultation-examples-title"><h2 id="consultation-examples-title">See the space before deciding on the software.</h2><p>${escape(localConsultation.visitExample)}</p><div class="faq-list local-preparation"><details class="faq-item"><summary>What should I bring to the consultation?</summary><p>${escape(localConsultation.preparation)}</p></details><details class="faq-item"><summary>What happens after we talk?</summary><p>${escape(localConsultation.afterConsultation)}</p></details></div></section>` +
     `<section class="page-section"><h2>What could we build for your business?</h2><nav class="related-links" aria-label="Local development services">${localConsultation.serviceSlugs.map((slug) => services.find((service) => service.slug === slug)).filter(Boolean).map((service) => `<a href="${local(route, `services/${service.slug}/`)}">${escape(service.title)}</a>`).join("")}</nav><p>See how a booking or ordering workflow could be scoped before committing to a build.</p><nav class="related-links" aria-label="Business workflow guides"><a href="${local(route, "insights/salon-booking-website/")}">Planning a salon booking website</a><a href="${local(route, "insights/restaurant-ordering-app/")}">Planning restaurant online ordering</a><a href="${local(route, "work/")}">The 4u Digital project portfolio</a></nav></section>` +
     faqBlock("Questions about consultations", localConsultation.faq) +
@@ -439,13 +441,13 @@ function pricingPage() {
   const page = { path: route, title: pricing.title, description: pricing.description,
     modified: pricing.modified, breadcrumbs: [{ name: "Pricing", path: route }],
   };
-  const amount = (value) => new Intl.NumberFormat("en-US", { style: "currency", currency: pricing.currency, minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value);
+  const additionalWork = pricing.entries.find((entry) => entry.id === "additional-work");
   const emphasizeOfferTerms = (text) => [pricing.websiteOffer.paymentTerms, pricing.websiteOffer.contentChangeTerms]
     .reduce((markup, term) => markup.replace(escape(term), `<strong>${escape(term)}</strong>`), escape(text));
-  const cards = pricing.entries.map((entry) => `<article class="pricing-card" data-pricing-id="${escape(entry.id)}"><h2>${escape(entry.title)}</h2><p class="pricing-amount">${entry.kind === "starting-budget" ? '<span class="pricing-from">From </span>' : ""}<strong>${amount(entry.amount)}</strong>${entry.kind === "hourly" ? '<span class="pricing-unit">/hour</span>' : ""}</p>${entry.kind === "nyc-offer" ? '<p class="pricing-availability">Limited NYC website offer</p>' : ""}<p class="pricing-summary">${escape(entry.summary)}</p><ul>${entry.includes.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></article>`).join("");
+  const cards = pricing.entries.map((entry) => `<article class="pricing-card" data-pricing-id="${escape(entry.id)}"><h2>${escape(entry.title)}</h2><p class="pricing-amount">${entry.kind === "starting-budget" ? '<span class="pricing-from">From </span>' : ""}<strong>${formatPrice(entry.amount)}</strong>${entry.kind === "hourly" ? '<span class="pricing-unit">/hour</span>' : ""}</p>${entry.kind === "fixed-price" ? '<p class="pricing-availability">Website package</p>' : ""}<p class="pricing-summary">${escape(entry.summary)}</p><ul>${entry.includes.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></article>`).join("");
   const content = intro("", pricing.heading, pricing.intro) +
     `<section class="page-section pricing-starting-points" aria-label="Project starting prices"><p class="pricing-eligibility">${escape(pricing.websiteOffer.compactEligibility)} <span>${escape(pricing.websiteOffer.outsideOffer)}</span></p><div class="pricing-grid">${cards}</div></section>` +
-    `<section id="pricing-scope" class="page-section pricing-scope" aria-labelledby="pricing-scope-title"><h2 id="pricing-scope-title">Agree the whole cost first.</h2><p class="pricing-budget-note">${escape(pricing.budgetNote)}</p><p>${escape(pricing.runningCosts)}</p><p>The $75 hourly rate applies only to additional work agreed separately. Reasonable changes included in the launch guarantee and work covered by your existing agreement remain included.</p><p class="pricing-eligibility-full">${escape(pricing.websiteOffer.eligibility)}</p><details class="service-details pricing-offer-details"><summary>Read the NYC website offer scope and terms</summary><div class="service-reading">${pricing.websiteOffer.sections.map(({ heading, text }) => `<article><h3>${escape(heading)}</h3><p>${emphasizeOfferTerms(text)}</p></article>`).join("")}</div><a class="text-link" href="${local(route, pricing.websiteOffer.page.slice(1))}">Explore the complete NYC website offer <span aria-hidden="true">→</span></a></details></section>` +
+    `<section id="pricing-scope" class="page-section pricing-scope" aria-labelledby="pricing-scope-title"><h2 id="pricing-scope-title">Agree the whole cost first.</h2><p class="pricing-budget-note">${escape(pricing.budgetNote)}</p><p>${escape(pricing.runningCosts)}</p><p>The ${formatPrice(additionalWork.amount)} hourly rate applies only to additional work agreed separately. Reasonable changes included in the launch guarantee and work covered by your existing agreement remain included.</p><p class="pricing-eligibility-full">${escape(pricing.websiteOffer.eligibility)}</p><details class="service-details pricing-offer-details"><summary>Read the website package scope and terms</summary><div class="service-reading">${pricing.websiteOffer.sections.map(({ heading, text }) => `<article><h3>${escape(heading)}</h3><p>${emphasizeOfferTerms(text)}</p></article>`).join("")}</div><a class="text-link" href="${local(route, pricing.websiteOffer.page.slice(1))}">Explore the website packages <span aria-hidden="true">→</span></a></details></section>` +
     `<section id="client-care" class="page-section pricing-care" aria-labelledby="client-care-title"><h2 id="client-care-title">Your product. Your code.</h2><p>Every project includes the 30-day money-back guarantee after the completed product launches, with reasonable changes included during those 30 days. Your custom code is 100% yours.</p><p>Optional six-month debugging and support includes changes at a 50% discount on the agreed standard rate.</p><a class="text-link" href="${local(route, "guarantee/")}">Guarantee, refunds &amp; support <span aria-hidden="true">→</span></a><details class="service-details pricing-commitments"><summary>Read the commitments and support example</summary><div class="service-reading">${pricing.care.sections.map(({ id, title, text }) => `<article data-client-care="${escape(id)}"><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}<p class="pricing-support-example">${escape(pricing.hourlySupportExample)}</p></div></details></section>` +
     `<aside class="page-callout pricing-closing"><h2>Let’s scope your idea.</h2><p>A rough idea is enough to start. We’ll discuss the useful first version and agree the price before building.</p><div class="page-actions">${bookingLink()}</div>${bookingDestinationNote()}</aside>`;
   return { ...page, html: frame(page, content) };
@@ -472,7 +474,7 @@ function offerPage() {
   const proof = `<section id="offer-proof" class="page-section offer-proof" aria-labelledby="offer-proof-title"><p class="eyebrow">THE WORK AND THE EXPERIENCE</p><h2 id="offer-proof-title">See the work. Read the feedback.</h2><p>A selected personal website project, alongside feedback from a separate client engagement.</p><div class="offer-proof-grid"><div class="offer-project-example">${projectCard(websiteExample, route)}<p class="offer-image-context">Repository website capture · Original film artwork and festival laurels are part of this project’s content.</p></div><div class="offer-client-feedback"><p class="eyebrow">A CLIENT’S EXPERIENCE</p>${testimonialCard(clientFeedback)}<a class="text-link" href="${local(route)}#testimonials">Read all nine client reviews <span aria-hidden="true">↗</span></a></div></div></section>`;
   const content = intro(launchOffer.eyebrow, launchOffer.heading, launchOffer.intro,
     `<div class="page-actions">${bookingLink()}<a class="text-link" href="mailto:${site.email}">Email about the offer <span aria-hidden="true">↗</span></a></div>${bookingDestinationNote()}`) +
-    `<section class="page-section offer-packages" aria-label="Compare the website packages"><div class="offer-package-grid"><article><p class="eyebrow">CUSTOM WEBSITE</p><h2>$1,500</h2><ul class="page-list"><li>Up to five pages, designed for phones first.</li><li>Your services or menu, hours, location, work, and contact or request form.</li><li>Domain, hosting account, custom code, and data in your name.</li><li>Three months of content changes after launch.</li></ul></article><article><p class="eyebrow">WEBSITE + BOOKING OR ORDERING</p><h2>$3,000</h2><ul class="page-list"><li>The custom website, plus one complete booking or ordering workflow.</li><li>A staff view to accept appointment requests or handle pickup orders.</li><li>The exact task, access, and integrations agreed before building.</li><li>Additional workflows and native apps can be scoped later.</li></ul></article></div><p>The first ten eligible New York City business projects agreed by November 30, 2026, subject to scope and capacity. Every project includes the <a href="#client-care">30-day money-back guarantee after the completed product launches</a>.</p></section>` +
+    `<section class="page-section offer-packages" aria-label="Compare the website packages"><div class="offer-package-grid"><article><p class="eyebrow">CUSTOM WEBSITE</p><h2>${formatPrice(Number(launchOffer.price))}</h2><ul class="page-list"><li>Up to five pages, designed for phones first.</li><li>Your services or menu, hours, location, work, and contact or request form.</li><li>Domain, hosting account, custom code, and data in your name.</li><li>Three months of content changes after launch.</li></ul></article><article><p class="eyebrow">WEBSITE + BOOKING OR ORDERING</p><h2>${formatPrice(Number(launchOffer.workflowPrice))}</h2><ul class="page-list"><li>The custom website, plus one complete booking or ordering workflow.</li><li>A staff view to accept appointment requests or handle pickup orders.</li><li>The exact task, access, and integrations agreed before building.</li><li>Additional workflows and native apps can be scoped later.</li></ul></article></div><p>${escape(pricing.websiteOffer.compactEligibility)} Every project includes the <a href="#client-care">30-day money-back guarantee after the completed product launches</a>.</p></section>` +
     upfrontTerms +
     proof +
     clientCareSection() +
@@ -496,7 +498,7 @@ function servicePage(service) {
     return `<article class="service-example" data-project-id="${escape(project.id)}"><a class="service-example-link" href="${local(route, `work/${projectSlugs[project.id]}/`)}" aria-labelledby="service-example-${escape(projectSlugs[project.id])}"><div class="service-example-heading">${iconFor(project, route)}<h3 id="service-example-${escape(projectSlugs[project.id])}">${escape(project.title)}</h3></div><div class="service-example-image"><img class="service-example-artwork" src="${local(route, project.image.replace(/^\.\//, ""))}" alt="${escape(project.imageAlt)}" width="${project.imageWidth}" height="${project.imageHeight}" loading="lazy" decoding="async" /></div><p class="service-example-caption">${escape(project.imageLabel || "Project image")}</p><p class="service-example-purpose">${escape(project.purpose)}</p>${status ? `<p class="service-example-status">${escape(status)}</p>` : ""}<span class="text-link">See how it works <span aria-hidden="true">→</span></span></a></article>`;
   };
   const storeProof = service.slug === "app-development" ? `<p class="service-opening-proof"><a class="text-link" href="${local(route, "work/")}#app-store-proof">3 apps published on the App Store <span aria-hidden="true">↗</span></a></p>` : "";
-  const websiteOffer = launchOffer.serviceSlugs.includes(service.slug) ? `<aside class="service-website-offer service-offer-quiet"><p><strong>NYC website offer:</strong> $1,500 for a custom website, or $3,000 with booking or ordering. First ten eligible projects agreed by November 30, 2026, subject to scope and capacity.</p><a class="text-link" href="${local(route, "offer/")}">See the website offer <span aria-hidden="true">→</span></a></aside>` : "";
+  const websiteOffer = launchOffer.serviceSlugs.includes(service.slug) ? `<aside class="service-website-offer service-offer-quiet"><p><strong>Website packages:</strong> ${escape(launchOffer.intro)} Scope and price agreed before building.</p><a class="text-link" href="${local(route, "offer/")}">See the website packages <span aria-hidden="true">→</span></a></aside>` : "";
   const content = intro("", serviceChoices[service.slug].title, service.intro, `<div class="page-actions">${bookingLink()}<a class="text-link" href="#examples">See project examples <span aria-hidden="true">↓</span></a></div>${bookingDestinationNote()}<ul class="service-capabilities" aria-label="What this service can include">${serviceChoices[service.slug].capabilities.map((capability) => `<li>${escape(capability)}</li>`).join("")}</ul>${storeProof}`) +
     `<section id="examples" class="page-section service-examples"><h2>Project examples</h2><p>${/salon|restaurant/.test(service.slug) ? "Related personal projects, not salon or restaurant client work. Your own workflow would be designed with you." : "Personal projects. Open one to see what it does."}</p><div class="service-example-grid">${leadingExamples.map(exampleCard).join("")}</div>${remainingExamples.length ? `<nav class="related-links service-more-projects" aria-label="More related project examples">${remainingExamples.map((project) => `<a href="${local(route, `work/${projectSlugs[project.id]}/`)}">${escape(project.title)} <span aria-hidden="true">→</span></a>`).join("")}</nav>` : ""}<details class="service-details service-evidence"><summary>About these examples</summary><p>${escape(service.proofIntro)}</p></details></section>` +
     websiteOffer +
@@ -605,8 +607,8 @@ export async function generateSEO(output) {
     type: "AboutPage", modified: "2026-11-27", breadcrumbs: [{ name: "About 4u Digital", path: "/about/" }],
   };
   const contact = { path: "/contact/", title: "Discuss Your App, Website or Software Project | 4u Digital",
-    description: "Contact 4u Digital about your website, app, or business software. Book your first video consultation through BriefBooth or email a project inquiry.",
-    type: "ContactPage", modified: "2026-11-20", breadcrumbs: [{ name: "Contact 4u Digital", path: "/contact/" }],
+    description: "Request a free consultation with 4u Digital by phone, Zoom, email, or text. Choose how to connect and share a few details. No account or payment needed.",
+    type: "ContactPage", consultationRequest: true, modified: "2026-12-15", breadcrumbs: [{ name: "Contact 4u Digital", path: "/contact/" }],
   };
   const insights = { path: "/insights/", title: "Business Website, App & Software Guides | 4u Digital",
     description: "Practical website guides for salons, restaurants, and local shops, plus advice on pricing, comparing quotes, and planning apps or business software.",
@@ -629,16 +631,13 @@ export async function generateSEO(output) {
     projectBriefPage(),
     ...renderLegalPages({ frame, intro, local }),
     { ...about, html: frame(about, aboutContent(about.path)) },
-    { ...contact, html: frame(contact, intro("", "What would you like to build?",
-      "Tell me what you’d like a website, app, or software to do. A rough idea is enough.",
-      `<div class="page-actions contact-options"><div>${bookingLink()}<p>Free 30-minute video consultation on Google Meet via BriefBooth (opens in a new tab). I’ll review your request before confirming.</p></div><div><a class="text-link" href="${local(contact.path, "project-brief/")}">Open project planner <span aria-hidden="true">→</span></a><p>Prefer to write? This optional form sends me your ideas and files. Use it before or after a call.</p></div></div>`) +
-      `<section class="page-section"><h2>A quick question first?</h2><p>Email ${inquiry("general", site.email, "", "text-link")}. A short description of what you need is enough.</p></section>` +
-      `<section class="page-section"><h2>In-person consultations in NYC</h2><p>If you’re unsure what you need or the technology has to fit a specific space, we can arrange a visit in Manhattan, Brooklyn, or parts of Queens.</p><a class="text-link" href="${local(contact.path, "new-york-city/")}">About NYC consultations <span aria-hidden="true">→</span></a></section>` +
-      `<section class="page-section existing-client-resource"><h2>Already working together?</h2><p>Use the <a class="text-link" href="${local(contact.path, "project-kickoff/")}">kickoff form</a> to record the agreed scope, approvals, and handover.</p></section>`) },
+    { ...contact, html: frame(contact, intro("", "Book a free consultation.",
+      "Choose how you’d like to connect. No account, payment, or full project plan needed.") + renderConsultationRequest() +
+      `<div class="contact-other-options"><details><summary>Have more to share?</summary><p>The <a class="text-link" href="${local(contact.path, "project-brief/")}">optional project planner</a> lets you send ideas and files before or after we talk.</p></details><details><summary>Need an in-person visit in NYC?</summary><p>Visits in Manhattan, Brooklyn, and parts of Queens can be arranged when your project needs one. <a class="text-link" href="${local(contact.path, "new-york-city/")}">About NYC consultations</a>.</p></details><details class="existing-client-resource"><summary>Already working together?</summary><p>Use the <a class="text-link" href="${local(contact.path, "project-kickoff/")}">kickoff form</a> to record the agreed scope, approvals, and handover.</p></details></div>`) },
   ].map((page) => ({
     ...page,
-    // Shared navigation and footer content changed on November 20.
-    modified: [page.modified || page.article?.modified || site.modified || site.published, "2026-11-20"].sort().at(-1),
+    // Every public page now links to the consultation contact-method chooser.
+    modified: [page.modified || page.article?.modified || site.modified || site.published, "2026-12-15"].sort().at(-1),
   }));
   for (const page of pages.filter((page) => page.path !== "/")) {
     const directory = path.join(output, page.path);

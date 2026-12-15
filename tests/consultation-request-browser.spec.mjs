@@ -1,0 +1,203 @@
+import { test, expect } from "@playwright/test";
+
+const endpoint = "**/api/project-brief";
+const contact = { name: "Sample Client", email: "sample@example.test", phone: "+1 212 555 0100" };
+const receipt = { ok: true, status: "sent", reference: "CONSULT-TEST-0001" };
+
+async function chooseChannel(page, channel) {
+  await page.locator(`[name="preferredChannel"][value="${channel}"]`).check();
+}
+
+async function enterMinimum(page, channel) {
+  await chooseChannel(page, channel);
+  await page.locator("#consultation-name").fill(contact.name);
+  await page.locator(["email", "zoom"].includes(channel) ? "#consultation-email" : "#consultation-phone")
+    .fill(["email", "zoom"].includes(channel) ? contact.email : contact.phone);
+}
+
+test.beforeEach(async ({ page }) => {
+  // A missing test stub must never send a real inquiry.
+  await page.route(endpoint, (route) => route.abort());
+  await page.goto("/contact/#request");
+});
+
+test("the short form asks only for the chosen contact method and optional context", async ({ page }) => {
+  const form = page.locator("#consultation-request");
+  await expect(form).toBeVisible();
+  await expect(form.getByRole("radio")).toHaveCount(4);
+  await expect(form.locator('input[type="date"], input[type="time"], input[type="datetime-local"], input[type="password"]')).toHaveCount(0);
+  await expect(page.locator("#consultation-result")).toBeHidden();
+  await expect(page.locator("#consultation-email")).toBeHidden();
+  await expect(page.locator("#consultation-phone")).toBeHidden();
+  await expect(page.locator("#consultation-message")).not.toHaveAttribute("required");
+
+  for (const channel of ["phone", "zoom", "email", "text"]) {
+    await chooseChannel(page, channel);
+    const usesEmail = ["zoom", "email"].includes(channel);
+    const active = page.locator(usesEmail ? "#consultation-email" : "#consultation-phone");
+    const inactive = page.locator(usesEmail ? "#consultation-phone" : "#consultation-email");
+    await expect(active).toBeVisible();
+    await expect(active).toBeEnabled();
+    await expect(active).toHaveAttribute("required", "");
+    await expect(inactive).toBeHidden();
+    await expect(inactive).toBeDisabled();
+    await expect(inactive).not.toHaveAttribute("required");
+    const availability = page.locator("#consultation-availability");
+    await expect(availability).not.toHaveAttribute("required");
+    if (["phone", "zoom"].includes(channel)) {
+      await expect(availability).toBeVisible();
+      await expect(availability).toBeEnabled();
+    } else {
+      await expect(availability).toBeHidden();
+      await expect(availability).toBeDisabled();
+    }
+  }
+
+  await page.locator("#consultation-phone").fill(contact.phone);
+  await chooseChannel(page, "email");
+  await page.locator("#consultation-email").fill(contact.email);
+  await chooseChannel(page, "phone");
+  await expect(page.locator("#consultation-phone")).toHaveValue(contact.phone);
+  await chooseChannel(page, "zoom");
+  await expect(page.locator("#consultation-email")).toHaveValue(contact.email);
+});
+
+for (const channel of ["phone", "zoom", "email", "text"]) {
+  test(`${channel} works with just a name and the matching contact detail`, async ({ page }) => {
+    const requests = [];
+    await page.route(endpoint, async (route) => {
+      requests.push(route.request().postDataJSON());
+      await route.fulfill({ status: 200, json: receipt });
+    });
+    await enterMinimum(page, channel);
+    await page.getByRole("button", { name: /^Send request/ }).click();
+    await expect(page.locator("#consultation-result")).toBeVisible();
+    await expect(page.locator("#consultation-result")).toBeFocused();
+    await expect(page.locator("#consultation-request")).toBeHidden();
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({
+      kind: "consultation", version: 1, name: contact.name, preferredChannel: channel,
+      email: ["email", "zoom"].includes(channel) ? contact.email : "",
+      phone: ["phone", "text"].includes(channel) ? contact.phone : "",
+      message: "", availability: "", consent: true, honeypot: "",
+    });
+    expect(requests[0].submissionId).toMatch(/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i);
+    await expect(page.locator("#consultation-reference")).toContainText(receipt.reference);
+    await expect(page.locator("#consultation-result-message")).toContainText(/accepted.*for delivery/i);
+    if (["phone", "zoom"].includes(channel)) {
+      await expect(page.locator("#consultation-result-message")).toContainText(/appointment is not confirmed/i);
+    } else {
+      await expect(page.locator("#consultation-result-message")).toContainText(/No appointment is needed/i);
+    }
+  });
+}
+
+test("changing preference preserves typed details but sends only the selected contact route", async ({ page }) => {
+  let payload;
+  await page.route(endpoint, async (route) => {
+    payload = route.request().postDataJSON();
+    await route.fulfill({ status: 200, json: receipt });
+  });
+  await enterMinimum(page, "phone");
+  await page.locator("#consultation-availability").fill("Weekday afternoons, Eastern time");
+  await page.locator("#consultation-message").fill("  I need a simple business website.  ");
+  await chooseChannel(page, "email");
+  await page.locator("#consultation-email").fill(contact.email);
+  const fallback = new URL(await page.locator("#consultation-email-fallback").getAttribute("href"));
+  expect(fallback.protocol).toBe("mailto:");
+  expect(fallback.pathname).toBe("admin@customtechbuilt4u.com");
+  expect(fallback.searchParams.get("body")).toContain("Preferred contact: Email");
+  expect(fallback.searchParams.get("body")).not.toContain(contact.phone);
+  await page.getByRole("button", { name: /^Send request/ }).click();
+  await expect(page.locator("#consultation-result")).toBeVisible();
+  expect(payload).toMatchObject({ preferredChannel: "email", email: contact.email,
+    phone: "", availability: "", message: "I need a simple business website." });
+});
+
+test("pending requests prevent duplicates, and an uncertain result retains details for a safe retry", async ({ page }) => {
+  const requests = [];
+  let release;
+  const waiting = new Promise((resolve) => { release = resolve; });
+  await page.route(endpoint, async (route) => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) {
+      await waiting;
+      await route.fulfill({ status: 503, json: { ok: false, status: "uncertain" } });
+    } else {
+      await route.fulfill({ status: 200, json: receipt });
+    }
+  });
+  await enterMinimum(page, "zoom");
+  await page.locator("#consultation-message").fill("A small portfolio website");
+  await page.locator("#consultation-availability").fill("Friday morning, Eastern time");
+  const send = page.getByRole("button", { name: /^Send request/ });
+  await send.click();
+  await expect.poll(() => requests.length).toBe(1);
+  await expect(page.locator("#consultation-send")).toBeDisabled();
+  await expect(page.locator("#consultation-request")).toHaveAttribute("aria-busy", "true");
+  await expect(page.locator("#consultation-name")).toBeDisabled();
+  await expect(page.locator("#consultation-email")).toBeDisabled();
+  await expect(page.locator("#consultation-result")).toBeHidden();
+  await page.locator("#consultation-request").evaluate((form) => form.requestSubmit());
+  expect(requests).toHaveLength(1);
+  release();
+  await expect(page.locator("#consultation-status")).toHaveAttribute("data-state", "error");
+  await expect(page.locator("#consultation-status")).toContainText(/could not be confirmed/i);
+  await expect(page.locator("#consultation-request")).toBeVisible();
+  await expect(page.locator("#consultation-result")).toBeHidden();
+  await expect(page.locator("#consultation-name")).toHaveValue(contact.name);
+  await expect(page.locator("#consultation-email")).toHaveValue(contact.email);
+  await expect(page.locator("#consultation-message")).toHaveValue("A small portfolio website");
+  await expect(page.locator("#consultation-availability")).toHaveValue("Friday morning, Eastern time");
+  await expect(page.locator('[name="preferredChannel"][value="zoom"]')).toBeChecked();
+  await expect(send).toBeEnabled();
+  await send.click();
+  await expect(page.locator("#consultation-result")).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[1].submissionId, "A retry of unchanged answers keeps the deduplication key").toBe(requests[0].submissionId);
+});
+
+for (const [label, response] of [
+  ["missing receipt reference", { status: 200, json: { ok: true, status: "sent" } }],
+  ["unconfirmed receipt", { status: 200, json: { ok: true, status: "uncertain", reference: receipt.reference } }],
+  ["queued instead of sent", { status: 202, json: receipt }],
+  ["rate limit", { status: 429, json: { ok: false } }],
+]) {
+  test(`${label} never produces a success confirmation`, async ({ page }) => {
+    await page.route(endpoint, (route) => route.fulfill(response));
+    await enterMinimum(page, "text");
+    await page.getByRole("button", { name: /^Send request/ }).click();
+    await expect(page.locator("#consultation-status")).toHaveAttribute("data-state", "error");
+    await expect(page.locator("#consultation-status")).not.toHaveText("");
+    await expect(page.locator("#consultation-result")).toBeHidden();
+    await expect(page.locator("#consultation-request")).toBeVisible();
+    await expect(page.locator("#consultation-phone")).toHaveValue(contact.phone);
+    await expect(page.getByRole("button", { name: /^Send request/ })).toBeEnabled();
+  });
+}
+
+test("invalid required contact details stay on the form without a network request", async ({ page }) => {
+  let submissions = 0;
+  await page.route(endpoint, (route) => { submissions += 1; return route.abort(); });
+  await enterMinimum(page, "phone");
+  await page.locator("#consultation-phone").fill("123");
+  await page.getByRole("button", { name: /^Send request/ }).click();
+  expect(await page.locator("#consultation-phone").evaluate((input) => input.validity.valid)).toBe(false);
+  await chooseChannel(page, "email");
+  await page.locator("#consultation-email").fill("not-an-email");
+  await page.getByRole("button", { name: /^Send request/ }).click();
+  expect(await page.locator("#consultation-email").evaluate((input) => input.validity.valid)).toBe(false);
+  expect(submissions).toBe(0);
+  await expect(page.locator("#consultation-result")).toBeHidden();
+});
+
+test.describe("consultation without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  test("clients can request any contact method through an ordinary email link", async ({ page }) => {
+    await expect(page.locator("#consultation-request")).toBeHidden();
+    await expect(page.locator("#request noscript")).toContainText(/phone.*Zoom.*email.*text/i);
+    await expect(page.locator("#request noscript a")).toHaveAttribute("href", /^mailto:admin@customtechbuilt4u\.com\?/);
+    await expect(page.locator("#consultation-email-fallback")).toBeVisible();
+    await expect(page.locator("#consultation-result")).toBeHidden();
+  });
+});

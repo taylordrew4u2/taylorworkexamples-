@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { services, guide } from "../seo-content.js";
 import { articles } from "../seo-articles.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 
 async function expectTapTarget(link, width) {
   await expect(link).toBeVisible();
@@ -14,11 +14,7 @@ async function expectTapTarget(link, width) {
 
 async function expectBooking(link) {
   await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute("href", bookingURL);
-  await expect(link).toHaveAttribute("target", "_blank");
-  await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
-  await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
-  await expect(link).toContainText("Book a consultation");
+  await expectConsultationLink(link);
 }
 
 test("the service directory helps phone visitors choose a need before presenting its website promotion", async ({ page }) => {
@@ -38,9 +34,9 @@ test("the service directory helps phone visitors choose a need before presenting
     const promotion = page.locator("#services-website-offer");
     await expect(promotion).not.toHaveAttribute("open", "");
     await promotion.locator(":scope > summary").click();
-    await expect(promotion).toContainText("$1,500");
-    await expect(promotion).toContainText("$3,000");
-    await expect(promotion).toContainText(/New York City|NYC/i);
+    await expect(promotion).toContainText("$300");
+    await expect(promotion).toContainText("$600");
+    await expect(promotion).toContainText(/scope and total price before building/i);
     expect(await promotion.evaluate((element) => Boolean(
       document.querySelector("#service-choices").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
     )), "The four general business needs come before the website-specific promotion").toBe(true);
@@ -67,10 +63,10 @@ test("all six service openings lead to booking or examples and keep longer plann
         await page.goto(`/services/${service.slug}/`);
         const opening = page.locator(".page-intro");
         const actions = opening.locator(".page-actions");
-        const booking = actions.locator("[data-booking-link]");
+        const booking = actions.locator("[data-consultation-link]");
         await expectBooking(booking);
         await expectTapTarget(booking, width);
-        await expect(actions.locator("a").first()).toHaveAttribute("data-booking-link", "");
+        await expect(actions.locator("a").first()).toHaveAttribute("data-consultation-link", "");
         await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(0);
         await expect(actions.locator("a")).toHaveCount(2);
         await expect(opening.locator(".service-capabilities > li")).toHaveCount(3);
@@ -101,7 +97,7 @@ test("all six service openings lead to booking or examples and keep longer plann
         await expectTapTarget(pricing, width);
         const closing = page.locator("main .service-closing");
         await expect(closing.locator("a")).toHaveCount(1);
-        await expectBooking(closing.locator("[data-booking-link]"));
+        await expectBooking(closing.locator("[data-consultation-link]"));
         if (service.slug === "app-development") {
           const proof = page.locator(".service-opening-proof");
           await expect(proof).toContainText(/App Store/i);
@@ -156,10 +152,10 @@ test("all nineteen articles have a short opening, preserve their full introducti
         await expect(opening.locator(".page-lead")).toHaveText(article.summary);
         await expect(page.locator(".article-opening")).toHaveText(article.intro);
         const actions = page.locator(".article-intro-actions");
-        const booking = actions.locator("[data-booking-link]");
+        const booking = actions.locator("[data-consultation-link]");
         await expectBooking(booking);
         await expectTapTarget(booking, width);
-        await expect(actions.locator("a").first()).toHaveAttribute("data-booking-link", "");
+        await expect(actions.locator("a").first()).toHaveAttribute("data-consultation-link", "");
         const examples = actions.locator('a[href="#related-work"]');
         await expect(examples).toHaveCount(1);
         await expectTapTarget(examples, width);
