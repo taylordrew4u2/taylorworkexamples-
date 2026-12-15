@@ -2,8 +2,11 @@ import { expect } from "@playwright/test";
 
 export async function expectConsultationLink(link, check = expect) {
   await check(link).toHaveAttribute("data-consultation-link", "");
-  const destination = new URL(await link.getAttribute("href"), link.page().url());
-  check(destination.origin, "Consultation stays on the current site").toBe(new URL(link.page().url()).origin);
+  const current = new URL(link.page().url());
+  const destination = new URL(await link.getAttribute("href"), current);
+  const allowedOrigins = current.pathname === "/404.html"
+    ? [current.origin, "https://customtechbuilt4u.com"] : [current.origin];
+  check(allowedOrigins, "Only the recovery page may use the canonical domain").toContain(destination.origin);
   check(destination.pathname).toBe("/contact/");
   check(destination.hash).toBe("#request");
   check(destination.search, "The contact link carries no personal data").toBe("");

@@ -431,7 +431,8 @@ test("the comparison guide, business information, and contact remain usable with
   const contact = await linkTo(page, "/contact/");
   await contact.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Book a free consultation.");
-  await expect(page.locator("#request noscript")).toContainText(/phone.*Zoom.*email.*text/i);
+  await expect(page.locator("#request noscript p")).toBeVisible();
+  await expect(page.locator("#request noscript p")).toContainText(/phone.*Zoom.*email.*text/i);
   await expect(page.locator("#consultation-email-fallback")).toBeVisible();
   await page.locator(".contact-other-options").getByText("Have more to share?", { exact: true }).click();
   const contactPlanner = page.getByRole("link", { name: "optional project planner", exact: true });

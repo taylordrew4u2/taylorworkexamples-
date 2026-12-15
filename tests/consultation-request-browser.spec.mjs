@@ -195,7 +195,8 @@ test.describe("consultation without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("clients can request any contact method through an ordinary email link", async ({ page }) => {
     await expect(page.locator("#consultation-request")).toBeHidden();
-    await expect(page.locator("#request noscript")).toContainText(/phone.*Zoom.*email.*text/i);
+    await expect(page.locator("#request noscript p")).toBeVisible();
+    await expect(page.locator("#request noscript p")).toContainText(/phone.*Zoom.*email.*text/i);
     await expect(page.locator("#request noscript a")).toHaveAttribute("href", /^mailto:admin@customtechbuilt4u\.com\?/);
     await expect(page.locator("#consultation-email-fallback")).toBeVisible();
     await expect(page.locator("#consultation-result")).toBeHidden();
