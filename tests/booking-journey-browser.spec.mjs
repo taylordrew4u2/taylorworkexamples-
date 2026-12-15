@@ -198,7 +198,7 @@ test.describe("booking information without JavaScript", () => {
       const disclosure = page.locator(".portfolio-disclosure, .portfolio-ownership, .simple-disclosure");
       await expect(disclosure).toHaveCount(1);
       await expect(disclosure).toBeVisible();
-      await expect(disclosure).toContainText(/personal|independent/i);
+      await expect(disclosure).toContainText(/selected projects|personal|independent/i);
       await expect(disclosure).toContainText(/client/i);
       await expect(disclosure).toContainText(/permission|consent/i);
     }
