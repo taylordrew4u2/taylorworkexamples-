@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { projects } from "../public-projects.js";
 import { projectSlugs } from "../seo-content.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 
 const widths = [320, 390];
 const galleryProjects = projects.filter((project) =>
@@ -23,7 +23,7 @@ async function expectReadableProjectContact(page, width) {
   const note = hero.locator(".project-client-offer > p");
   await expect(note).toHaveCount(1);
   await expect(note).toHaveText("Your custom code is 100% yours. Client work stays private unless you give permission.");
-  await expect(hero.locator("[data-booking-link]")).toHaveAttribute("href", bookingURL);
+  await expectConsultationLink(hero.locator("[data-consultation-link]"));
   const metrics = await note.evaluate((element) => {
     const style = getComputedStyle(element);
     let surface = element;

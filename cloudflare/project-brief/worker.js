@@ -1,10 +1,14 @@
 import { formatBriefText, normalizeBrief } from "../../project-brief-schema.js";
+import { formatConsultationRequestText, normalizeConsultationRequest } from "../../consultation-request-schema.js";
 import {
   BriefError,
   briefReference,
   buildMail,
   canonicalIp,
+  escapeHtml,
   parseSubmission,
+  readBoundedBody,
+  sha256,
 } from "../../supabase/functions/project-brief/core.js";
 
 const origin = "https://customtechbuilt4u.com";
@@ -14,6 +18,8 @@ const receiptLifetime = 10 * 60 * 1000;
 const maximumReceipts = 256;
 const unavailable = "Online delivery is temporarily unavailable. Your answers and files are still here. You can email your brief below.";
 const uncertain = "We could not confirm email delivery. Your answers and files are still here. If you email your brief, mention that you already tried sending it online.";
+const consultationUnavailable = "Online delivery is temporarily unavailable. Your details are still here. You can email admin@customtechbuilt4u.com instead.";
+const consultationUncertain = "We could not confirm email delivery. Your details are still here. If you email admin@customtechbuilt4u.com, mention that you already tried sending this request online.";
 
 function json(status, value, extraHeaders = {}) {
   return Response.json(value, {
@@ -35,6 +41,18 @@ function sent(reference) {
 }
 
 function buildEmail(submission, sender, reference) {
+  if (submission.kind === "consultation") {
+    const text = `NEW CONSULTATION REQUEST — 4u Digital\nReference: ${reference}\n\n${formatConsultationRequestText(submission.answers)}\n\nThe client agreed to share these details and be contacted through their preferred channel.\n\n4u Digital\nadmin@customtechbuilt4u.com\nhttps://customtechbuilt4u.com/`;
+    return {
+      from: { email: sender, name: "4u Digital" },
+      to: recipient,
+      ...(submission.answers.email ? { replyTo: submission.answers.email } : {}),
+      subject: `Consultation request — 4u Digital — ${reference}`,
+      text,
+      html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Consultation request — 4u Digital</title></head><body><main><h1>4u Digital · Consultation request</h1><div style="white-space:pre-wrap;overflow-wrap:anywhere">${escapeHtml(text)}</div></main></body></html>`,
+      headers: { "Auto-Submitted": "auto-generated", "X-4u-Consultation-Reference": reference },
+    };
+  }
   const mail = buildMail(submission, formatBriefText);
   return {
     from: { email: sender, name: "4u Digital" },
@@ -51,6 +69,29 @@ function buildEmail(submission, sender, reference) {
       disposition: "attachment",
     })),
   };
+}
+
+async function parseWorkerSubmission(request) {
+  // Inspect JSON only after the same bounded body read used by the planner.
+  // Multipart submissions and untagged JSON retain the original brief parser.
+  if ((request.headers.get("content-type") || "").startsWith("application/json")) {
+    const bytes = await readBoundedBody(request);
+    let payload;
+    try { payload = JSON.parse(new TextDecoder().decode(bytes)); }
+    catch { throw new BriefError("The brief could not be read. Please try sending it again."); }
+    if (payload?.kind === "consultation") {
+      let normalized;
+      try { normalized = normalizeConsultationRequest(payload); }
+      catch (error) { throw new BriefError(error.message || "Please check your contact details.", 400, error.field); }
+      const { submissionId, startedAt, honeypot, ...answers } = normalized;
+      return {
+        kind: "consultation", requestId: submissionId, answers,
+        fingerprint: await sha256(JSON.stringify(answers)),
+      };
+    }
+    request = new Request(request, { body: bytes });
+  }
+  return parseSubmission(request, normalizeBrief, Date.now(), { attachmentContent: (bytes) => bytes.buffer });
 }
 
 export function createProjectBriefWorker() {
@@ -78,7 +119,7 @@ export function createProjectBriefWorker() {
         const perIp = await env.BRIEF_IP_LIMIT.limit({ key: clientIp });
         const perLocation = perIp.success && await env.BRIEF_LOCATION_LIMIT.limit({ key: "project-brief" });
         if (!perLocation?.success) return failure(429, "The planner is receiving too many requests. Please wait a minute and try again.", { headers: { "Retry-After": "60" } });
-        submission = await parseSubmission(request, normalizeBrief, Date.now(), { attachmentContent: (bytes) => bytes.buffer });
+        submission = await parseWorkerSubmission(request);
       } catch (error) {
         if (error instanceof BriefError) return failure(error.status, error.message, { field: error.field });
         return failure(503, unavailable);
@@ -86,18 +127,22 @@ export function createProjectBriefWorker() {
 
       const now = Date.now();
       const reference = briefReference(submission.requestId);
+      const isConsultation = submission.kind === "consultation";
+      const receiptId = isConsultation ? `consultation:${submission.requestId}` : submission.requestId;
+      const unavailableMessage = isConsultation ? consultationUnavailable : unavailable;
+      const uncertainMessage = isConsultation ? consultationUncertain : uncertain;
       for (const [id, receipt] of receipts) if (receipt.expiresAt <= now) receipts.delete(id);
-      const previous = receipts.get(submission.requestId);
+      const previous = receipts.get(receiptId);
       if (previous) {
-        if (previous.fingerprint !== submission.fingerprint) return failure(409, "This reference was already used for another brief. Please reload and review your answers before sending.");
+        if (previous.fingerprint !== submission.fingerprint) return failure(409, isConsultation ? "This reference was already used for different contact details. Please reload and review your request before sending." : "This reference was already used for another brief. Please reload and review your answers before sending.");
         if (previous.state === "sent") return sent(reference);
-        if (previous.state === "uncertain") return failure(503, uncertain);
-        return failure(409, "This brief is still being sent. Please wait before checking again.", { headers: { "Retry-After": "15" } });
+        if (previous.state === "uncertain") return failure(503, uncertainMessage);
+        return failure(409, isConsultation ? "This request is still being sent. Please wait before checking again." : "This brief is still being sent. Please wait before checking again.", { headers: { "Retry-After": "15" } });
       }
-      if (receipts.size >= maximumReceipts) return failure(503, unavailable);
+      if (receipts.size >= maximumReceipts) return failure(503, unavailableMessage);
 
       const receipt = { fingerprint: submission.fingerprint, expiresAt: now + receiptLifetime, state: "pending" };
-      receipts.set(submission.requestId, receipt);
+      receipts.set(receiptId, receipt);
       try {
         const result = await env.PROJECT_BRIEF_EMAIL.send(buildEmail(submission, sender, reference));
         if (typeof result?.messageId !== "string" || !result.messageId.trim()) throw new Error("Missing send receipt");
@@ -106,11 +151,11 @@ export function createProjectBriefWorker() {
       } catch (error) {
         // Cloudflare's documented rate error is a rejection before acceptance.
         if (error?.code === "E_RATE_LIMIT_EXCEEDED") {
-          receipts.delete(submission.requestId);
-          return failure(429, unavailable, { headers: { "Retry-After": "60" } });
+          receipts.delete(receiptId);
+          return failure(429, unavailableMessage, { headers: { "Retry-After": "60" } });
         }
         receipt.state = "uncertain";
-        return failure(503, uncertain);
+        return failure(503, uncertainMessage);
       }
     },
   };

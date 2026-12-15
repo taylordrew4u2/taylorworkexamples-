@@ -127,7 +127,7 @@ a {
   text-decoration: none;
 }
 
-[data-booking-link] {
+[data-booking-link], [data-consultation-link] {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;

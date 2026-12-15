@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { projects } from "../public-projects.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
 const project = projects.find((entry) => entry.id === "tlcmassagewellness");
 const route = "/work/tlc-massage-wellness/";
@@ -36,10 +36,6 @@ for (const javaScriptEnabled of [true, false]) {
 
     test("a mobile client can find TLC, inspect its complete visual story and book directly", async ({ page }) => {
       test.setTimeout(120_000);
-      await page.context().route(bookingURL, (request) => request.fulfill({
-        status: 200, contentType: "text/html",
-        body: "<!doctype html><title>Booking handoff test</title><h1>Booking handoff test</h1>",
-      }));
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 844 });
         await page.goto("/work/");
@@ -61,22 +57,15 @@ for (const javaScriptEnabled of [true, false]) {
           expect(new URL(await fullSize.getAttribute("href"), page.url()).pathname).toBe(frame.image.slice(1));
         }
         await expect(page.locator("main form, main iframe, main input[type=date], main input[type=time]")).toHaveCount(0);
-        const booking = page.locator("main [data-booking-link]").last();
+        const booking = page.locator("main [data-consultation-link]").last();
         await expect(page.locator(".mobile-consultation")).toHaveCount(0);
         await booking.focus();
         await expect(booking).toBeInViewport({ ratio: 1 });
         await expect(booking).toHaveAccessibleName(/^Book a consultation/);
-        await expect(booking).toHaveAttribute("href", bookingURL);
-        await expect(booking).toHaveAttribute("target", "_blank");
-        await expect(booking).toHaveAttribute("rel", /noopener/);
+        await expectConsultationLink(booking);
         const box = await booking.boundingBox();
         expect(box.height).toBeGreaterThanOrEqual(44);
-        const popupPromise = page.waitForEvent("popup");
-        await booking.click();
-        const popup = await popupPromise;
-        await expect(popup).toHaveURL(bookingURL);
-        await expect(popup.getByRole("heading", { name: "Booking handoff test" })).toBeVisible();
-        await popup.close();
+        await followConsultationLink(page, booking);
         await expect(page).toHaveURL(new RegExp(`${route}$`));
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       }

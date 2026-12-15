@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { launchOffer } from "../seo-offer.js";
 import { services } from "../seo-content.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 
-const destinationNote = "Online via BriefBooth (opens in a new tab). Requests are reviewed before confirmation.";
+const destinationNote = "Free consultation by phone, Zoom, email, or text. Choose what works for you.";
 
 for (const javaScriptEnabled of [true, false]) {
   test.describe(`offer commitments and booking context with JavaScript ${javaScriptEnabled ? "enabled" : "disabled"}`, () => {
@@ -16,10 +16,10 @@ for (const javaScriptEnabled of [true, false]) {
         const packages = page.locator(".offer-packages");
         const terms = page.locator("#offer-terms");
         await expect(packages.locator(".offer-package-grid > article")).toHaveCount(2);
-        await expect(packages).toContainText("$1,500");
-        await expect(packages).toContainText("$3,000");
+        await expect(packages).toContainText("$300");
+        await expect(packages).toContainText("$600");
         await expect(packages).toContainText("Three months of content changes after launch.");
-        await expect(packages).toContainText(/first ten eligible New York City business projects agreed by November 30, 2026, subject to scope and capacity/i);
+        await expect(packages).toContainText(/available for new projects, subject to agreed scope and capacity/i);
         await expect(packages).toContainText(/30-day money-back guarantee after the completed product launches/i);
         expect(await packages.evaluate((element) => element.nextElementSibling?.id),
           "The complete commitment terms follow the packages directly").toBe("offer-terms");
@@ -70,7 +70,7 @@ for (const javaScriptEnabled of [true, false]) {
       }
     });
 
-    test("service, offer, and NYC openings explain the external request-based booking before leaving", async ({ page }) => {
+    test("service, offer, and NYC openings explain the consultation choices before requesting one", async ({ page }) => {
       test.setTimeout(120_000);
       const routes = [...services.map(({ slug }) => `/services/${slug}/`), "/offer/", "/new-york-city/"];
       for (const width of [320, 390]) {
@@ -79,19 +79,15 @@ for (const javaScriptEnabled of [true, false]) {
           await test.step(`${route} at ${width}px`, async () => {
             await page.goto(route);
             const opening = page.locator(".page-intro");
-            const booking = opening.locator(".page-actions > [data-booking-link]");
+            const booking = opening.locator(".page-actions > [data-consultation-link]");
             await expect(booking).toHaveCount(1);
-            await expect(booking).toHaveAttribute("href", bookingURL);
-            await expect(booking).toHaveAttribute("target", "_blank");
-            await expect(booking).toHaveAttribute("rel", /\bnoopener\b/);
-            await expect(booking).toHaveAttribute("rel", /\bnoreferrer\b/);
-            await expect(booking).toHaveAccessibleName(/Book a consultation/);
+            await expectConsultationLink(booking);
             const note = opening.locator(":scope > .booking-destination-note");
             await expect(note).toHaveCount(1);
             await expect(note).toBeVisible();
             await expect(note).toHaveText(destinationNote);
             expect(await note.evaluate((element) => element.previousElementSibling?.classList.contains("page-actions")),
-              "The destination and confirmation note belongs directly to the opening booking actions").toBe(true);
+              "The consultation choices appear directly beside the opening action").toBe(true);
             await expect(opening.locator("form, iframe, input")).toHaveCount(0);
             const noteBox = await note.boundingBox();
             expect(noteBox.x).toBeGreaterThanOrEqual(-1);

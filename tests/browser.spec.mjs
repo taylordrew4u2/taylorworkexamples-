@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 import { projects } from "../public-projects.js";
 
 // Detailed gallery behavior is covered on the dedicated project routes.
@@ -56,6 +57,6 @@ test("dedicated project pages show the need, optional build evidence, and one co
   await expect(page.locator("#development").getByRole("link", { name: /source code on GitHub/ }))
     .toHaveAttribute("href", project.repoUrl);
   await expect(page.locator("main a[href^='mailto:']")).toHaveCount(0);
-  await expect(page.locator("#your-business [data-booking-link]")).toHaveAttribute("href", "https://briefbooth.com/book/4u-digital");
+  await expectConsultationLink(page.locator("#your-business [data-consultation-link]"));
   await expect(page.locator(".project-page-frame")).toHaveCount(project.gallery.length);
 });

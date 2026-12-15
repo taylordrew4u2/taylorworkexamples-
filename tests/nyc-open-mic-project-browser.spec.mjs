@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { projects } from "../public-projects.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
 const project = projects.find((entry) => entry.id === "nycstandupopenmicmaster");
 const route = "/work/nyc-open-mic-master-list/";
@@ -58,11 +58,7 @@ test("the dedicated portfolio opens NYC directory artwork and genuine README app
 test.describe("NYC project without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("mobile clients can read every app view and book directly without an on-site booking form", async ({ page }) => {
-    await page.context().route(bookingURL, (request) => request.fulfill({
-      status: 200, contentType: "text/html",
-      body: "<!doctype html><title>Booking handoff test</title><h1>Booking handoff test</h1>",
-    }));
+  test("mobile clients can read every app view and reach consultation options without interrupting the project gallery", async ({ page }) => {
     for (const width of [320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(route);
@@ -77,13 +73,11 @@ test.describe("NYC project without JavaScript", () => {
       await expect(page.locator("main")).toContainText(/custom code.*100% yours/i);
       await expect(page.locator("main")).toContainText(/without your permission|unless you give permission/i);
       await expect(page.locator("main form, main iframe, main input[type='date'], main input[type='time']")).toHaveCount(0);
-      const booking = page.locator("main [data-booking-link]").last();
+      const booking = page.locator("main [data-consultation-link]").last();
       await expect(page.locator(".mobile-consultation")).toHaveCount(0);
       await booking.focus();
       await expect(booking).toBeInViewport({ ratio: 1 });
-      await expect(booking).toHaveAttribute("href", bookingURL);
-      await expect(booking).toHaveAttribute("target", "_blank");
-      await expect(booking).toHaveAttribute("rel", /noopener/);
+      await expectConsultationLink(booking);
       const box = await booking.boundingBox();
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(await booking.evaluate((element) => {
@@ -91,12 +85,7 @@ test.describe("NYC project without JavaScript", () => {
         const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
         return hit === element || element.contains(hit);
       }), "The booking target is directly tappable on mobile").toBe(true);
-      const popupPromise = page.waitForEvent("popup");
-      await booking.click();
-      const popup = await popupPromise;
-      await expect(popup).toHaveURL(bookingURL);
-      await expect(popup.getByRole("heading", { name: "Booking handoff test" })).toBeVisible();
-      await popup.close();
+      await followConsultationLink(page, booking);
       await expect(page).toHaveURL(new RegExp(`${route}$`));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { services } from "../seo-content.js";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 import { serviceHeadings } from "./service-page-fixtures.mjs";
 
 const coreServiceSlugs = [
@@ -25,18 +25,13 @@ async function expectTapTarget(link) {
 }
 
 async function expectDirectBooking(link) {
-  await expect(link).toHaveAttribute("href", bookingURL);
-  await expect(link).toHaveAttribute("data-booking-link", "");
-  await expect(link).toHaveAttribute("target", "_blank");
-  await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
-  await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
-  await expect(link).toContainText("Book a consultation");
+  await expectConsultationLink(link);
   await expectTapTarget(link);
 }
 
 async function expectPageBooking(page) {
   await expect(page.locator(".mobile-consultation, .planner-shortcut")).toHaveCount(0);
-  const booking = page.locator("main [data-booking-link]").last();
+  const booking = page.locator("main [data-consultation-link]").last();
   await expectDirectBooking(booking);
   // This is an ordinary page link. Refocusing a link that is already focused
   // does not scroll it back after the test deliberately visits the footer.
@@ -72,7 +67,7 @@ for (const javaScriptEnabled of [true, false]) {
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(new RegExp(`/services/${slug}/$`));
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(serviceHeadings[service.slug]);
-        await expectDirectBooking(page.locator(".page-intro [data-booking-link]"));
+        await expectDirectBooking(page.locator(".page-intro [data-consultation-link]"));
         await page.goto("/services/");
       }
     });
@@ -84,44 +79,28 @@ for (const javaScriptEnabled of [true, false]) {
       await offer.locator(":scope > summary").click();
       const link = await linkTo(offer, page, "/offer/");
       await expect(link).toBeVisible();
-      await expect(offer).toContainText("$1,500");
-      await expect(offer).toContainText("$3,000");
+      await expect(offer).toContainText("$300");
+      await expect(offer).toContainText("$600");
       expect(await offer.evaluate((element) => Boolean(
         document.querySelector("#service-choices").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
       )), "Clients can choose a business need before seeing the website-specific promotion").toBe(true);
       await link.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/\/offer\/$/);
-      await expect(page.locator("main")).toContainText("$1,500");
-      await expectDirectBooking(page.locator(".page-intro [data-booking-link]"));
+      await expect(page.locator("main")).toContainText("$300");
+      await expectDirectBooking(page.locator(".page-intro [data-consultation-link]"));
     });
 
-    test("conversion pages finish with a direct consultation action and preserve the page during the handoff", async ({ page }) => {
-      // Stub only the external handoff. No real appointment or message is sent.
-      await page.context().route(bookingURL, (route) => route.fulfill({
-        status: 200, contentType: "text/html",
-        body: "<!doctype html><title>Booking handoff test</title><h1>Booking handoff test</h1>",
-      }));
+    test("conversion pages finish with a consultation action and support returning from the request page", async ({ page }) => {
       for (const pathname of ["/services/", "/guides/website-or-app/", "/work/", "/about/"]) {
         await page.goto(pathname);
         const closing = pathname === "/work/" ? page.locator("main .work-hiring") : page.locator("main .page-callout").last();
-        const booking = closing.locator("[data-booking-link]");
+        const booking = closing.locator("[data-consultation-link]");
         await expectDirectBooking(booking);
-        await expect(closing.locator("a").first()).toHaveAttribute("data-booking-link", "");
+        await expect(closing.locator("a").first()).toHaveAttribute("data-consultation-link", "");
         await expect(page.locator("main form, main iframe, main input[type='date'], main input[type='time'], main input[type='datetime-local']"))
           .toHaveCount(0);
-        const originalURL = page.url();
-        await booking.focus();
-        const pendingPopup = page.waitForEvent("popup");
-        await page.keyboard.press("Enter");
-        const popup = await pendingPopup;
-        try {
-          await expect(popup).toHaveURL(bookingURL);
-          await expect(popup.getByRole("heading", { level: 1 })).toHaveText("Booking handoff test");
-          await expect(page).toHaveURL(originalURL);
-        } finally {
-          await popup.close();
-        }
+        await followConsultationLink(page, booking);
       }
     });
 

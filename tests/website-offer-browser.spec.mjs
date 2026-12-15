@@ -3,8 +3,8 @@ import { projects } from "../public-projects.js";
 import { clientTestimonials } from "../content/client-testimonials.js";
 import { clientCare } from "../client-care.js";
 import { services } from "../seo-content.js";
+import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
-const bookingURL = "https://briefbooth.com/book/4u-digital";
 const website = projects.find((project) => project.id === "micro-short-website");
 const testimonial = clientTestimonials.find((entry) => entry.id === "sarah-t");
 
@@ -77,11 +77,11 @@ for (const javaScriptEnabled of [true, false]) {
       await expectClientCare(page);
     });
 
-    test("the offer shows genuine work and attributed feedback and hands booking to BriefBooth", async ({ page }) => {
+    test("the offer shows genuine work and attributed feedback and opens the consultation request", async ({ page }) => {
       await page.goto("/offer/");
       const main = page.locator("main");
-      await expect(main).toContainText("$1,500");
-      await expect(main).toContainText("$3,000");
+      await expect(main).toContainText("$300");
+      await expect(main).toContainText("$600");
       await expect(main).toContainText(/(?:three|3) months of content changes after launch/i);
       await expect(main).toContainText(/first design review.*before any code is written.*deposit comes back/i);
       await expect(main.locator("form, iframe, input[type='date'], input[type='time'], input[type='datetime-local']")).toHaveCount(0);
@@ -106,14 +106,10 @@ for (const javaScriptEnabled of [true, false]) {
       }
       await expect(proof.locator('a[href="../#testimonials"]')).toBeVisible();
 
-      const bookingLinks = main.locator("[data-booking-link]");
+      const bookingLinks = main.locator("[data-consultation-link]");
       await expect(bookingLinks).not.toHaveCount(0);
       for (const link of await bookingLinks.all()) {
-        await expect(link).toHaveAttribute("href", bookingURL);
-        await expect(link).toHaveAttribute("target", "_blank");
-        await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
-        await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
-        await expect(link).toContainText("Book a consultation");
+        await expectConsultationLink(link);
       }
 
       for (const width of [320, 390]) {
@@ -133,24 +129,8 @@ for (const javaScriptEnabled of [true, false]) {
         await expectPageFits(page);
       }
 
-      // Keep the scheduler handoff local: this test never requests a real appointment.
-      await page.context().route(bookingURL, (route) => route.fulfill({
-        status: 200,
-        contentType: "text/html",
-        body: "<!doctype html><title>Booking handoff test</title><h1>Booking handoff test</h1>",
-      }));
-      const originalURL = page.url();
-      await bookingLinks.first().focus();
-      const pendingPopup = page.waitForEvent("popup");
-      await page.keyboard.press("Enter");
-      const popup = await pendingPopup;
-      try {
-        await expect(popup).toHaveURL(bookingURL);
-        await expect(popup.getByRole("heading", { level: 1 })).toHaveText("Booking handoff test");
-        await expect(page).toHaveURL(originalURL);
-      } finally {
-        await popup.close();
-      }
+      // Follow the local request link without submitting a consultation.
+      await followConsultationLink(page, bookingLinks.first());
     });
 
     test("every development service explains the same launch guarantee and optional contracted support", async ({ page }) => {

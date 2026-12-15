@@ -4,28 +4,32 @@ import { clientCare } from "./client-care.js";
 export const launchOfferPaymentTerms = "Half is paid at the start and half at launch. If the first design review, before any code is written, is not right, the deposit comes back.";
 export const launchOfferContentChangeTerms = "This website offer also includes three months of content changes after launch, so hours, prices, and photos can settle in. That offer-specific benefit is in addition to the 30-day money-back guarantee and reasonable changes included with every project.";
 
+const websitePrice = 300;
+const workflowPrice = 600;
+
 export const launchOffer = {
-  title: "Website offer for New York City businesses",
-  metaTitle: "Website Offer for New York City Businesses | 4u Digital",
-  description: "A custom website for $1,500, or $3,000 with booking or ordering built in, for the first ten eligible New York City business projects agreed by November 30, 2026. Subject to scope and capacity; the code is yours.",
-  eyebrow: "NEW YORK CITY WEBSITE OFFER",
-  heading: "A website you own, for $1,500.",
-  intro: "Get up to five pages for $1,500, or add one booking or ordering workflow for $3,000 total.",
-  modified: "2026-11-11",
-  price: "1500",
-  validUntil: "2026-11-30",
+  title: "Website packages for businesses and individuals",
+  metaTitle: `Website Packages from $${websitePrice} | 4u Digital`,
+  description: `A custom website for $${websitePrice}, or $${workflowPrice} with one booking or ordering workflow. Agree the scope and price before building. Your custom code is yours.`,
+  eyebrow: "WEBSITE PACKAGES",
+  heading: `A website you own, for $${websitePrice}.`,
+  intro: `Get up to five pages for $${websitePrice}, or add one booking or ordering workflow for $${workflowPrice} total.`,
+  modified: "2026-12-15",
+  price: String(websitePrice),
+  workflowPrice: String(workflowPrice),
+  scopeDescription: "Up to five pages for a business or personal website. Scope, total price, and timeline agreed in writing before building.",
   sections: [
     {
-      heading: "What the $1,500 site includes.",
+      heading: `What the $${websitePrice} site includes.`,
       text: `Up to five pages, built in code and laid out for phones first: what you do, your services or menu, hours, address, examples of your work, and a contact or request form that lands in your inbox. The domain and hosting are set up in your name. ${launchOfferContentChangeTerms}`,
     },
     {
-      heading: "What $3,000 adds.",
+      heading: `What the $${workflowPrice} package adds.`,
       text: "Booking or ordering built into the same site. For a salon or studio, that is choosing a service and requesting a time, with a staff view to accept it. For a restaurant, that is a pickup menu with options and a staff order queue. For a school or program, that is enrollment, tour booking, or a waitlist. A first version covers one complete task; delivery, loyalty, or a native app can come later.",
     },
     {
       heading: "How it works.",
-      text: `Start with a video consultation to discuss the fit. If seeing your space or workflow would help, we can arrange a visit in Manhattan, Brooklyn, or parts of Queens. A consultation does not commit you to a paid project. Before the build, we agree the scope, price, project start, and target launch date in writing, including the pages, form or booking flow, and who supplies the content and access. ${launchOfferPaymentTerms}`,
+      text: `Start with a consultation by phone, Zoom, email, or text to discuss the fit. If seeing your space or workflow would help, we can arrange a visit in Manhattan, Brooklyn, or parts of Queens. A consultation does not commit you to a paid project. Before the build, we agree the scope, price, project start, and target launch date in writing, including the pages, form or booking flow, and who supplies the content and access. ${launchOfferPaymentTerms}`,
     },
     {
       heading: "What you own.",
@@ -34,16 +38,16 @@ export const launchOffer = {
   ],
   faq: [
     {
-      question: "Why ten, and why November 30?",
-      answer: "4u Digital is one developer, so the offer is limited to the first ten eligible New York City business projects agreed by November 30, 2026, subject to scope and capacity. A consultation is a discussion about fit; it does not reserve one of the ten projects or commit you to paid work. The scope, price, project start, and target launch date are agreed in writing before the build.",
+      question: "Who are these website packages for?",
+      answer: "Businesses and individuals who need a new website or a rebuild. We agree the included pages or workflow, total price, project start, and target launch date in writing before building. A consultation does not reserve development capacity or commit you to paid work.",
     },
     {
       question: "When could my project start and launch?",
       answer: "We agree the project start and target launch date in writing before building. Timing depends on the scope, capacity, and when content and account access are available. The consultation helps identify those requirements; booking it does not promise a project start or launch date.",
     },
     {
-      question: "What happens after November 30?",
-      answer: "Websites and booking or ordering systems are still available at scope-based pricing. The price is agreed before building either way.",
+      question: "What if I need more than the package includes?",
+      answer: "Extra pages, additional workflows, and integrations are quoted for the work you need. You approve the scope and total price before building.",
     },
     {
       question: "I already have a website. Does the offer apply?",
@@ -59,7 +63,7 @@ export const launchOffer = {
     },
     ...clientCare.faq,
   ],
-  bookingIntro: "Book a video consultation through BriefBooth to discuss whether the offer fits your business. A rough idea is enough to start, and the consultation does not commit you to a paid project. For project questions, email admin@customtechbuilt4u.com.",
+  bookingIntro: "Choose phone, Zoom, email, or text for your consultation. A rough idea is enough to start, and the consultation does not commit you to a paid project. For project questions, email admin@customtechbuilt4u.com.",
   serviceSlugs: [
     "website-development",
     "salon-booking-app-development",

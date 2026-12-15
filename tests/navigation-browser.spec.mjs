@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { bookingURL } from "../booking.js";
+import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
 const routes = ["/", "/services/salon-booking-app-development/"];
 
@@ -60,12 +60,7 @@ for (const width of [320, 390]) {
   for (const route of routes) {
     test(`${width}px navigation reaches services, projects, and booking from ${route}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
-      // No real scheduler is loaded and no consultation request is created.
-      await page.context().route(bookingURL, (request) => request.fulfill({
-        status: 200,
-        contentType: "text/html",
-        body: "<!doctype html><title>Local booking handoff</title><h1>Local booking handoff</h1>",
-      }));
+      // Opening the form does not submit a consultation request.
       await page.goto(route);
       let controls = await openMenu(page);
       await expect(controls.navigation.getByRole("link")).toHaveCount(3);
@@ -96,22 +91,9 @@ for (const width of [320, 390]) {
       const booking = controls.navigation.getByRole("link", { name: /^Book a consultation/ });
       await expectTapTarget(booking, page);
       await expectBookingContrast(booking);
-      await expect(booking).toHaveAttribute("href", bookingURL);
-      await expect(booking).toHaveAttribute("target", "_blank");
-      const originalURL = page.url();
+      await expectConsultationLink(booking);
       await booking.focus();
-      const pendingPopup = page.waitForEvent("popup");
-      await page.keyboard.press("Enter");
-      const popup = await pendingPopup;
-      try {
-        await expect(popup).toHaveURL(bookingURL);
-        await expect(popup.getByRole("heading", { level: 1 })).toHaveText("Local booking handoff");
-        await expect(page).toHaveURL(originalURL);
-        await expect(controls.toggle).toHaveAttribute("aria-expanded", "false");
-        await expect(controls.toggle).toBeFocused();
-      } finally {
-        await popup.close();
-      }
+      await followConsultationLink(page, booking, { returnToSource: false });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Navigation does not widen the page").toBe(true);
     });
   }
@@ -164,7 +146,7 @@ test.describe("navigation without JavaScript", () => {
         const booking = controls.navigation.getByRole("link", { name: /^Book a consultation/ });
         await expect(projects).toBeVisible();
         await expect(booking).toBeVisible();
-        await expect(booking).toHaveAttribute("href", bookingURL);
+        await expectConsultationLink(booking);
         await projects.focus();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(/\/work\/$/);
@@ -196,7 +178,7 @@ test("the focused optional planner keeps its direct booking alternative", async 
   await expect(header.getByRole("button", { name: /navigation/ })).toHaveCount(0);
   const booking = header.getByRole("link", { name: /^Book a consultation/ });
   await expectTapTarget(booking, page);
-  await expect(booking).toHaveAttribute("href", bookingURL);
+  await expectConsultationLink(booking);
   await expect(page.locator(".mobile-consultation")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your project planner.");
 });

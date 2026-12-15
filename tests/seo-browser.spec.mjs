@@ -6,15 +6,12 @@ import { clientTestimonials } from "../content/client-testimonials.js";
 import { localConsultation } from "../seo-local.js";
 import { serviceHeadings } from "./service-page-fixtures.mjs";
 
-const bookingURL = "https://briefbooth.com/book/4u-digital";
+import { expectConsultationLink } from "./consultation-link-helpers.mjs";
 
 async function expectBookingLink(link) {
   await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute("href", bookingURL);
-  await expect(link).toHaveAttribute("data-booking-link", "");
-  await expect(link).toHaveAttribute("target", "_blank");
-  await expect(link).toHaveAttribute("rel", /\bnoopener\b/);
-  await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
+  await expectConsultationLink(link);
+  await expect(link).toHaveAttribute("data-consultation-link", "");
   await expect(link).toContainText("Book a consultation");
 }
 
@@ -213,7 +210,7 @@ test("a service page leads to project proof, direct booking, and a quiet attribu
   await expectHeaderSection(page, "/work/");
   await expect(page.getByRole("link", { name: `${project.title} ${project.codeAvailable === false ? "project repository" : "source code"} on GitHub`, exact: false })).toHaveAttribute("href", project.repoUrl);
   await expect(page.locator("main a[href^='mailto:']")).toHaveCount(0);
-  await expectBookingLink(page.locator("#your-business [data-booking-link]"));
+  await expectBookingLink(page.locator("#your-business [data-consultation-link]"));
   const inquiry = page.locator("footer a[href^='mailto:']");
   await expect(inquiry).toBeVisible();
   const draft = new URL(await inquiry.getAttribute("href"));
@@ -416,7 +413,7 @@ for (const project of projects) {
     await expect(page.locator("main a[href^='mailto:']")).toHaveCount(0);
     await expect(page.locator("#development .project-stack .tag")).toHaveText(project.stack);
     await expectHeaderBooking(page);
-    await expectBookingLink(page.locator("#your-business [data-booking-link]"));
+    await expectBookingLink(page.locator("#your-business [data-consultation-link]"));
     await expectPageFit(page);
   });
 }
@@ -433,12 +430,14 @@ test("the comparison guide, business information, and contact remain usable with
   await expectPageFit(page);
   const contact = await linkTo(page, "/contact/");
   await contact.click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What would you like to build?");
-  const contactActions = page.locator(".page-intro .page-actions");
-  await expectBookingLink(contactActions.locator("a").first());
-  const contactPlanner = contactActions.getByRole("link", { name: "Open project planner", exact: false });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Book a free consultation.");
+  await expect(page.locator("#request noscript p")).toBeVisible();
+  await expect(page.locator("#request noscript p")).toContainText(/phone.*Zoom.*email.*text/i);
+  await expect(page.locator("#consultation-email-fallback")).toBeVisible();
+  await page.locator(".contact-other-options").getByText("Have more to share?", { exact: true }).click();
+  const contactPlanner = page.getByRole("link", { name: "optional project planner", exact: true });
   expect(new URL(await contactPlanner.getAttribute("href"), page.url()).pathname).toBe("/project-brief/");
-  await expect(page.locator(".page-intro")).toContainText(/optional/i);
+  await expect(contactPlanner).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Project inquiry types", exact: true })).toHaveCount(0);
   for (const link of await page.locator("main a[href^='mailto:']").all()) {
     expect(new URL(await link.getAttribute("href")).pathname).toBe("admin@customtechbuilt4u.com");
@@ -535,7 +534,7 @@ test("local businesses can find their website guide and reach consultation witho
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#guide-section-1$/);
     await expect(page.locator(".industry-guide-cta").getByRole("heading", { level: 2 })).toHaveText(`Let’s plan your ${{ salon: "salon", restaurant: "restaurant", shop: "shop" }[article.businessType]} website.`);
-    await expectBookingLink(page.locator(".guide-article .page-callout [data-booking-link]"));
+    await expectBookingLink(page.locator(".guide-article .page-callout [data-consultation-link]"));
     await expectPageFit(page);
     const originalViewport = page.viewportSize();
     for (const width of [768, 320]) {
@@ -578,7 +577,7 @@ test("website-only readers can browse short articles and reach booking without J
   await faq.locator("summary").focus();
   await page.keyboard.press("Enter");
   await expect(faq.locator("p")).toBeVisible();
-  await expectBookingLink(page.locator(".guide-article .page-callout [data-booking-link]"));
+  await expectBookingLink(page.locator(".guide-article .page-callout [data-consultation-link]"));
   await expectPageFit(page);
   const allGuides = page.getByRole("link", { name: "All 4u Digital business guides", exact: true });
   await allGuides.focus();
@@ -646,20 +645,20 @@ test("a business guide connects the idea to a service and the supplied consultat
   const contactLink = await linkTo(page, "/contact/");
   await contactLink.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/contact\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What would you like to build?");
+  await expect(page).toHaveURL(/\/contact\/#request$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Book a free consultation.");
   const local = await linkTo(page, "/new-york-city/");
   await local.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(localConsultation.heading);
   await expect(page.locator("main")).toContainText(localConsultation.intro);
-  await expect(page.locator("main")).toContainText(/Start with a video consultation/i);
+  await expect(page.locator("main")).toContainText(/phone.*Zoom.*email.*text/i);
   await expect(page.getByRole("heading", { name: "See the space before deciding on the software.", exact: true })).toBeVisible();
   await expect(page.locator("main")).toContainText(/reception desk, booking handoff, order station/i);
   for (const option of ["websites", "businesses and individuals", "online shops", "personal portfolios"]) {
     await expect(page.locator(".page-intro")).toContainText(option);
   }
-  const arrange = page.locator(".page-intro .page-actions [data-booking-link]");
+  const arrange = page.locator(".page-intro .page-actions [data-consultation-link]");
   await expect(arrange).toBeVisible();
   await expectBookingLink(arrange);
   const generalEmail = page.locator(".page-actions a[href^='mailto:']");
@@ -670,10 +669,10 @@ test("a business guide connects the idea to a service and the supplied consultat
   expect(emailDestination.pathname).toBe("admin@customtechbuilt4u.com");
   expect(emailDestination.searchParams.get("subject") || "").not.toMatch(/consultation|Zoom|in.person/i);
   expect(emailDestination.searchParams.get("body") || "").not.toMatch(/Consultation format|Preferred (?:times|days)/i);
-  await expect(generalEmail).not.toHaveAttribute("data-booking-link", "");
+  await expect(generalEmail).not.toHaveAttribute("data-consultation-link", "");
   // The shared header and page content keep ordinary booking links.
   await expect(page.locator(".mobile-consultation")).toHaveCount(0);
-  for (const booking of await page.locator("[data-booking-link]:visible").all()) {
+  for (const booking of await page.locator("[data-consultation-link]:visible").all()) {
     await expectBookingLink(booking);
   }
   await expect(page.locator("#consultation-form, [data-consultation-format]")).toHaveCount(0);

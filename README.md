@@ -18,7 +18,7 @@ npm run preview
 
 - Edit `index.html` for the homepage and `scripts/seo.mjs` for its search metadata and generated pages. Service and guide content lives in `seo-content.js`, `seo-articles.js`, and `seo-local.js`.
 - Edit `portfolio-selection.js` for the public selection. Project descriptions, visual evidence, and icons live in `projects.js`, `visuals.js`, and `identities.js`. Keep the original project art in full color and the site itself monochrome.
-- Consultation buttons open [BriefBooth](https://briefbooth.com/book/4u-digital) in a new tab. The portfolio does not handle appointments. General inquiries draft an email to `admin@customtechbuilt4u.com`.
+- Consultation buttons open the short [contact form](https://customtechbuilt4u.com/contact/#request). Visitors choose phone, Zoom, email, or text, then provide only the contact details needed. The existing Cloudflare mail Worker sends requests to `admin@customtechbuilt4u.com`; a request does not confirm an appointment. Static previews and JavaScript-free visits offer an email fallback.
 - The optional Project planner is separate from scheduling. If online delivery is unavailable, clients can open a populated email draft and download their full brief. The later kickoff form also uses email and download, without submitting to a server.
 
 ## Deployment
@@ -41,10 +41,10 @@ Pins & Needles shows its published audience phone screen alongside the website a
 
 ## Client acquisition and free source attribution
 
-The current public brand is **4u Digital**, with **Custom tech build for you.** as the tagline. Homepage links lead to dedicated salon booking and restaurant ordering services. Consultation buttons say **Book a consultation** and open https://briefbooth.com/book/4u-digital. General inquiry drafts include their originating public page. Paid visitor analytics remains disabled at the owner’s request. See [the implementation record](docs/client-acquisition.md).
+The current public brand is **4u Digital**, with **Custom tech build for you.** as the tagline. Homepage links lead to dedicated salon booking and restaurant ordering services. Consultation buttons say **Book a consultation** and lead to `/contact/#request` in the same tab. General inquiry drafts include their originating public page. Paid visitor analytics remains disabled at the owner’s request. See [the implementation record](docs/client-acquisition.md).
 
 
-The [project kickoff checklist](https://customtechbuilt4u.com/project-kickoff/) is used after consultation. Clients can complete an on-page form for scope, acceptance examples, approving contacts, assets, accounts, and handover, review the result, and open an email draft, copy it, or download a text file. The form does not submit or persist their answers; the client sends the final email. Long briefs use copy/download rather than an oversized email link. With JavaScript unavailable, the existing checklist and prefilled email template remain usable. The initial consultation is booked through BriefBooth. Make a separate copy of the [internal kickoff template](docs/client-kickoff-template.md) and [asset/access register](docs/client-asset-register.md) for each agreed project; client-specific decisions remain unconfirmed until recorded with the client.
+The [project kickoff checklist](https://customtechbuilt4u.com/project-kickoff/) is used after consultation. Clients can complete an on-page form for scope, acceptance examples, approving contacts, assets, accounts, and handover, review the result, and open an email draft, copy it, or download a text file. The form does not submit or persist their answers; the client sends the final email. Long briefs use copy/download rather than an oversized email link. With JavaScript unavailable, the existing checklist and prefilled email template remain usable. The initial consultation is requested through the contact-method form on `/contact/`. Make a separate copy of the [internal kickoff template](docs/client-kickoff-template.md) and [asset/access register](docs/client-asset-register.md) for each agreed project; client-specific decisions remain unconfirmed until recorded with the client.
 
 ## README product overview refresh
 
