@@ -67,47 +67,34 @@ for (const javaScriptEnabled of [true, false]) {
   test.describe(`project exploration with JavaScript ${javaScriptEnabled ? "enabled" : "disabled"}`, () => {
     test.use({ javaScriptEnabled });
 
-    test("real product links are distinct from case studies and open a separate tab", async ({ page }) => {
+    test("sample demos are distinct from case studies and real products stay on the project page", async ({ page }) => {
       for (const width of widths) {
         await page.setViewportSize({ width, height: 844 });
         await page.goto("/work/");
         for (const project of projects) {
           const card = page.locator(`.seo-project-card[data-project-id="${project.id}"]`);
-          const live = card.locator(".work-project-live-link");
+          const demo = card.locator("[data-try-demo]");
           const caseStudy = card.getByRole("link", { name: `See how it works: ${project.title}`, exact: true });
-          expect(new URL(await caseStudy.getAttribute("href"), page.url()).pathname)
-            .toBe(`/work/${projectSlugs[project.id]}/`);
-          await expect(live).toHaveCount(project.demoUrl ? 1 : 0);
-          if (!project.demoUrl) continue;
-          await expect(live).toHaveAttribute("href", project.demoUrl);
-          await expect(live).toHaveAccessibleName(`Open ${project.title}: ${project.demoLabel || "Live site"} (opens in a new tab)`);
-          await expect(live).toHaveAttribute("target", "_blank");
-          await expect(live).toHaveAttribute("rel", /\bnoopener\b/);
-          await expect(live).toHaveAttribute("rel", /\bnoreferrer\b/);
-          await expectHorizontalFitAndTapSize(live, width);
+          expect(new URL(await caseStudy.getAttribute("href"), page.url()).pathname).toBe(`/work/${projectSlugs[project.id]}/`);
+          await expect(demo).toHaveCount(1);
+          expect(new URL(await demo.getAttribute("href"), page.url()).pathname).toBe(`/demos/${projectSlugs[project.id]}/`);
+          await expect(demo).toHaveAccessibleName(`Try demo: ${project.title}`);
+          await expectHorizontalFitAndTapSize(demo, width);
         }
-        await expect(page.locator('.seo-project-card[data-project-id="usbmic"] .work-project-status'))
-          .toHaveText("Release candidate · Physical microphone validation pending");
+        await expect(page.locator('.seo-project-card[data-project-id="usbmic"] .work-project-status')).toHaveText("Release candidate · Physical microphone validation pending");
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       }
-
-      // Intercept both public destinations: this verifies the native handoff
-      // without loading an external product, scheduler, or App Store page.
       for (const project of handoffProjects) {
+        await page.goto(`/work/${projectSlugs[project.id]}/`);
         const destination = new URL(project.demoUrl).href;
-        await page.context().route((url) => url.href === destination, (request) => request.fulfill({
-          status: 200,
-          contentType: "text/html",
-          body: "<!doctype html><title>Local product handoff</title><h1>Local product handoff</h1>",
-        }));
-        const live = page.locator(`.seo-project-card[data-project-id="${project.id}"] .work-project-live-link`);
+        await page.context().route((url) => url.href === destination, (request) => request.fulfill({status:200,contentType:"text/html",body:"<!doctype html><title>Local product handoff</title><h1>Local product handoff</h1>"}));
+        const live = page.locator(`.project-story-hero a[href="${project.demoUrl}"]`);
         await live.focus();
         const popupReady = page.waitForEvent("popup");
         await page.keyboard.press("Enter");
         const popup = await popupReady;
         await expect(popup).toHaveURL(destination);
         await expect(popup).toHaveTitle("Local product handoff");
-        await expect(page).toHaveURL(/\/work\/$/);
         await popup.close();
       }
     });

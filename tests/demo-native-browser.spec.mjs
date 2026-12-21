@@ -1,0 +1,168 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+async function downloadedText(page, action) {
+  const pending = page.waitForEvent('download');
+  await action();
+  const download = await pending;
+  return { name: download.suggestedFilename(), text: await readFile(await download.path(), 'utf8') };
+}
+
+test('BitBinder creates and edits jokes, searches, arranges a set, exports it, and retains demo data', async ({ page }) => {
+  await page.goto('/demos/bitbinder/');
+  await page.getByRole('button', { name: 'New joke', exact: true }).click();
+  await page.getByLabel('Joke title', { exact: true }).fill('The sample commute');
+  await page.getByLabel('Joke', { exact: true }).fill('The train is delayed. My excuse is finally on schedule.');
+  await page.getByLabel('Tags', { exact: true }).fill('commuting');
+  await page.getByRole('button', { name: 'Save joke', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Joke saved in this demo.' })).toBeVisible();
+  await page.getByLabel('Search jokes').fill('commuting');
+  await expect(page.locator('[data-joke-list] .native-joke-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Favorite: The sample commute', exact: true }).click();
+  await page.getByLabel('Favorites only').check();
+  await expect(page.locator('[data-joke-list]')).toContainText('The sample commute');
+  await page.getByRole('button', { name: 'Add to set: The sample commute', exact: true }).click();
+  await page.getByRole('button', { name: 'Set list (3)', exact: true }).click();
+  await page.getByRole('button', { name: 'Move The sample commute up', exact: true }).click();
+  await page.getByRole('button', { name: 'Move The sample commute up', exact: true }).click();
+  await expect(page.locator('.native-set-list > li').first()).toContainText('The sample commute');
+  await page.getByLabel('Set name', { exact: true }).fill('Preview showcase');
+  const file = await downloadedText(page, () => page.getByRole('button', { name: 'Download set list', exact: true }).click());
+  expect(file.name).toBe('bitbinder-set-list.txt');
+  expect(file.text).toContain('Preview showcase\n\n1. The sample commute');
+  await page.reload();
+  await page.getByRole('button', { name: 'Set list (3)', exact: true }).click();
+  await expect(page.getByLabel('Set name', { exact: true })).toHaveValue('Preview showcase');
+  await page.getByRole('button', { name: 'Remove The sample commute from set', exact: true }).click();
+  await expect(page.locator('.native-set-list > li')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Joke library', exact: true }).click();
+  await page.getByRole('button', { name: 'The sample commute', exact: true }).click();
+  await page.getByLabel('Joke', { exact: true }).fill('Revised sample line.');
+  await page.getByRole('button', { name: 'Save joke', exact: true }).click();
+  await expect(page.locator('[data-joke-list]')).toContainText('Revised sample line.');
+});
+
+test('My Gig Calendar creates a gig, keeps private notes out of the fan view, and exports real calendar and flyer files', async ({ page }) => {
+  await page.goto('/demos/my-gig-calendar/');
+  await page.getByLabel('Show name', { exact: true }).fill('Demo night at the theatre');
+  await page.getByLabel('Venue', { exact: true }).fill('Example Hall');
+  await page.getByLabel('Date', { exact: true }).fill('2027-02-17');
+  await page.getByLabel('Time', { exact: true }).fill('19:30');
+  await page.getByLabel('Private notes', { exact: true }).fill('Private sample rehearsal reminder');
+  await page.getByRole('button', { name: 'Save gig', exact: true }).click();
+  await page.getByRole('button', { name: 'Fan calendar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Demo night at the theatre', exact: true })).toBeVisible();
+  await expect(page.locator('.native-gigs')).not.toContainText('Private sample rehearsal reminder');
+  const calendar = await downloadedText(page, () => page.getByRole('button', { name: 'Download calendar', exact: true }).click());
+  expect(calendar.name).toBe('my-gig-calendar-sample.ics');
+  expect(calendar.text).toContain('BEGIN:VCALENDAR');
+  expect(calendar.text).toContain('DTSTART:20270217T193000');
+  expect(calendar.text).toContain('SUMMARY:Demo night at the theatre');
+  expect(calendar.text).not.toContain('Private sample rehearsal reminder');
+  await page.getByRole('button', { name: 'View show flyer: Demo night at the theatre', exact: true }).click();
+  await expect(page.locator('[data-flyer]')).toContainText('Demo night at the theatre');
+  const flyer = await downloadedText(page, () => page.getByRole('button', { name: 'Download flyer', exact: true }).click());
+  expect(flyer.name).toBe('my-gig-calendar-flyer.svg');
+  expect(flyer.text).toContain('<svg');
+  expect(flyer.text).toContain('Example Hall');
+  await page.getByRole('button', { name: 'My gigs', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit Demo night at the theatre', exact: true }).click();
+  await page.getByLabel('Include on the sample fan calendar').uncheck();
+  await page.getByRole('button', { name: 'Save gig', exact: true }).click();
+  await page.getByRole('button', { name: 'Fan calendar', exact: true }).click();
+  await expect(page.locator('.native-gigs')).not.toContainText('Demo night at the theatre');
+});
+
+test('Open Micer Timer runs a real countdown, pauses, resumes, reaches zero, and restarts', async ({ page }) => {
+  await page.goto('/demos/open-micer-timer/');
+  await page.getByRole('button', { name: '3 minutes', exact: true }).click();
+  await page.getByRole('button', { name: 'Start countdown', exact: true }).click();
+  await page.reload();
+  await expect(page.locator('[data-timer-state]')).toHaveText('ON STAGE');
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await page.getByLabel('Minutes', { exact: true }).fill('0');
+  await page.getByLabel('Seconds', { exact: true }).fill('4');
+  await page.getByRole('button', { name: 'Set duration', exact: true }).click();
+  await expect(page.getByRole('timer')).toHaveText('00:04');
+  await expect(page.locator('.native-timer-face')).toHaveClass(/native-final-minute/);
+  await page.getByRole('button', { name: 'Start countdown', exact: true }).click();
+  await expect(page.getByRole('timer')).toHaveText('00:03', { timeout: 2500 });
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.locator('[data-timer-state]')).toHaveText('PAUSED');
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Resume countdown', exact: true }).click();
+  await expect(page.getByRole('timer')).toHaveText('00:00', { timeout: 6000 });
+  await expect(page.locator('[data-timer-state]')).toHaveText('TIME IS UP');
+  await page.getByRole('button', { name: 'Restart set', exact: true }).click();
+  await expect(page.getByRole('timer')).toHaveText('00:04');
+  await page.getByLabel('Seconds', { exact: true }).fill('0');
+  await page.getByRole('button', { name: 'Set duration', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Choose a duration longer than zero.' })).toBeVisible();
+});
+
+test('FreeScript edits screenplay elements, uses Enter and Tab, supports undo, and exports the edited draft', async ({ page }) => {
+  await page.goto('/demos/freescript/');
+  await page.getByLabel('Screenplay title', { exact: true }).fill('The sample scene');
+  const scene = page.getByRole('textbox', { name: 'Line 1: Scene heading', exact: true });
+  await scene.fill('INT. DEMO ROOM - DAY');
+  await scene.press('End');
+  await scene.press('Enter');
+  const next = page.getByRole('textbox', { name: 'Line 2: Action', exact: true });
+  await expect(next).toBeFocused();
+  await next.fill('A writer finishes a sample screenplay.');
+  await next.press('Tab');
+  await expect(page.getByLabel('Line 2 type', { exact: true })).toHaveValue('character');
+  await page.getByLabel('Line 2 type', { exact: true }).selectOption('action');
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.getByLabel('Line 2 type', { exact: true })).toHaveValue('character');
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect(page.getByLabel('Line 2 type', { exact: true })).toHaveValue('action');
+  await page.getByRole('button', { name: 'Focus mode', exact: true }).click();
+  await expect(page.locator('.native-outline')).toBeHidden();
+  const fountain = await downloadedText(page, () => page.getByRole('button', { name: 'Download Fountain', exact: true }).click());
+  expect(fountain.text).toContain('Title: The sample scene');
+  expect(fountain.text).toContain('INT. DEMO ROOM - DAY');
+  expect(fountain.text).toContain('A writer finishes a sample screenplay.');
+  const backup = await downloadedText(page, () => page.getByRole('button', { name: 'Download backup', exact: true }).click());
+  expect(JSON.parse(backup.text).elements[1].type).toBe('action');
+  await page.reload();
+  await expect(page.getByLabel('Screenplay title', { exact: true })).toHaveValue('The sample scene');
+  await expect(page.getByRole('textbox', { name: 'Line 2: Action', exact: true })).toHaveValue('A writer finishes a sample screenplay.');
+});
+
+test('FreeScript imports a text draft and restores the previous document with undo', async ({ page }) => {
+  await page.goto('/demos/freescript/');
+  await page.getByText('Paste a draft', { exact: true }).click();
+  await page.getByLabel('Plain-text screenplay', { exact: true }).fill('INT. SAMPLE ROOM - DAY\nMARA\nThis is a demo.');
+  await page.getByRole('button', { name: 'Import text', exact: true }).click();
+  await expect(page.locator('[data-script-elements] article')).toHaveCount(3);
+  await expect(page.getByRole('textbox', { name: 'Line 3: Dialogue', exact: true })).toHaveValue('This is a demo.');
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(page.locator('[data-script-elements] article')).toHaveCount(8);
+});
+
+test('SobStage operates simulated inputs and saves, renames, and exports a simulated take without microphone access', async ({ page }) => {
+  const deniedRequests = [];
+  page.on('request', (request) => { if (!['GET', 'HEAD'].includes(request.method())) deniedRequests.push(request.url()); });
+  await page.goto('/demos/sobstage/');
+  await expect(page.locator('.native-simulation-note')).toContainText('No microphone is accessed or audio recorded.');
+  await page.getByLabel('Sample microphone 3', { exact: true }).check();
+  await page.getByRole('button', { name: 'Mute Sample microphone 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Start sample recording', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Start sample recording', exact: true })).toBeDisabled();
+  await expect(page.getByLabel('Sample microphone 1', { exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Stop and save take', exact: true }).click();
+  await expect(page.getByLabel('Take name', { exact: true })).toHaveValue('Sample take 2');
+  await page.getByLabel('Take name', { exact: true }).fill('My sample rehearsal');
+  await page.getByRole('button', { name: 'Rename take', exact: true }).click();
+  const file = await downloadedText(page, () => page.getByRole('button', { name: 'Download session details', exact: true }).click());
+  const session = JSON.parse(file.text);
+  expect(session).toMatchObject({ simulated: true, containsAudio: false, name: 'My sample rehearsal' });
+  expect(session.channels).toHaveLength(3);
+  expect(session.channels.find(channel => channel.name === 'Sample microphone 2').muted).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'My sample rehearsal', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete take: My sample rehearsal', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'My sample rehearsal', exact: true })).toHaveCount(0);
+  expect(deniedRequests).toEqual([]);
+});

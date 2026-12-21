@@ -1,0 +1,52 @@
+.native-grow { flex: 1; min-width: 0; }
+.native-check { display: flex; align-items: center; gap: .7rem; min-height: 44px; }
+.native-check input[type="checkbox"] { flex: 0 0 auto; width: 1.2rem; height: 1.2rem; min-height: 0; }
+.native-item-title { display: block; width: 100%; padding: .6rem 0; text-align: left; font-size: 1.15rem; font-weight: 700; background: transparent; color: inherit; border: 0; }
+.native-item-title[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .3em; }
+.native-joke-card p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.native-set-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+.native-set-list p { white-space: pre-wrap; }
+.native-flyer { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; min-height: 34rem; padding: clamp(1.3rem, 4vw, 3rem); color: #fff; background: #151515; outline: 1px solid #fff; outline-offset: -1rem; }
+.native-flyer h3 { font-size: clamp(2rem, 5vw, 4rem); line-height: 1.08; margin: 2rem 0; color: inherit; overflow-wrap: anywhere; }
+.native-flyer p { color: inherit; margin: 0; }
+.native-flyer-date { font-size: 1.4rem; font-weight: 700; }
+.native-flyer-rule { height: 1px; background: #fff; }
+.native-timer-face { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: clamp(1.5rem, 5vw, 4rem); background: #171717; color: #fff; border-radius: .8rem; text-align: center; }
+.native-timer-face p { margin: 0; color: inherit; }
+.native-timer-face.native-final-minute { background: #f6da4c; color: #171717; }
+.native-clock { display: block; font-variant-numeric: tabular-nums; font-weight: 750; font-size: clamp(4.2rem, 15vw, 9rem); line-height: 1; letter-spacing: -.06em; }
+.native-timer-controls { justify-content: center; }
+.native-writing-layout { display: grid; grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr); gap: 1.4rem; align-items: start; }
+.native-outline { position: sticky; top: 1rem; }
+.native-outline button { text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.native-outline details { margin-top: 1.5rem; }
+.native-outline summary { cursor: pointer; min-height: 44px; padding-top: .7rem; }
+.native-outline form { margin-top: 1rem; }
+.native-script-sheet { padding: clamp(.8rem, 2vw, 2rem); background: #fff; border: 1px solid #d6d6d6; box-shadow: 0 .5rem 2rem #00000008; min-width: 0; }
+.native-script-element { margin-block: 1.4rem; min-width: 0; }
+.native-script-element textarea { font-family: "Courier New", Courier, monospace; font-size: 1rem; line-height: 1.5; resize: vertical; min-height: 5rem; width: 100%; box-sizing: border-box; }
+.native-type-scene textarea, .native-type-character textarea, .native-type-transition textarea { text-transform: uppercase; }
+.native-type-character textarea { padding-left: 28%; }
+.native-type-dialogue textarea, .native-type-parenthetical textarea { padding-left: 12%; padding-right: 12%; }
+.native-type-transition textarea { text-align: right; }
+.native-element-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: .5rem; justify-content: space-between; margin-bottom: .4rem; }
+.native-element-toolbar label { font-size: .78rem; max-width: 70%; }
+.native-element-toolbar button { font-size: .8rem; }
+.native-element-toolbar select { max-width: 100%; }
+.native-focus-mode .native-outline { display: none; }
+.native-focus-mode .native-writing-layout { grid-template-columns: minmax(0, 1fr); max-width: 52rem; margin-inline: auto; width: 100%; }
+.native-simulation-note { padding: 1rem; border: 1px solid #b9b9b9; background: #f3f3f3; font-weight: 600; }
+.native-recorder-clock { font-size: 2.2rem; font-variant-numeric: tabular-nums; }
+.native-channel { display: grid; gap: 1rem; }
+.native-channel meter { width: 100%; height: 1.4rem; }
+.native-channel input[type="range"] { width: 100%; padding: 0; }
+.native-channel output { font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .native-writing-layout { grid-template-columns: minmax(0, 1fr); }
+  .native-outline { position: static; }
+  .native-flyer { min-height: 28rem; }
+  .native-element-toolbar { align-items: center; }
+  .native-element-toolbar label { max-width: 100%; }
+  .native-type-character textarea { padding-left: 12%; }
+  .native-type-dialogue textarea, .native-type-parenthetical textarea { padding-left: 5%; padding-right: 5%; }
+}
