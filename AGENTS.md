@@ -72,3 +72,12 @@ The contact form posts `kind: "consultation"` to the existing `/api/project-brie
 ## Interactive demos — December 20, 2026
 
 The owner requested playable portfolio examples, including projects without a public live app. Provide a direct **Try demo** link for each selected project using `/demos/<project-slug>/`. Load fictional sample data immediately; require no account, payment or personal details. Make every offered action functional within the sample, show honest sample confirmations, isolate per-tab changes, and provide reset. Do not send demo actions to production APIs, booking providers, payments, email, SMS or real attendees. Preserve original project galleries and actual native/release caveats. Browser previews do not prove native app, microphone, sync or external-service behavior. Keep demo pages noindex and outside the marketing sitemap. Keep Love Story Cinema out of the public selection following the owner’s earlier removal request.
+
+
+## Personal comedy website example — December 20, 2026
+
+The owner's latest instruction explicitly adds their personal comedy website, **Taylor Drew Comedy** (`taylordrewwebsite`), as a website example. This supersedes the earlier exclusion and fourteen-project limit. The public selection now has fifteen projects. Publish its case at `/work/taylor-drew-comedy/`, include it in the website-service examples, and keep the existing three homepage previews unchanged. Retain Pins & Needles as a separate project.
+
+Use the verified live address `https://www.taylordrew4u.com/` and the public `taylordrew4u2/taylordrewwebsite` repository. Preserve its original retro design, genuine captures, and authentic project icon. Its title and public comedy content are permitted inside the project example and isolated demo; keep 4u Digital as the surrounding business brand and do not add an unrelated owner biography. Identify it as a personal project, not commissioned client work.
+
+Provide the same direct Try demo experience at `/demos/taylor-drew-comedy/`. Game scores and contact previews stay in the demo's per-tab state; never write real scores, send messages, or open a production booking through sample actions. Keep the live contact form's email-draft behavior distinct from sending a message.

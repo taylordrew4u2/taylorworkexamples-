@@ -15,7 +15,7 @@ export const services = [
     slug: "website-development",
     title: "Websites",
     serviceLabel: "Websites",
-    modified: "2026-11-21",
+    modified: "2026-12-20",
     metaTitle: "Business & Personal Website Design | 4u Digital",
     description: "Website design and development for businesses and individuals: company websites, online shops, and personal portfolios. View examples and discuss your project.",
     heading: "Website design & development.",
@@ -50,8 +50,8 @@ export const services = [
         text: "We agree the domain, hosting, email, booking connections, and ongoing costs before building. Page titles and descriptions can be included; search rankings are not guaranteed.",
       },
     ],
-    projectIds: ["micro-short-website", "tlcmassagewellness", "PinsAndNeedlesComedyWebsite"],
-    proofIntro: "Micro-short is a film website. TLC Massage Wellness is a service-business website demo. Pins & Needles Comedy is a show website. All three are personal projects; each page explains its images and context.",
+    projectIds: ["micro-short-website", "tlcmassagewellness", "PinsAndNeedlesComedyWebsite", "taylordrewwebsite"],
+    proofIntro: "Micro-short is a film website. TLC Massage Wellness is a service-business website demo. Pins & Needles Comedy is a show website. Taylor Drew Comedy is a personal performer website. These are personal projects; each page explains its images and context.",
     faq: [
       {
         question: "Do I need finished copy?",
@@ -454,6 +454,7 @@ export const projectSlugs = {
   nycstandupopenmicmaster: "nyc-open-mic-master-list",
   "Open-Micer-Timer": "open-micer-timer",
   PinsAndNeedlesComedyWebsite: "pins-and-needles-comedy",
+  taylordrewwebsite: "taylor-drew-comedy",
   usbmic: "sobstage",
   tlcmassagewellness: "tlc-massage-wellness",
   vlognudge: "vlognudge",

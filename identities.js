@@ -254,13 +254,13 @@ export const projectIdentities = {
     "iconNotes": "Original app icon proportionally reduced from 1024×1024 to 512×512. Entire canvas, original colors and alpha retained; no crop, mask, repaint, or generated identity. Current Resources/AppIcon.png is the SobStage sob-face icon; public Tools/make_icon.py documents the shipped identity."
   },
   "taylordrewwebsite": {
-    "purpose": "A personal website presented as desktop windows, with an admin panel for updates.",
+    "purpose": "Explore a comedian's shows, photos, and playable game through a retro desktop website.",
     "workflows": [
       "Browse desktop windows",
-      "Open photos and links",
-      "Edit website content"
+      "Explore shows and photos",
+      "Play the browser game"
     ],
-    "previewContext": "Development capture · Sample content",
+    "previewContext": "Live personal website captures · Separate interactive sample demo",
     "icon": "./assets/project-icons/taylor-drew-website.svg",
     "iconWidth": 64,
     "iconHeight": 64,

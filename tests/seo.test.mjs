@@ -23,6 +23,7 @@ import { pricing } from "../content/pricing.js";
 import { nativeDemos } from "../demo-native.js";
 import { websiteDemos } from "../demo-websites.js";
 import { appDemos } from "../demo-apps.js";
+import { comedyDemos } from "../demo-comedy.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = path.join(root, "dist");
@@ -35,7 +36,7 @@ const routes = ["/", "/services/", "/pricing/", ...services.map((service) => `/s
 const documents = new Map();
 
 test("every selected project has an isolated interactive demo outside the search index", async () => {
-  const implementations = { ...nativeDemos, ...websiteDemos, ...appDemos };
+  const implementations = { ...nativeDemos, ...websiteDemos, ...appDemos, ...comedyDemos };
   assert.deepEqual(Object.keys(implementations).sort(), projects.map(project => project.id).sort());
   const sitemap = await readFile(path.join(output, "sitemap.xml"), "utf8");
   const searchIndex = await readFile(path.join(output, "search-manifest.json"), "utf8");
@@ -124,10 +125,10 @@ test("revised prices stay consistent across all public pages and structured offe
 });
 
 test("the sitemap indexes exactly the public service, project, guide, and business pages", async () => {
-  assert.equal(projects.length, 14);
+  assert.equal(projects.length, 15);
   assert.equal(articles.length, 19);
   assert.equal(services.length, 6);
-  assert.equal(routes.length, 54);
+  assert.equal(routes.length, 55);
   assert.equal(site.origin, origin);
   assert.equal(new Set(routes).size, routes.length);
   const xml = await readFile(path.join(output, "sitemap.xml"), "utf8");
@@ -621,7 +622,7 @@ test("salon and restaurant services explain the business workflow and connect to
   }
 
   for (const route of routes) {
-    const expectedModified = route.startsWith("/work/") ? "2026-12-20" : "2026-12-15";
+    const expectedModified = route.startsWith("/work/") || route === "/services/website-development/" ? "2026-12-20" : "2026-12-15";
     assert.equal(sitemapDates.get(route), expectedModified, `${route}: the modification date reflects its latest content change`);
   }
 });
@@ -1070,11 +1071,11 @@ test("immutable caching applies only to content-versioned assets and keeps one c
   }
 });
 
-test("published pages, data, routes, and assets contain only the fourteen selected projects", async () => {
-  const excludedIds = ["LoveStoryCinema", "Role-Call", "bleepkit", "dictype", "vlognudge", "taylordrewwebsite"];
+test("published pages, data, routes, and assets contain only the fifteen selected projects", async () => {
+  const excludedIds = ["LoveStoryCinema", "Role-Call", "bleepkit", "dictype", "vlognudge"];
   const excludedProjects = auditedProjects.filter((project) => excludedIds.includes(project.id));
-  assert.equal(excludedProjects.length, 6, "Unselected projects still exist in the internal audited inventory");
-  const excluded = ["https://www.taylordrew4u.com", ...excludedIds,
+  assert.equal(excludedProjects.length, 5, "Unselected projects still exist in the internal audited inventory");
+  const excluded = [...excludedIds,
     ...excludedProjects.map((project) => project.title), ...excludedProjects.map((project) => `/work/${projectSlugs[project.id]}/`)];
   const outputFiles = await filesUnder(output);
   const published = outputFiles.filter((file) => /\.(?:html|js|json|xml|txt)$/.test(file));
@@ -1082,11 +1083,17 @@ test("published pages, data, routes, and assets contain only the fourteen select
     const contents = await readFile(file, "utf8");
     for (const value of excluded) assert.ok(!contents.toLowerCase().includes(value.toLowerCase()),
       `${path.relative(output, file)} excludes ${value}`);
-    // The owner-authorized operator disclosure is a legal entity, not a personal credit.
-    // Genuine film cast/crew credits belong to that project, not the 4u Digital owner bio.
+    // The owner approved the personal comedy website as a project example on December 20.
+    // Its exact title can appear in cards, navigation and project metadata. Names inside
+    // its isolated demo belong to that example, not the surrounding 4u Digital biography.
+    const withoutProjectTitle = contents.replaceAll("Taylor Drew Comedy", "Personal comedy website");
+    const withoutComedyContent = path.basename(file) === "demo-comedy.js"
+      ? withoutProjectTitle.replace(/\bTaylor\s+Drew\b|\bTaylorDrew\b/gi, "Project subject")
+      : withoutProjectTitle;
+    // Genuine film credits and the legal operator disclosure keep their existing exceptions.
     const withoutFilmCredits = file.endsWith("demo-websites.js")
-      ? contents.replace(/(Written and created by |\['(?:Starring|Written &amp; Created by|Costume Design)',')Taylor Drew/g, "$1Film credit")
-      : contents;
+      ? withoutComedyContent.replace(/(Written and created by |\['(?:Starring|Written &amp; Created by|Costume Design)',')Taylor Drew/g, "$1Film credit")
+      : withoutComedyContent;
     const withoutLegalEntity = withoutFilmCredits.replaceAll("TaylorDrew4u LLC", "");
     assert.doesNotMatch(withoutLegalEntity, /\bTaylor\s+Drew\b|\bTaylorDrew\b|by taylordrew4u|class=["'][^"']*owner-credit/i);
   }
@@ -1117,5 +1124,6 @@ test("published pages, data, routes, and assets contain only the fourteen select
     }
   }
   assert.ok(!documents.has("/work/retro-desktop-website/"));
-  await assert.rejects(stat(path.join(output, "assets/taylosite-capture.webp")), { code: "ENOENT" });
+  assert.ok((await stat(path.join(output, "assets/taylosite-capture.webp"))).isFile(),
+    "The approved personal comedy project retains its original development capture");
 });

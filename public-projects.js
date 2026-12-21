@@ -2,7 +2,7 @@ import { email, projects as auditedProjects, filterProjects } from "./projects.j
 import { projectSlugs } from "./seo-content.js";
 import { portfolioProjectIds, featuredProjectIds } from "./portfolio-selection.js";
 
-// 4u Digital presents software work independently of the owner's personal stand-up site.
+// 4u Digital presents selected builds, including the owner-approved personal comedy website example.
 export { email, filterProjects };
 export const projects = auditedProjects
   .filter((project) => portfolioProjectIds.includes(project.id))

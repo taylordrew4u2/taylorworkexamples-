@@ -1,6 +1,6 @@
 # 4u Digital — Developer Portfolio
 
-[4u Digital](https://customtechbuilt4u.com/) leads with website design and development for businesses and individuals; web apps, native Apple apps, and custom software remain additional services. The homepage has a short introduction, three project examples, compact services, and contact. Reviews and guarantee details open on request; there are no floating booking controls. The Projects page has 14 selected personal projects, with separate case studies and original full-color galleries. The existing website and NYC service pages describe the same primary offer with concise, distinct search titles.
+[4u Digital](https://customtechbuilt4u.com/) leads with website design and development for businesses and individuals; web apps, native Apple apps, and custom software remain additional services. The homepage has a short introduction, three project examples, compact services, and contact. Reviews and guarantee details open on request; there are no floating booking controls. The Projects page has 15 selected personal projects, with separate case studies and original full-color galleries. The existing website and NYC service pages describe the same primary offer with concise, distinct search titles.
 
 ## Run and verify locally
 
@@ -68,4 +68,11 @@ The owner added [Pixelated Records](https://customtechbuilt4u.com/work/pixelated
 
 Every selected project has a **Try demo** link on `/work/` and its project page. `/demos/<project-slug>/` uses fictional sample data and per-tab browser state. The demo pages have no account requirement, block network connections and form submissions with their own CSP, and never send real bookings, messages, payments, or production writes. Native app demos are labelled browser previews; SobStage audio is simulated. Original galleries, release notes and actual product/download links remain on the project pages.
 
-The demo modules are `demo-native.js`, `demo-websites.js`, and `demo-apps.js`; `demo-shared.js` supplies isolated storage/export helpers and `scripts/demos.mjs` generates the pages. Demos are excluded from indexing and the sitemap. `Reset demo` clears only that demo’s storage. Browser tests exercise the actual sample workflows, exports, navigation, reset and mobile layouts.
+The demo modules are `demo-native.js`, `demo-websites.js`, `demo-apps.js`, and `demo-comedy.js`; `demo-shared.js` supplies isolated storage/export helpers and `scripts/demos.mjs` generates the pages. Demos are excluded from indexing and the sitemap. `Reset demo` clears only that demo’s storage. Browser tests exercise the actual sample workflows, exports, navigation, reset and mobile layouts.
+
+
+## Taylor Drew Comedy website example — December 20, 2026
+
+The owner added the personal comedy website as a selected website build at `/work/taylor-drew-comedy/`, alongside the separate Pins & Needles Comedy show project. The case links to the verified live website at `https://www.taylordrew4u.com/`, uses a genuine live homepage capture, and retains the earlier development capture. The site is a personal project, not commissioned client work. It is also linked from the website service examples, while the three homepage previews stay unchanged.
+
+The companion `/demos/taylor-drew-comedy/` preserves the retro desktop style and provides local navigation, photos, a playable game, and a contact preview. Sample game scores and contact details remain in the current tab. The demo does not send email or change the live website. The 4u Digital business brand and biography remain separate from the project example.

@@ -1670,17 +1670,28 @@ export const projectVisuals = {
     "previewContext": "Owner-supplied promotional artwork; original colors and full-resolution pixels preserved."
   },
   "taylordrewwebsite": {
-    "image": "./assets/taylosite-capture.webp",
-    "imageAlt": "Retro desktop website with browser-like content and assistant windows",
-    "imageWidth": 1440,
-    "imageHeight": 900,
+    "image": "./assets/taylor-drew-comedy/home-desktop.webp",
+    "imageAlt": "Taylor Drew Comedy live homepage with a blue retro desktop, green hills, portrait, and window navigation",
+    "imageWidth": 1363,
+    "imageHeight": 936,
     "portrait": false,
-    "imageKind": "development-capture",
-    "imageLabel": "Website screenshot",
-    "imageCaption": "Development capture · Retro desktop, assistant, and photo windows",
+    "imageKind": "app-screenshot",
+    "imageLabel": "Live website capture",
+    "imageCaption": "Live website capture · Original retro desktop homepage, December 20, 2026.",
     "gallery": [
       {
-        "label": "Desktop website",
+        "label": "Live homepage",
+        "image": "./assets/taylor-drew-comedy/home-desktop.webp",
+        "imageAlt": "Taylor Drew Comedy live homepage with a blue retro desktop, green hills, portrait, and window navigation",
+        "width": 1363,
+        "height": 936,
+        "portrait": false,
+        "caption": "Live website capture · Original retro desktop homepage, December 20, 2026.",
+        "sourceUrl": "https://www.taylordrew4u.com/",
+        "sourceKind": "live-site-capture"
+      },
+      {
+        "label": "Earlier development capture",
         "image": "./assets/taylosite-capture.webp",
         "imageAlt": "Retro desktop website with browser-like content and assistant windows",
         "width": 1440,
@@ -1690,7 +1701,7 @@ export const projectVisuals = {
         "sourceUrl": "https://github.com/taylordrew4u2/taylordrewwebsite/blob/9938dd84487780d2df51a1a33960de0e7b2b76a1/lib/render.js"
       }
     ],
-    "notes": "Captured from the actual local website build with repository-default text and the existing portfolio portrait. This is a development example, not a live booking schedule."
+    "notes": "The first image is a genuine live website capture from December 20, 2026. The earlier development capture is retained with its repository-default text and existing portrait. This is the owner's personal comedy website, not commissioned client work. The separate interactive demo keeps sample scores and contact previews in the current tab; it does not send email, reserve tickets, or update the live website."
   },
   "dictype": {
     "image": "./assets/readme-overviews/dictype.png",

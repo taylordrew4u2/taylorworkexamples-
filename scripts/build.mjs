@@ -20,6 +20,8 @@ const browserFiles = [
   "demo-websites.css",
   "demo-apps.js",
   "demo-apps.css",
+  "demo-comedy.js",
+  "demo-comedy.css",
   "styles.css",
   "seo.css",
   "app.js",

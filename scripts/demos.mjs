@@ -20,7 +20,7 @@ export async function generateDemos(output) {
 <meta name="robots" content="noindex, follow"><meta name="referrer" content="same-origin"><meta name="theme-color" content="#ffffff">
 <title>Try ${escape(project.title)} | 4u Digital Demo</title><meta name="description" content="Interactive sample demo of ${escape(project.title)}. No account required.">
 <link rel="canonical" href="${site.origin}${route}"><link rel="icon" href="../../assets/favicon-mono.png">
-<link rel="stylesheet" href="../../demo.css"><link rel="stylesheet" href="../../demo-native.css"><link rel="stylesheet" href="../../demo-websites.css"><link rel="stylesheet" href="../../demo-apps.css">
+<link rel="stylesheet" href="../../demo.css"><link rel="stylesheet" href="../../demo-native.css"><link rel="stylesheet" href="../../demo-websites.css"><link rel="stylesheet" href="../../demo-apps.css"><link rel="stylesheet" href="../../demo-comedy.css">
 <script type="module" src="../../demo-runtime.js"></script></head>
 <body data-demo-id="${escape(project.id)}" data-demo-title="${escape(project.title)}" data-demo-slug="${escape(slug)}" data-demo-image="${escape(project.image)}" data-demo-icon="${escape(project.icon || "")}" data-assets-base="../../assets/">
 <a class="demo-skip" href="#demo-root">Skip to demo</a>

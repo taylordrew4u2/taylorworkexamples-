@@ -1,0 +1,51 @@
+{
+  "project": "Taylor Drew Comedy",
+  "repository": "https://github.com/taylordrew4u2/taylordrewwebsite",
+  "sourceCommit": "af2756f0189afe24725dffcc4b3333790f7c221a",
+  "verifiedOn": "2026-12-20",
+  "liveUrl": "https://www.taylordrew4u.com/",
+  "redirectingUrl": "https://taylordrewcomedy.com/",
+  "publicPagesRead": ["/", "/about", "/shows", "/photos", "/play", "/contact", "/links", "/reels"],
+  "photos": [
+    {
+      "file": "taylor-portrait.webp",
+      "source": "https://www.taylordrew4u.com/uploads/taylor-drew-comedian-3cfb67ca.webp",
+      "originalDimensions": [1206, 1602],
+      "originalBytes": 142466,
+      "usage": "Original homepage portrait. Downloaded unchanged."
+    },
+    {
+      "file": "taylor-onstage.webp",
+      "source": "https://www.taylordrew4u.com/uploads/screenshot-2026-08-11-at-5-34-39-pm-42447e92.webp",
+      "originalDimensions": [1426, 1088],
+      "originalBytes": 77916,
+      "usage": "Original About page stage photograph. Downloaded unchanged."
+    },
+    {
+      "file": "taylor-photo-1.jpg",
+      "source": "https://www.taylordrew4u.com/uploads/facetune-11-09-2026-02-57-16-7018674b.jpg",
+      "originalDimensions": [1800, 1800],
+      "originalBytes": 427815,
+      "usage": "Original black and white gallery portrait. Downloaded unchanged; no filter applied."
+    },
+    {
+      "file": "taylor-photo-2.jpg",
+      "source": "https://www.taylordrew4u.com/uploads/screenshot-2026-08-30-at-10-53-51-pm-99a21dc8.jpg",
+      "originalDimensions": [902, 1136],
+      "originalBytes": 291419,
+      "usage": "Original color gallery portrait. Downloaded unchanged."
+    }
+  ],
+  "desktopIcons": {
+    "files": ["monitor.svg", "page.svg", "folder.svg", "joystick.svg", "envelope.svg"],
+    "source": "https://github.com/taylordrew4u2/taylordrewwebsite/blob/af2756f0189afe24725dffcc4b3333790f7c221a/lib/render.js",
+    "method": "Exact SVG drawing strings extracted from ICON_ART and wrapped as standalone SVG documents."
+  },
+  "visualSources": [
+    "https://github.com/taylordrew4u2/taylordrewwebsite/blob/af2756f0189afe24725dffcc4b3333790f7c221a/public/assets/css/desktop.css",
+    "https://github.com/taylordrew4u2/taylordrewwebsite/blob/af2756f0189afe24725dffcc4b3333790f7c221a/public/assets/css/retro.css"
+  ],
+  "adaptation": "Scoped browser preview preserving original identity, photography, desktop icons, wallpaper gradients, title-bar palette and typography. Layout and controls adapted for readable mobile use and the portfolio demo shell.",
+  "localOnlyActions": ["Fictional show dates and ticket create/cancel flow", "Sample booking message preview", "Thirty-second heckler game with per-tab scores"],
+  "notIncluded": "The live reels page returned no video media. Admin, messaging, production scores, ticket providers and external navigation are excluded from this isolated preview."
+}
