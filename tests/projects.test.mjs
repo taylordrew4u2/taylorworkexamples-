@@ -135,19 +135,19 @@ test("featured work is ordered and points to the canonical catalog entries", () 
   }
 });
 
-test("the public portfolio selects fourteen complete projects while the audited inventory stays internal", () => {
+test("the public portfolio selects fifteen complete projects while the audited inventory stays internal", () => {
   const expectedPublic = [
     "pixelatedrecordsnyc-old-layout",
     "FreeScript",
     "Showrunner-ICanRunAShow", "The-Bit-Binder", "MyGigCalendar", "Open-Micer-Timer", "Bill-Spilt",
-    "the-trip-handler", "PinsAndNeedlesComedyWebsite", "usbmic", "BriefBooth.com", "micro-short-website", "nycstandupopenmicmaster", "tlcmassagewellness",
+    "the-trip-handler", "PinsAndNeedlesComedyWebsite", "taylordrewwebsite", "usbmic", "BriefBooth.com", "micro-short-website", "nycstandupopenmicmaster", "tlcmassagewellness",
   ];
   const expectedFeatured = [
     "BriefBooth.com", "nycstandupopenmicmaster", "tlcmassagewellness", "Showrunner-ICanRunAShow", "The-Bit-Binder", "micro-short-website", "the-trip-handler", "Bill-Spilt", "PinsAndNeedlesComedyWebsite", "MyGigCalendar",
   ];
   assert.deepEqual(portfolioProjectIds, expectedPublic);
   assert.deepEqual(featuredProjectIds, expectedFeatured);
-  assert.equal(publicProjects.length, 14);
+  assert.equal(publicProjects.length, 15);
   assert.deepEqual(publicProjects.map((project) => project.id).sort(), [...expectedPublic].sort());
   assert.deepEqual(publicFeaturedProjects.map((project) => project.id), expectedFeatured);
   assert.deepEqual(publicFeaturedProjects.filter((project) => project.projectType === "Website").map((project) => project.id),
@@ -160,9 +160,27 @@ test("the public portfolio selects fourteen complete projects while the audited 
     assert.match(project.caseUrl, /^\.\/work\/[a-z0-9-]+\/$/);
   }
   for (const project of publicFeaturedProjects) assert.equal(project, publicProjects.find((entry) => entry.id === project.id));
-  for (const id of ["Role-Call", "bleepkit", "dictype", "vlognudge", "taylordrewwebsite"]) {
+  for (const id of ["Role-Call", "bleepkit", "dictype", "vlognudge"]) {
     assert.ok(projects.some((project) => project.id === id), `${id}: internal evidence is retained`);
     assert.equal(publicProjects.some((project) => project.id === id), false, `${id}: excluded from public pages and search data`);
+  }
+});
+
+test("the owner-approved personal comedy website is a complete website example with its genuine captures", () => {
+  const project = publicProjects.find((entry) => entry.id === "taylordrewwebsite");
+  assert.ok(project, "The personal comedy website is included alongside Pins & Needles");
+  assert.equal(project.title, "Taylor Drew Comedy");
+  assert.equal(project.projectType, "Website");
+  assert.equal(project.caseUrl, "./work/taylor-drew-comedy/");
+  assert.equal(project.demoUrl, "https://www.taylordrew4u.com/");
+  assert.equal(project.releaseStatus, "Live personal website");
+  assert.equal(project.gallery.length, 2, "The new live capture and earlier development capture are retained");
+  assert.equal(project.gallery[0].sourceKind, "live-site-capture");
+  assert.equal(project.gallery[0].sourceUrl, project.demoUrl);
+  assert.match(project.gallery[1].caption, /Development capture/);
+  assert.match(project.notes, /personal comedy website, not commissioned client work/);
+  for (const frame of project.gallery) {
+    assert.deepEqual(assetDimensions(frame.image), { width: frame.width, height: frame.height });
   }
 });
 

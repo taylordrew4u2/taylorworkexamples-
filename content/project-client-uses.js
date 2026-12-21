@@ -1,6 +1,11 @@
 // Capabilities reflect the selected projects. Business uses are
 // illustrative starting points for a new build, not client work or results.
 export const projectClientUses = {
+  taylordrewwebsite: {
+    capabilities: ["Distinctive personal design", "Shows and photo galleries", "Playable browser game"],
+    businessUse: "A performer, artist, or independent business could bring its work, events, photos, and contact options into a personal website with its own visual style. This is an illustrative comparable need, not commissioned client work.",
+    serviceSlug: "website-development",
+  },
   LoveStoryCinema: {
     capabilities: ["Adaptive film playback", "Contact preferences", "Private request dashboard"],
     businessUse: "A photographer or another service business could combine a visual portfolio, searchable guidance, and contact preferences with a private request workspace. This is an illustrative comparable need.",

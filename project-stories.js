@@ -1,6 +1,14 @@
 // Client-facing explanations of the existing catalog workflows.
 // Each description matches the workflow heading at the same index in projects.js.
 export const projectStories = {
+  taylordrewwebsite: {
+    audience: "Comedy audiences and people exploring a personal performer website",
+    workflowDescriptions: [
+      "Open the site's pages through a retro desktop interface, with direct links to keep navigation simple.",
+      "Find show information and browse full-size photos in the site's image viewer.",
+      "Try the heckler-clicking browser game. The portfolio demo keeps scores and contact previews in the current tab.",
+    ],
+  },
   LoveStoryCinema: {
     audience: "Couples looking for a wedding filmmaker and the studio managing consultation requests",
     workflowDescriptions: [

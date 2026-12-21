@@ -9,6 +9,7 @@ export const portfolioProjectIds = [
   "Bill-Spilt",
   "the-trip-handler",
   "PinsAndNeedlesComedyWebsite",
+  "taylordrewwebsite",
   "usbmic",
   "BriefBooth.com",
   "micro-short-website",

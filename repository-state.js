@@ -144,8 +144,9 @@ export const publicRepositories = {
     "description": "taylordrew4u.com \u2014 a retro desktop-window personal site with a full admin panel at /admin where every word, link, photo, date and colour is editable. Server-rendered, no framework, no build step.",
     "homepage": "https://taylordrewcomedy.com",
     "defaultBranch": "main",
-    "headSha": "9938dd84487780d2df51a1a33960de0e7b2b76a1",
-    "pushedAt": "2026-10-10T13:49:30Z",
+    "headSha": "af2756f0189afe24725dffcc4b3333790f7c221a",
+    "pushedAt": "2026-11-30T15:37:57Z",
+    "verifiedAt": "2026-12-20",
     "archived": false,
     "readmeAvailable": true
   },
