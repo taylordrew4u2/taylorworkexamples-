@@ -132,12 +132,17 @@ test("phone clients open the full project through an ordinary homepage link and 
   }
 });
 
-test("a project story leads with its real product links and keeps one content-level booking path", async ({ page }) => {
+test("a project story leads with its demo and product link, retains source, and keeps one content-level booking path", async ({ page }) => {
   await page.goto(example.caseUrl);
   const opening = page.locator(".project-story-hero .page-intro");
   await expect(opening.locator("[data-consultation-link]")).toHaveCount(0);
+  await expect(opening.locator("[data-try-demo]")).toBeVisible();
   await expect(opening.locator(`a[href="${example.demoUrl}"]`)).toBeVisible();
-  await expect(opening.locator(`a[href="${example.repoUrl}"]`)).toBeVisible();
+  const source = page.locator(`#development .project-source-link[href="${example.repoUrl}"]`);
+  await expect(source).toBeVisible();
+  await expect(source).toHaveAttribute("target", "_blank");
+  await expect(source).toHaveAttribute("rel", /noopener/);
+  await expect(source).toHaveAttribute("rel", /noreferrer/);
   await expectNoInlineScheduling(page);
   await expect(opening.locator("form, input, textarea, select")).toHaveCount(0);
   await expect(page.locator("main [data-consultation-link]")).toHaveCount(1);
