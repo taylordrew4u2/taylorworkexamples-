@@ -30,9 +30,9 @@ function mount(root, context) {
     best: 0,
     scores: [{ name: 'DEM', score: 12 }, { name: 'MIC', score: 8 }, { name: 'SET', score: 5 }],
     shows: [
-      { id: 'showcase', title: 'Sample Friday showcase', venue: 'Example Comedy Room', date: afterDays(7), time: '8:00 PM', description: 'A fictional stand-up showcase to try the show listing and ticket flow.' },
+      { id: 'showcase', title: 'Sample comedy showcase', venue: 'Example Comedy Room', date: afterDays(7), time: '8:00 PM', description: 'A fictional stand-up showcase to try the show listing and ticket flow.' },
       { id: 'late-set', title: 'Sample late-night set', venue: 'Demo Stage', date: afterDays(14), time: '9:30 PM', description: 'A fictional late set with sample ticket choices.' },
-      { id: 'weekend', title: 'Sample weekend comedy', venue: 'Example Club', date: afterDays(21), time: '7:00 PM', description: 'A fictional weekend show for exploring this website demo.' },
+      { id: 'weekend', title: 'Sample comedy night', venue: 'Example Club', date: afterDays(21), time: '7:00 PM', description: 'A fictional evening show for exploring this website demo.' },
     ],
   }));
   const state = storage.load();
