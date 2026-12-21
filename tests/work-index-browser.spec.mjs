@@ -45,14 +45,14 @@ test("dedicated portfolio filters work by pointer and keyboard without removing 
     const card = page.locator(`.seo-project-card[data-project-id="${project.id}"]`);
     await expect(card.locator("a[href]")).not.toHaveCount(0);
     const destination = new URL(`/work/${projectSlugs[project.id]}/`, page.url()).href;
-    const allowed = [destination, ...(project.demoUrl ? [new URL(project.demoUrl).href] : [])];
+    const allowed = [destination, new URL(`/demos/${projectSlugs[project.id]}/`, page.url()).href];
     for (const link of await card.locator("a[href]").all()) {
       const href = new URL(await link.getAttribute("href"), page.url()).href;
-      expect(allowed, "Cards link only to their own story and genuine product destination").toContain(href);
+      expect(allowed, "Cards link to their complete story and playable sample demo").toContain(href);
       if (href !== destination) {
       }
     }
-    await expect(card.locator(".work-project-live-link")).toHaveCount(project.demoUrl ? 1 : 0);
+    await expect(card.locator("[data-try-demo]")).toHaveCount(1);
   }
 });
 
@@ -60,7 +60,7 @@ test("clients can search the capability and illustrative business context as wel
   await page.goto("/work/");
   await filterToggle(page).click();
   const search = page.getByRole("searchbox", { name: "Search projects", exact: true });
-  for (const [query, id] of [["Love Story Cinema", "LoveStoryCinema"], ["Repayment planning", "Bill-Spilt"], ["suppliers", "nycstandupopenmicmaster"]]) {
+  for (const [query, id] of [["Pixelated Records", "pixelatedrecordsnyc-old-layout"], ["Repayment planning", "Bill-Spilt"], ["suppliers", "nycstandupopenmicmaster"]]) {
     await search.fill(query);
     await expectResults(page, projects.filter((project) => project.id === id));
     const card = page.locator(`.seo-project-card[data-project-id="${id}"]`);

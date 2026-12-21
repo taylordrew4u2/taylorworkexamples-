@@ -20,6 +20,9 @@ import { clientCare } from "../client-care.js";
 import { launchOffer, launchOfferPaymentTerms, launchOfferContentChangeTerms } from "../seo-offer.js";
 import { serviceHeadings } from "./service-page-fixtures.mjs";
 import { pricing } from "../content/pricing.js";
+import { nativeDemos } from "../demo-native.js";
+import { websiteDemos } from "../demo-websites.js";
+import { appDemos } from "../demo-apps.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = path.join(root, "dist");
@@ -30,6 +33,25 @@ const routes = ["/", "/services/", "/pricing/", ...services.map((service) => `/s
   "/guides/website-or-app/", "/about/", "/contact/", "/project-kickoff/", "/project-brief/", "/privacy/", "/terms/", "/guarantee/", "/insights/",
   ...articles.map((article) => `/insights/${article.slug}/`), "/new-york-city/", "/offer/"];
 const documents = new Map();
+
+test("every selected project has an isolated interactive demo outside the search index", async () => {
+  const implementations = { ...nativeDemos, ...websiteDemos, ...appDemos };
+  assert.deepEqual(Object.keys(implementations).sort(), projects.map(project => project.id).sort());
+  const sitemap = await readFile(path.join(output, "sitemap.xml"), "utf8");
+  const searchIndex = await readFile(path.join(output, "search-manifest.json"), "utf8");
+  for (const project of projects) {
+    const route = `/demos/${projectSlugs[project.id]}/`;
+    const html = await readFile(path.join(output, route, "index.html"), "utf8");
+    assert.match(html, /name="robots" content="noindex, follow"/);
+    assert.ok(html.includes("connect-src 'none'"));
+    assert.ok(html.includes("form-action 'none'"));
+    assert.match(html, /id="demo-reset"/);
+    assert.ok(html.includes(`data-demo-id="${project.id}"`));
+    assert.ok(!sitemap.includes(route));
+    assert.ok(!searchIndex.includes(route));
+    assert.ok(documents.get(`/work/${projectSlugs[project.id]}/`).includes(`demos/${projectSlugs[project.id]}/`));
+  }
+});
 
 const decode = (value = "") => value.replace(/&#(x[\da-f]+|\d+);/gi, (_, code) =>
   String.fromCodePoint(code[0].toLowerCase() === "x" ? parseInt(code.slice(1), 16) : Number(code)),
@@ -102,10 +124,10 @@ test("revised prices stay consistent across all public pages and structured offe
 });
 
 test("the sitemap indexes exactly the public service, project, guide, and business pages", async () => {
-  assert.equal(projects.length, 15);
+  assert.equal(projects.length, 14);
   assert.equal(articles.length, 19);
   assert.equal(services.length, 6);
-  assert.equal(routes.length, 55);
+  assert.equal(routes.length, 54);
   assert.equal(site.origin, origin);
   assert.equal(new Set(routes).size, routes.length);
   const xml = await readFile(path.join(output, "sitemap.xml"), "utf8");
@@ -599,7 +621,7 @@ test("salon and restaurant services explain the business workflow and connect to
   }
 
   for (const route of routes) {
-    const expectedModified = "2026-12-15";
+    const expectedModified = route.startsWith("/work/") ? "2026-12-20" : "2026-12-15";
     assert.equal(sitemapDates.get(route), expectedModified, `${route}: the modification date reflects its latest content change`);
   }
 });
@@ -636,7 +658,10 @@ test("minimal portfolio cards explain each personal project and keep fuller busi
     assert.equal(anchors.filter((anchor) => pathname(anchor.href, route) === `/work/${projectSlugs[project.id]}/`).length, 3,
       `${project.title}: the name, cover, and story link open the complete project`);
     for (const anchor of anchors) {
-      if (anchor.class?.split(/\s+/).includes("work-project-live-link")) {
+      if (anchor.class?.split(/\s+/).includes("project-demo-link")) {
+        assert.equal(pathname(anchor.href, route), `/demos/${projectSlugs[project.id]}/`);
+        assert.equal(anchor.target, undefined);
+      } else if (anchor.class?.split(/\s+/).includes("work-project-live-link")) {
         assert.equal(anchor.href, project.demoUrl, `${project.title}: the secondary link is its verified product destination`);
         assert.equal(anchor.target, "_blank");
         assert.match(anchor.rel, /\bnoopener\b/);
@@ -1045,10 +1070,10 @@ test("immutable caching applies only to content-versioned assets and keeps one c
   }
 });
 
-test("published pages, data, routes, and assets contain only the fifteen selected projects", async () => {
-  const excludedIds = ["Role-Call", "bleepkit", "dictype", "vlognudge", "taylordrewwebsite"];
+test("published pages, data, routes, and assets contain only the fourteen selected projects", async () => {
+  const excludedIds = ["LoveStoryCinema", "Role-Call", "bleepkit", "dictype", "vlognudge", "taylordrewwebsite"];
   const excludedProjects = auditedProjects.filter((project) => excludedIds.includes(project.id));
-  assert.equal(excludedProjects.length, 5, "Unselected projects still exist in the internal audited inventory");
+  assert.equal(excludedProjects.length, 6, "Unselected projects still exist in the internal audited inventory");
   const excluded = ["https://www.taylordrew4u.com", ...excludedIds,
     ...excludedProjects.map((project) => project.title), ...excludedProjects.map((project) => `/work/${projectSlugs[project.id]}/`)];
   const outputFiles = await filesUnder(output);
@@ -1058,7 +1083,11 @@ test("published pages, data, routes, and assets contain only the fifteen selecte
     for (const value of excluded) assert.ok(!contents.toLowerCase().includes(value.toLowerCase()),
       `${path.relative(output, file)} excludes ${value}`);
     // The owner-authorized operator disclosure is a legal entity, not a personal credit.
-    const withoutLegalEntity = contents.replaceAll("TaylorDrew4u LLC", "");
+    // Genuine film cast/crew credits belong to that project, not the 4u Digital owner bio.
+    const withoutFilmCredits = file.endsWith("demo-websites.js")
+      ? contents.replace(/(Written and created by |\['(?:Starring|Written &amp; Created by|Costume Design)',')Taylor Drew/g, "$1Film credit")
+      : contents;
+    const withoutLegalEntity = withoutFilmCredits.replaceAll("TaylorDrew4u LLC", "");
     assert.doesNotMatch(withoutLegalEntity, /\bTaylor\s+Drew\b|\bTaylorDrew\b|by taylordrew4u|class=["'][^"']*owner-credit/i);
   }
   const assetsFor = (project) => [project.image, project.icon,

@@ -63,3 +63,9 @@ FreeScript’s primary purpose is easy screenplay writing with formatting while 
 ## Pixelated Records portfolio demo — November 16, 2026
 
 The owner added [Pixelated Records](https://customtechbuilt4u.com/work/pixelated-records/) as a photographic website example. Its [live demo](https://pixeated.netlify.app) and [public source](https://github.com/taylordrew4u2/pixelatedrecordsnyc-old-layout) are independent of the venue's current website. The case uses genuine desktop, room, menu, and phone captures, retaining original colors and edited storefront imagery. The demo has its own empty event schedule. It is a selected personal project, not a commissioned-client or business-results claim.
+
+## Interactive portfolio demos
+
+Every selected project has a **Try demo** link on `/work/` and its project page. `/demos/<project-slug>/` uses fictional sample data and per-tab browser state. The demo pages have no account requirement, block network connections and form submissions with their own CSP, and never send real bookings, messages, payments, or production writes. Native app demos are labelled browser previews; SobStage audio is simulated. Original galleries, release notes and actual product/download links remain on the project pages.
+
+The demo modules are `demo-native.js`, `demo-websites.js`, and `demo-apps.js`; `demo-shared.js` supplies isolated storage/export helpers and `scripts/demos.mjs` generates the pages. Demos are excluded from indexing and the sitemap. `Reset demo` clears only that demo’s storage. Browser tests exercise the actual sample workflows, exports, navigation, reset and mobile layouts.

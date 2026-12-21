@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { email, projects, featuredProjects, filterProjects } from "../public-projects.js";
 import { generateSEO } from "./seo.mjs";
+import { generateDemos } from "./demos.mjs";
 import { contactPages } from "../contact-pages.js";
 import { optimizeImages } from "./optimize-images.mjs";
 import { responsiveHTML, fingerprintAssets } from "./cache-assets.mjs";
@@ -10,6 +11,15 @@ import { responsiveHTML, fingerprintAssets } from "./cache-assets.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = path.join(root, "dist");
 const browserFiles = [
+  "demo.css",
+  "demo-runtime.js",
+  "demo-shared.js",
+  "demo-native.js",
+  "demo-native.css",
+  "demo-websites.js",
+  "demo-websites.css",
+  "demo-apps.js",
+  "demo-apps.css",
   "styles.css",
   "seo.css",
   "app.js",
@@ -39,6 +49,7 @@ await writeFile(path.join(output, "public-projects.js"),
   `export const email = ${JSON.stringify(email)};\nexport const projects = ${JSON.stringify(projects)};\nexport const featuredProjects = ${JSON.stringify(featuredProjects.map((project) => project.id))}.map((id) => projects.find((project) => project.id === id));\nexport ${filterProjects.toString()}\n`,
 );
 const pages = await generateSEO(output);
+const demoRoutes = await generateDemos(output);
 await writeFile(path.join(output, "contact-pages.js"), `export const contactPages = ${JSON.stringify(contactPages)};\n`);
 
 // Package only the current portfolio's images and branding assets.
@@ -63,9 +74,10 @@ for (const asset of assets) {
   await mkdir(path.dirname(destination), { recursive: true });
   await cp(path.join(root, asset), destination);
 }
+await cp(path.join(root, "assets/demos"), path.join(output, "assets/demos"), { recursive: true });
 const imageVariants = await optimizeImages({ root, output, assets });
 await writeFile(path.join(output, "image-variants.js"), `export const imageVariants = ${JSON.stringify(imageVariants)};\n`);
-const routes = [...pages.map((page) => page.path), "/404.html"];
+const routes = [...pages.map((page) => page.path), ...demoRoutes, "/404.html"];
 for (const route of routes) {
   const file = path.join(output, route.replace(/^\//, ""), route.endsWith("/") ? "index.html" : "");
   await writeFile(file, responsiveHTML(await readFile(file, "utf8"), route, imageVariants));
@@ -73,4 +85,4 @@ for (const route of routes) {
 const version = await fingerprintAssets({ output, routes, names: [
   ...browserFiles, "contact-pages.js", "public-projects.js", "image-variants.js",
 ] });
-console.log(`4u Digital built in dist/: ${pages.length} indexable pages, ${projects.length} public projects, ${Object.keys(imageVariants).length} responsive images. Static version: ${version}.`);
+console.log(`4u Digital built in dist/: ${pages.length} indexable pages, ${projects.length} public projects, ${demoRoutes.length} interactive demos, ${Object.keys(imageVariants).length} responsive images. Static version: ${version}.`);

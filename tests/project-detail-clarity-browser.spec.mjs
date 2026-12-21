@@ -5,7 +5,7 @@ import { projectClientUses } from "../content/project-client-uses.js";
 import { projectBuildCare } from "../content/project-build-care.js";
 import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
-const representatives = ["LoveStoryCinema", "BriefBooth.com", "The-Bit-Binder", "micro-short-website", "usbmic"]
+const representatives = ["pixelatedrecordsnyc-old-layout", "BriefBooth.com", "The-Bit-Binder", "micro-short-website", "usbmic"]
   .map((id) => projects.find((project) => project.id === id));
 
 async function expectTapTarget(link, width) {
@@ -61,15 +61,19 @@ for (const javaScriptEnabled of [true, false]) {
 
           const actions = hero.locator(".page-actions");
           await expect(actions.locator("[data-consultation-link]")).toHaveCount(0);
-          await expect(actions.locator("a")).toHaveCount(Number(Boolean(project.demoUrl)) + Number(Boolean(project.repoUrl)));
+          await expect(actions.locator("a")).toHaveCount(1 + Number(Boolean(project.demoUrl)));
           if (project.repoUrl) {
-            const source = actions.locator(`a[href="${project.repoUrl}"]`);
-            await expect(source).toHaveText(project.codeAvailable === false ? /Project repository/ : /Source code/);
+            await expect(actions.locator(`a[href="${project.repoUrl}"]`)).toHaveCount(0);
+            const source = page.locator(`#development .project-source-link[href="${project.repoUrl}"]`);
+            await expect(source).toHaveText(project.codeAvailable === false ? /project repository/i : /source code/i);
+            await expect(source).toHaveAttribute("target", "_blank");
+            await expect(source).toHaveAttribute("rel", /noopener/);
+            await expect(source).toHaveAttribute("rel", /noreferrer/);
             await expectTapTarget(source, width);
           } else {
             await expect(actions.locator('a[href="null"], a[href="undefined"]')).toHaveCount(0);
           }
-          for (const action of await actions.locator("a").all()) {
+          for (const action of await actions.locator("a:not([data-try-demo])").all()) {
             await expect(action).toHaveAttribute("target", "_blank");
             await expect(action).toHaveAttribute("rel", /noopener/);
             await expect(action).toHaveAttribute("rel", /noreferrer/);
