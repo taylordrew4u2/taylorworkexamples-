@@ -61,10 +61,14 @@ for (const javaScriptEnabled of [true, false]) {
 
           const actions = hero.locator(".page-actions");
           await expect(actions.locator("[data-consultation-link]")).toHaveCount(0);
-          await expect(actions.locator("a")).toHaveCount(1 + Number(Boolean(project.demoUrl)) + Number(Boolean(project.repoUrl)));
+          await expect(actions.locator("a")).toHaveCount(1 + Number(Boolean(project.demoUrl)));
           if (project.repoUrl) {
-            const source = actions.locator(`a[href="${project.repoUrl}"]`);
-            await expect(source).toHaveText(project.codeAvailable === false ? /Project repository/ : /Source code/);
+            await expect(actions.locator(`a[href="${project.repoUrl}"]`)).toHaveCount(0);
+            const source = page.locator(`#development .project-source-link[href="${project.repoUrl}"]`);
+            await expect(source).toHaveText(project.codeAvailable === false ? /project repository/i : /source code/i);
+            await expect(source).toHaveAttribute("target", "_blank");
+            await expect(source).toHaveAttribute("rel", /noopener/);
+            await expect(source).toHaveAttribute("rel", /noreferrer/);
             await expectTapTarget(source, width);
           } else {
             await expect(actions.locator('a[href="null"], a[href="undefined"]')).toHaveCount(0);

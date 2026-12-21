@@ -67,6 +67,7 @@ test('My Gig Calendar creates a gig, keeps private notes out of the fan view, an
   expect(flyer.text).toContain('Example Hall');
   await page.getByRole('button', { name: 'My gigs', exact: true }).click();
   await page.getByRole('button', { name: 'Edit Demo night at the theatre', exact: true }).click();
+  await expect(page.getByLabel('Private notes', { exact: true })).toHaveValue('Private sample rehearsal reminder');
   await page.getByLabel('Include on the sample fan calendar').uncheck();
   await page.getByRole('button', { name: 'Save gig', exact: true }).click();
   await page.getByRole('button', { name: 'Fan calendar', exact: true }).click();
