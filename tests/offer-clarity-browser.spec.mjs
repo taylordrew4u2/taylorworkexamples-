@@ -16,8 +16,8 @@ for (const javaScriptEnabled of [true, false]) {
         const packages = page.locator(".offer-packages");
         const terms = page.locator("#offer-terms");
         await expect(packages.locator(".offer-package-grid > article")).toHaveCount(2);
-        await expect(packages).toContainText("$300");
-        await expect(packages).toContainText("$600");
+        await expect(packages).toContainText(/custom website/i);
+        await expect(packages).toContainText(/booking or ordering/i);
         await expect(packages).toContainText("Three months of content changes after launch.");
         await expect(packages).toContainText(/available for new projects, subject to agreed scope and capacity/i);
         await expect(packages).toContainText(/30-day money-back guarantee after the completed product launches/i);
@@ -39,8 +39,8 @@ for (const javaScriptEnabled of [true, false]) {
         await expect(upfront).toContainText(/scope, price, project start, and target launch date in writing/i);
         await expect(upfront).toContainText(/Half is paid at the start and half at launch/i);
         await expect(upfront).toContainText(/first design review, before any code is written, is not right, the deposit comes back/i);
-        await expect(upfront).toContainText(/domain renews in your name for about \$20 a year/i);
-        await expect(upfront).toContainText(/hosting runs \$0 to \$10 a month depending on traffic/i);
+        await expect(upfront).toContainText(/domain renews in your name/i);
+        await expect(upfront).toContainText(/hosting costs depend on traffic/i);
         await expect(upfront).toContainText(/no monthly builder fee and no percentage on bookings or orders/i);
 
         const details = terms.locator("details.offer-package-details");

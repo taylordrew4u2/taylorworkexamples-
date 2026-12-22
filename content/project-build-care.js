@@ -1,6 +1,12 @@
 // Source-backed engineering examples from the selected projects.
 // These describe implementation choices, not new runtime tests or client results.
 export const projectBuildCare = {
+  HVACCodeCheck: "Keep checklist answers in the current tab and offer a printable record without requiring an account.",
+  toographic4u: "Keep catalog entries separate from the storefront layout so new listings can use the same filters.",
+  "Role-Call": "Use the screenplay parser to prepare a shot list for review.",
+  bleepkit: "Keep edits tied to timed words when rebuilding the caption and censor layers.",
+  dictype: "Let the user adjust the pace at which recognized text appears.",
+  vlognudge: "Show daily clip activity in a calendar so gaps are easy to spot.",
   taylordrewwebsite: "Keep direct page links available alongside the desktop interface, separate private content editing from public pages, and make email drafts distinct from sent messages.",
   LoveStoryCinema: "Keep consultation requests separate from confirmed calls, protect private notes behind sign-in, and make retries safe from duplicate records.",
   "pixelatedrecordsnyc-old-layout": "Keep private drafts, authenticated previews, and published content separate; persist edits and reject outdated saves instead of silently overwriting another editor's work.",

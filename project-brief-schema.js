@@ -98,7 +98,7 @@ const definitions = [
   {
     id: "delivery", title: "Plan around your priorities", description: "A budget range or rough timeline helps shape useful options. It is fine to leave either open for discussion.",
     fields: [
-      { id: "budgetRange", label: "Is there a budget range you would like me to work within?", type: "radio", options: [choice("under_1500", "Under $1,500"), choice("1500_3000", "$1,500–$3,000"), choice("3000_6000", "$3,000–$6,000"), choice("6000_12000", "$6,000–$12,000"), choice("12000_plus", "$12,000+"), choice("discuss", "I would like to discuss what is realistic"), unsure], hint: "This is a planning guide, not a quote. Scope and costs would be agreed before work starts." },
+      { id: "budgetRange", label: "How would you like to approach your budget?", type: "radio", options: [choice("defined", "I have a budget in mind"), choice("discuss", "I would like to discuss what is realistic"), unsure], hint: "To share a specific limit, select “Show more questions” and add a budget note. We agree on costs before work starts." },
       { id: "timing", label: "What is driving your timeline?", type: "radio", options: [choice("exploring", "I'm exploring options"), choice("ready", "I am ready to start planning"), choice("deadline", "There is a specific event or deadline"), choice("flexible", "The timing is flexible"), unsure] },
       { id: "targetDate", label: "Is there a target launch date or an important deadline?", type: "text", maxLength: 350, placeholder: "A date, a season, or an event — and whether it is flexible." },
       { id: "decisionProcess", label: "Who will be involved in decisions and feedback?", type: "textarea", maxLength: 1800, placeholder: "Just me, my business partner, a manager, a wider team…" },

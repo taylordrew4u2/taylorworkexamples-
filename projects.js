@@ -10,6 +10,26 @@ export const email = "admin@customtechbuilt4u.com";
 // experiment marks focused utilities and development projects for the tools filter.
 export const projects = [
   {
+    id: "HVACCodeCheck", title: "HVACCodeCheck", category: "web", projectType: "Web application",
+    summary: "A searchable HVAC reference and a printable checklist for comparing replacement quotes.",
+    stack: ["Next.js", "TypeScript", "Supabase"],
+    features: ["Equipment brand directory", "Written scope checklist", "Printable results"],
+    repoUrl: publicRepositories.HVACCodeCheck.repoUrl,
+    demoUrl: "https://hvaccodecheck.com/quote-check", demoLabel: "Live checklist",
+    tone: "slate", experiment: false,
+    sources: [publicRepositories.HVACCodeCheck.repoUrl, "https://hvaccodecheck.com/"],
+  },
+  {
+    id: "toographic4u", title: "Too Graphic 4U", category: "web", projectType: "Website",
+    summary: "A static storefront prototype with category filters and a shopping bag. Checkout is disconnected.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    features: ["Mobile navigation", "Clothing categories", "Shopping bag"],
+    repoUrl: publicRepositories.toographic4u.repoUrl,
+    demoUrl: publicRepositories.toographic4u.homepage, demoLabel: "Storefront demo",
+    tone: "dark", experiment: false,
+    sources: [publicRepositories.toographic4u.repoUrl],
+  },
+  {
     id: "LoveStoryCinema",
     title: "Love Story Cinema",
     category: "web",

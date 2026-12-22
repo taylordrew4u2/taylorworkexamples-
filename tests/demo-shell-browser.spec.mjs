@@ -6,6 +6,11 @@ for (const project of projects) {
   const route = `/demos/${projectSlugs[project.id]}/`;
   test(`${project.title} opens as an isolated, usable demo with a working return path`, async ({ page, baseURL }) => {
     const errors = [], missing = [], remote = [], writes = [];
+    await page.route("**/*", route => {
+      const url = new URL(route.request().url());
+      return url.protocol.startsWith("http") && url.origin !== new URL(baseURL).origin
+        ? route.abort() : route.continue();
+    });
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("response", (response) => { if (response.status() >= 400) missing.push(response.url()); });
     page.on("request", (request) => {

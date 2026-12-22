@@ -1,6 +1,18 @@
 // Public inventory checked on 2026-10-12; individual records retain their later verification dates.
 export const repositoryVerifiedAt = "2026-10-12";
 export const publicRepositories = {
+  HVACCodeCheck: {
+    repoUrl: "https://github.com/taylordrew4u2/HVACCodeCheck",
+    homepage: "https://hvaccodecheck.com/", defaultBranch: "main",
+    headSha: "1d9968614358517717acc473f2631de21c20b158",
+    verifiedAt: "2026-12-22", archived: false, readmeAvailable: true,
+  },
+  toographic4u: {
+    repoUrl: "https://github.com/taylordrew4u2/toographic4u",
+    homepage: "https://toographic4u.pages.dev/", defaultBranch: "main",
+    headSha: "3de1b41e415946e7422941d89773ff6004dc22f5",
+    verifiedAt: "2026-12-22", archived: false, readmeAvailable: true,
+  },
   "pixelatedrecordsnyc-old-layout": {
     repoUrl: "https://github.com/taylordrew4u2/pixelatedrecordsnyc-old-layout",
     description: null,

@@ -16,14 +16,14 @@ for (const javaScriptEnabled of [true, false]) {
     test.use({ javaScriptEnabled });
 
     for (const width of [320, 390, 1440]) {
-      test(`the six prices, full commitments, and native booking path work at ${width}px`, async ({ page }) => {
+      test(`the six scopes, full commitments, and native booking path work at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: width <= 390 ? 844 : 1000 });
         await page.goto("/");
         const costs = page.locator("details#project-faq");
         await expect(costs.locator(":scope > summary")).toHaveText("Pricing & working together");
         await costs.locator(":scope > summary").focus();
         await page.keyboard.press("Enter");
-        const costPricing = costs.getByRole("link", { name: "See starting prices", exact: true });
+        const costPricing = costs.getByRole("link", { name: "How quotes work", exact: true });
         await costPricing.focus();
         await page.keyboard.press("Enter");
         await expect(page).toHaveURL(/\/pricing\/$/);
@@ -35,12 +35,11 @@ for (const javaScriptEnabled of [true, false]) {
         await expect(page).toHaveURL(/\/pricing\/$/);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(pricing.heading);
         await expect(page.locator(".pricing-card")).toHaveCount(6);
-        await expect(page.locator(".pricing-amount").first()).toBeInViewport({ ratio: 1 });
-        const amounts = [/^\$300$/, /^\$600$/, /^From\s+\$900$/, /^From\s+\$1,200$/, /^From\s+\$900$/, /^\$25\s*\/hour$/];
-        for (const [index, entry] of pricing.entries.entries()) {
+        await expect(page.locator(".pricing-card h2").first()).toBeInViewport({ ratio: 1 });
+        for (const entry of pricing.entries) {
           const card = page.locator(`[data-pricing-id="${entry.id}"]`);
           await expect(card.locator("h2")).toHaveText(entry.title);
-          await expect(card.locator(".pricing-amount")).toHaveText(amounts[index]);
+          await expect(card.locator(".pricing-summary")).toHaveText(entry.summary);
           await expect(card.locator("li")).toHaveText(entry.includes);
           const box = await card.boundingBox();
           expect(box.x).toBeGreaterThanOrEqual(-1);
@@ -65,7 +64,7 @@ for (const javaScriptEnabled of [true, false]) {
           await expect(commitment.locator("h3")).toHaveText(section.title);
           await expect(commitment.locator("p")).toHaveText(section.text);
         }
-        await expect(page.locator(".pricing-support-example")).toHaveText(pricing.hourlySupportExample);
+        await expect(page.locator("main")).not.toContainText(/\$\d/);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         await expect(page.locator("main form, main iframe, main input, main select, main textarea, main a[href^='mailto:']")).toHaveCount(0);
 

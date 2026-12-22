@@ -29,7 +29,6 @@ const assetsFrom = (route) => "../".repeat(Math.max(0, route.split("/").filter(B
 const local = (route, target = "") => `${assetsFrom(route) || "./"}${target}`;
 const absolute = (asset) => `${origin}/${asset.replace(/^\.\//, "")}`;
 const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
-const formatPrice = (value) => new Intl.NumberFormat("en-US", { style: "currency", currency: pricing.currency, minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 }).format(value);
 
 function organization() {
   return {
@@ -77,7 +76,6 @@ function graph(page) {
       provider: { "@id": organizationId },
       offers: {
         "@type": "Offer", url, name: "Custom website",
-        price: page.offer.price, priceCurrency: "USD",
         description: page.offer.scopeDescription,
       },
     });
@@ -308,7 +306,7 @@ function servicesContent(route) {
   const industrySlugs = ["salon-booking-app-development", "restaurant-ordering-app-development"];
   return intro("", "Services", "Websites, apps, and tools for your business. If you’re unsure what you need, we can work it out together.") +
     `<section id="service-choices" class="page-section service-choice-section" aria-labelledby="service-choices-title"><h2 id="service-choices-title" class="sr-only">Services</h2>${serviceCards(route, services.filter((service) => !industrySlugs.includes(service.slug)))}</section>` +
-    `<p class="service-pricing-link"><a class="text-link" href="${local(route, "guides/website-or-app/")}">Compare websites, web apps, and native apps <span aria-hidden="true">→</span></a><a class="text-link" href="${local(route, "pricing/")}">See starting prices <span aria-hidden="true">→</span></a></p>` +
+    `<p class="service-pricing-link"><a class="text-link" href="${local(route, "guides/website-or-app/")}">Compare websites, web apps, and native apps <span aria-hidden="true">→</span></a><a class="text-link" href="${local(route, "pricing/")}">How quotes work <span aria-hidden="true">→</span></a></p>` +
     `<details id="services-website-offer" class="service-extra"><summary>Website packages</summary><p>${escape(launchOffer.intro)} We agree the scope and total price before building.</p><a class="text-link" href="${local(route, "offer/")}">See what’s included <span aria-hidden="true">→</span></a></details>` +
     `<details class="service-extra service-industry-links"><summary>Salon and restaurant projects</summary><nav class="related-links" aria-label="Industry services">${services.filter((service) => industrySlugs.includes(service.slug)).map((service) => `<a href="${local(route, `services/${service.slug}/`)}">${escape(serviceChoices[service.slug].heading)} <span aria-hidden="true">→</span></a>`).join("")}<a href="${local(route, "services/website-development/")}">Local shops and other businesses <span aria-hidden="true">→</span></a></nav></details>` +
     `<aside class="page-callout service-closing"><h2>Have a project in mind?</h2><p>Tell me what you need. We’ll agree on the scope and price before work starts.</p><div class="page-actions">${bookingLink()}</div>${bookingDestinationNote()}</aside>`;
@@ -374,7 +372,7 @@ function kickoffPage() {
 function projectBriefPage() {
   const page = { path: "/project-brief/", title: "Plan Your Website, App or Software Project | 4u Digital",
     description: "A guided project brief for your website, app or custom software. Explore features, colors, content and workflows, upload references, and send your ideas to 4u Digital.",
-    modified: "2026-11-20", projectBrief: true,
+    modified: "2026-12-22", projectBrief: true,
     breadcrumbs: [{ name: "Project planner", path: "/project-brief/" }],
   };
   const content = intro("4U DIGITAL · PROJECT PLANNER", "Your project planner.",
@@ -444,14 +442,13 @@ function pricingPage() {
   const page = { path: route, title: pricing.title, description: pricing.description,
     modified: pricing.modified, breadcrumbs: [{ name: "Pricing", path: route }],
   };
-  const additionalWork = pricing.entries.find((entry) => entry.id === "additional-work");
   const emphasizeOfferTerms = (text) => [pricing.websiteOffer.paymentTerms, pricing.websiteOffer.contentChangeTerms]
     .reduce((markup, term) => markup.replace(escape(term), `<strong>${escape(term)}</strong>`), escape(text));
-  const cards = pricing.entries.map((entry) => `<article class="pricing-card" data-pricing-id="${escape(entry.id)}"><h2>${escape(entry.title)}</h2><p class="pricing-amount">${entry.kind === "starting-budget" ? '<span class="pricing-from">From </span>' : ""}<strong>${formatPrice(entry.amount)}</strong>${entry.kind === "hourly" ? '<span class="pricing-unit">/hour</span>' : ""}</p>${entry.kind === "fixed-price" ? '<p class="pricing-availability">Website package</p>' : ""}<p class="pricing-summary">${escape(entry.summary)}</p><ul>${entry.includes.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></article>`).join("");
+  const cards = pricing.entries.map((entry) => `<article class="pricing-card" data-pricing-id="${escape(entry.id)}"><h2>${escape(entry.title)}</h2>${entry.kind === "fixed-price" ? '<p class="pricing-availability">Website package</p>' : ""}<p class="pricing-summary">${escape(entry.summary)}</p><ul>${entry.includes.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></article>`).join("");
   const content = intro("", pricing.heading, pricing.intro) +
-    `<section class="page-section pricing-starting-points" aria-label="Project starting prices"><p class="pricing-eligibility">${escape(pricing.websiteOffer.compactEligibility)} <span>${escape(pricing.websiteOffer.outsideOffer)}</span></p><div class="pricing-grid">${cards}</div></section>` +
-    `<section id="pricing-scope" class="page-section pricing-scope" aria-labelledby="pricing-scope-title"><h2 id="pricing-scope-title">Agree the whole cost first.</h2><p class="pricing-budget-note">${escape(pricing.budgetNote)}</p><p>${escape(pricing.runningCosts)}</p><p>The ${formatPrice(additionalWork.amount)} hourly rate applies only to additional work agreed separately. Reasonable changes included in the launch guarantee and work covered by your existing agreement remain included.</p><p class="pricing-eligibility-full">${escape(pricing.websiteOffer.eligibility)}</p><details class="service-details pricing-offer-details"><summary>Read the website package scope and terms</summary><div class="service-reading">${pricing.websiteOffer.sections.map(({ heading, text }) => `<article><h3>${escape(heading)}</h3><p>${emphasizeOfferTerms(text)}</p></article>`).join("")}</div><a class="text-link" href="${local(route, pricing.websiteOffer.page.slice(1))}">Explore the website packages <span aria-hidden="true">→</span></a></details></section>` +
-    `<section id="client-care" class="page-section pricing-care" aria-labelledby="client-care-title"><h2 id="client-care-title">Your product. Your code.</h2><p>Every project includes the 30-day money-back guarantee after the completed product launches, with reasonable changes included during those 30 days. Your custom code is 100% yours.</p><p>Optional six-month debugging and support includes changes at a 50% discount on the agreed standard rate.</p><a class="text-link" href="${local(route, "guarantee/")}">Guarantee, refunds &amp; support <span aria-hidden="true">→</span></a><details class="service-details pricing-commitments"><summary>Read the commitments and support example</summary><div class="service-reading">${pricing.care.sections.map(({ id, title, text }) => `<article data-client-care="${escape(id)}"><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}<p class="pricing-support-example">${escape(pricing.hourlySupportExample)}</p></div></details></section>` +
+    `<section class="page-section pricing-starting-points" aria-label="Project scopes"><p class="pricing-eligibility">${escape(pricing.websiteOffer.compactEligibility)} <span>${escape(pricing.websiteOffer.outsideOffer)}</span></p><div class="pricing-grid">${cards}</div></section>` +
+    `<section id="pricing-scope" class="page-section pricing-scope" aria-labelledby="pricing-scope-title"><h2 id="pricing-scope-title">Agree the whole cost first.</h2><p class="pricing-budget-note">${escape(pricing.budgetNote)}</p><p>${escape(pricing.runningCosts)}</p><p>We agree on any additional hourly work separately. Reasonable changes included in the launch guarantee and work covered by your existing agreement remain included.</p><p class="pricing-eligibility-full">${escape(pricing.websiteOffer.eligibility)}</p><details class="service-details pricing-offer-details"><summary>Read the website package scope and terms</summary><div class="service-reading">${pricing.websiteOffer.sections.map(({ heading, text }) => `<article><h3>${escape(heading)}</h3><p>${emphasizeOfferTerms(text)}</p></article>`).join("")}</div><a class="text-link" href="${local(route, pricing.websiteOffer.page.slice(1))}">Explore the website packages <span aria-hidden="true">→</span></a></details></section>` +
+    `<section id="client-care" class="page-section pricing-care" aria-labelledby="client-care-title"><h2 id="client-care-title">Your product. Your code.</h2><p>Every project includes the 30-day money-back guarantee after the completed product launches, with reasonable changes included during those 30 days. Your custom code is 100% yours.</p><p>Optional six-month debugging and support includes changes at a 50% discount on the agreed standard rate.</p><a class="text-link" href="${local(route, "guarantee/")}">Guarantee, refunds &amp; support <span aria-hidden="true">→</span></a><details class="service-details pricing-commitments"><summary>Read the full commitments</summary><div class="service-reading">${pricing.care.sections.map(({ id, title, text }) => `<article data-client-care="${escape(id)}"><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details></section>` +
     `<aside class="page-callout pricing-closing"><h2>Let’s scope your idea.</h2><p>A rough idea is enough to start. We’ll discuss the useful first version and agree the price before building.</p><div class="page-actions">${bookingLink()}</div>${bookingDestinationNote()}</aside>`;
   return { ...page, html: frame(page, content) };
 }
@@ -477,7 +474,7 @@ function offerPage() {
   const proof = `<section id="offer-proof" class="page-section offer-proof" aria-labelledby="offer-proof-title"><p class="eyebrow">THE WORK AND THE EXPERIENCE</p><h2 id="offer-proof-title">See the work. Read the feedback.</h2><p>A selected personal website project, alongside feedback from a separate client engagement.</p><div class="offer-proof-grid"><div class="offer-project-example">${projectCard(websiteExample, route)}<p class="offer-image-context">Repository website capture · Original film artwork and festival laurels are part of this project’s content.</p></div><div class="offer-client-feedback"><p class="eyebrow">A CLIENT’S EXPERIENCE</p>${testimonialCard(clientFeedback)}<a class="text-link" href="${local(route)}#testimonials">Read all nine client reviews <span aria-hidden="true">↗</span></a></div></div></section>`;
   const content = intro(launchOffer.eyebrow, launchOffer.heading, launchOffer.intro,
     `<div class="page-actions">${bookingLink()}<a class="text-link" href="mailto:${site.email}">Email about the offer <span aria-hidden="true">↗</span></a></div>${bookingDestinationNote()}`) +
-    `<section class="page-section offer-packages" aria-label="Compare the website packages"><div class="offer-package-grid"><article><p class="eyebrow">CUSTOM WEBSITE</p><h2>${formatPrice(Number(launchOffer.price))}</h2><ul class="page-list"><li>Up to five pages, designed for phones first.</li><li>Your services or menu, hours, location, work, and contact or request form.</li><li>Domain, hosting account, custom code, and data in your name.</li><li>Three months of content changes after launch.</li></ul></article><article><p class="eyebrow">WEBSITE + BOOKING OR ORDERING</p><h2>${formatPrice(Number(launchOffer.workflowPrice))}</h2><ul class="page-list"><li>The custom website, plus one complete booking or ordering workflow.</li><li>A staff view to accept appointment requests or handle pickup orders.</li><li>The exact task, access, and integrations agreed before building.</li><li>Additional workflows and native apps can be scoped later.</li></ul></article></div><p>${escape(pricing.websiteOffer.compactEligibility)} Every project includes the <a href="#client-care">30-day money-back guarantee after the completed product launches</a>.</p></section>` +
+    `<section class="page-section offer-packages" aria-label="Compare the website packages"><div class="offer-package-grid"><article><h2>Custom website</h2><ul class="page-list"><li>Up to five pages, designed for phones first.</li><li>Your services or menu, hours, location, work, and contact or request form.</li><li>Domain, hosting account, custom code, and data in your name.</li><li>Three months of content changes after launch.</li></ul></article><article><h2>Website with booking or ordering</h2><ul class="page-list"><li>The custom website, plus one complete booking or ordering workflow.</li><li>A staff view to accept appointment requests or handle pickup orders.</li><li>The exact task, access, and integrations agreed before building.</li><li>Additional workflows and native apps can be scoped later.</li></ul></article></div><p>${escape(pricing.websiteOffer.compactEligibility)} Every project includes the <a href="#client-care">30-day money-back guarantee after the completed product launches</a>.</p></section>` +
     upfrontTerms +
     proof +
     clientCareSection() +
@@ -490,7 +487,7 @@ function offerPage() {
 function servicePage(service) {
   const route = `/services/${service.slug}/`;
   const page = { path: route, title: service.metaTitle, description: service.description, service, faq: service.faq,
-    modified: service.modified > "2026-11-20" ? service.modified : "2026-11-20",
+    modified: "2026-12-22",
     breadcrumbs: [{ name: "Services", path: "/services/" }, { name: service.title, path: route }],
   };
   const examples = service.projectIds.map((id) => projects.find((project) => project.id === id)).filter(Boolean);
@@ -505,7 +502,7 @@ function servicePage(service) {
   const content = intro("", serviceChoices[service.slug].title, service.intro, `<div class="page-actions">${bookingLink()}<a class="text-link" href="#examples">See project examples <span aria-hidden="true">↓</span></a></div>${bookingDestinationNote()}<ul class="service-capabilities" aria-label="What this service can include">${serviceChoices[service.slug].capabilities.map((capability) => `<li>${escape(capability)}</li>`).join("")}</ul>${storeProof}`) +
     `<section id="examples" class="page-section service-examples"><h2>Project examples</h2><p>${/salon|restaurant/.test(service.slug) ? "Related personal projects, not salon or restaurant client work. Your own workflow would be designed with you." : "Personal projects. Open one to see what it does."}</p><div class="service-example-grid">${leadingExamples.map(exampleCard).join("")}</div>${remainingExamples.length ? `<nav class="related-links service-more-projects" aria-label="More related project examples">${remainingExamples.map((project) => `<a href="${local(route, `work/${projectSlugs[project.id]}/`)}">${escape(project.title)} <span aria-hidden="true">→</span></a>`).join("")}</nav>` : ""}<details class="service-details service-evidence"><summary>About these examples</summary><p>${escape(service.proofIntro)}</p></details></section>` +
     websiteOffer +
-    `<section class="page-section service-planning" aria-labelledby="service-planning-title"><h2 id="service-planning-title">Before work starts</h2><p>We agree on the work, price, and timeline in writing.</p><p class="service-pricing-link"><a class="text-link" href="${local(route, "pricing/")}">See starting prices <span aria-hidden="true">→</span></a></p><details id="service-fit" class="service-details"><summary>What this can include</summary><div class="service-reading">${service.when.map(({ title, text }) => `<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details><details id="service-scope" class="service-details"><summary>Planning your scope</summary><div class="service-reading">${service.scope.map(({ title, text }) => `<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details></section>` +
+    `<section class="page-section service-planning" aria-labelledby="service-planning-title"><h2 id="service-planning-title">Before work starts</h2><p>We agree on the work, price, and timeline in writing.</p><p class="service-pricing-link"><a class="text-link" href="${local(route, "pricing/")}">How quotes work <span aria-hidden="true">→</span></a></p><details id="service-fit" class="service-details"><summary>What this can include</summary><div class="service-reading">${service.when.map(({ title, text }) => `<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details><details id="service-scope" class="service-details"><summary>Planning your scope</summary><div class="service-reading">${service.scope.map(({ title, text }) => `<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details></section>` +
     `<details id="client-care" class="service-details service-care"><summary>Code ownership, guarantee &amp; support</summary><p>Your custom code is 100% yours. Client work stays private unless you give permission. Every project includes the 30-day money-back guarantee after the completed product launches.</p><a class="text-link" href="${local(route, "guarantee/")}">Guarantee, refunds &amp; support <span aria-hidden="true">→</span></a><div class="service-reading">${clientCare.sections.map(({ id, title, text }) => `<article data-client-care="${escape(id)}"><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details>` +
     faqBlock(`Questions about ${service.title.toLowerCase()}`, service.faq, "service-questions") +
     `<details class="service-details service-other-options"><summary>Still comparing your options?</summary><p>A website, browser app, and native app solve different problems.</p><nav class="related-links" aria-label="Service planning guides"><a href="${local(route, "guides/website-or-app/")}">Compare websites and apps <span aria-hidden="true">→</span></a>${service.guideSlug ? `<a href="${local(route, `insights/${service.guideSlug}/`)}">${service.topic === "salon" ? "Salon booking" : "Restaurant ordering"} planning guide <span aria-hidden="true">→</span></a>` : ""}</nav><nav class="related-links" aria-label="Other development services">${services.filter((other) => other.slug !== service.slug).map((other) => `<a href="${local(route, `services/${other.slug}/`)}">${escape(other.serviceLabel)}</a>`).join("")}</nav></details>` +
@@ -547,7 +544,7 @@ function projectPage(project) {
   const route = `/work/${projectSlugs[project.id]}/`;
   const page = { path: route, title: `${project.title} — ${projectType(project)} | 4u Digital`,
     description: `${project.purpose} See the screens, workflows, and development details in the 4u Digital portfolio.`,
-    project, modified: [project.modified || "", "2026-12-20"].sort().at(-1), image: project.image, imageAlt: project.imageAlt,
+    project, modified: [project.modified || "", ["HVACCodeCheck", "toographic4u", "Role-Call", "bleepkit", "dictype", "vlognudge", "taylordrewwebsite"].includes(project.id) ? "2026-12-22" : "2026-12-20"].sort().at(-1), image: project.image, imageAlt: project.imageAlt,
     imageWidth: project.imageWidth, imageHeight: project.imageHeight,
     breadcrumbs: [{ name: "Projects", path: "/work/" }, { name: project.title, path: route }],
   };
@@ -585,8 +582,8 @@ function guidePage() {
 
 export async function generateSEO(output) {
   const home = { path: "/", title: "Website Design & Development | 4u Digital",
-    description: "Work directly with a web design artist on your business website, online shop, or personal portfolio. See project examples and starting prices at 4u Digital.",
-    modified: "2026-11-27",
+    description: "Work directly with a web design artist on your business website, online shop, or personal portfolio. Explore past projects and book a consultation with 4u Digital.",
+    modified: "2026-12-22",
   };
   let html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   html = html.replace(/<head>[\s\S]*?<\/head>/, pageHead(home, true));
@@ -598,12 +595,12 @@ export async function generateSEO(output) {
 
   const servicesPage = { path: "/services/", title: "App, Website & Business Software Services | 4u Digital",
     description: "Custom website development, web applications, native apps, and business software by 4u Digital. Compare services and see real project examples.",
-    modified: "2026-11-20",
+    modified: "2026-12-22",
     breadcrumbs: [{ name: "Services", path: "/services/" }],
   };
   const work = { path: "/work/", title: "Website, App & Software Project Portfolio | 4u Digital",
     description: `See ${projects.length} selected 4u Digital software projects: websites, business web apps, native apps, and desktop tools. View original product images and development details.`,
-    type: "CollectionPage", projectIndex: true, modified: "2026-12-09", breadcrumbs: [{ name: "Projects", path: "/work/" }],
+    type: "CollectionPage", projectIndex: true, modified: "2026-12-22", breadcrumbs: [{ name: "Projects", path: "/work/" }],
   };
   const about = { path: "/about/", title: "About 4u Digital | Custom Technology for Your Business",
     description: "4u Digital builds custom apps, websites, and business software. Learn how an idea becomes a defined scope, working technology, and a launch plan.",

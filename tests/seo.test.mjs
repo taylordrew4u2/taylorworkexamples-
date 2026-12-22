@@ -1,3 +1,4 @@
+import { sampleDemos } from "../project-demo.js";
 import test, { before } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
@@ -36,7 +37,7 @@ const routes = ["/", "/services/", "/pricing/", ...services.map((service) => `/s
 const documents = new Map();
 
 test("every selected project has an isolated interactive demo outside the search index", async () => {
-  const implementations = { ...nativeDemos, ...websiteDemos, ...appDemos, ...comedyDemos };
+  const implementations = { ...nativeDemos, ...websiteDemos, ...appDemos, ...comedyDemos, ...sampleDemos };
   assert.deepEqual(Object.keys(implementations).sort(), projects.map(project => project.id).sort());
   const sitemap = await readFile(path.join(output, "sitemap.xml"), "utf8");
   const searchIndex = await readFile(path.join(output, "search-manifest.json"), "utf8");
@@ -105,30 +106,22 @@ before(async () => {
   }
 });
 
-test("revised prices stay consistent across all public pages and structured offers", () => {
+test("public pages, planner and metadata omit service prices", async () => {
   for (const [route, html] of documents) {
-    assert.doesNotMatch(html, /\$(?:1,900|3,750|4,750|190\b|475\b|575\b|950\b|9\.50\b|4\.75\b|70(?:\D|$)|35\/hour)/, `${route}: no superseded development prices`);
+    assert.doesNotMatch(html, /\$\s*\d|\bUSD\b|See starting prices/i, route);
   }
+  assert.doesNotMatch(await readFile(path.join(output, "project-brief-schema.js"), "utf8"), /\$\s*\d/);
   const offer = documents.get("/offer/");
-  assert.match(text(offer), /A website you own, for \$300\./);
-  assert.match(text(offer), /WEBSITE \+ BOOKING OR ORDERING \$600/);
-  const structuredOffer = schemaNodes(offer).find(node => hasType(node, "Service"))?.offers;
-  assert.ok(structuredOffer, "the website has a structured offer");
-  assert.equal(Number(structuredOffer.price), 300);
-  assert.equal(structuredOffer.priceCurrency, "USD");
-  assert.equal(structuredOffer.validThrough, undefined);
+  assert.match(text(offer), /Website with booking or ordering/);
   assert.doesNotMatch(offer, /first (?:ten|10) eligible|November 30|2026-11-30/i);
-  const visiblePricing = text(documents.get("/pricing/"));
-  assert.match(visiblePricing, /Additional work \$25\s*\/hour/);
-  assert.match(visiblePricing, /additional changes \$12\.50\/hour/);
-  assert.doesNotMatch(visiblePricing, /Additional work \$10\s*\/hour/);
+  assert.ok(schemaNodes(offer).find(node => hasType(node, "Service")).offers);
 });
 
 test("the sitemap indexes exactly the public service, project, guide, and business pages", async () => {
-  assert.equal(projects.length, 15);
+  assert.equal(projects.length, 21);
   assert.equal(articles.length, 19);
   assert.equal(services.length, 6);
-  assert.equal(routes.length, 55);
+  assert.equal(routes.length, 61);
   assert.equal(site.origin, origin);
   assert.equal(new Set(routes).size, routes.length);
   const xml = await readFile(path.join(output, "sitemap.xml"), "utf8");
@@ -163,18 +156,14 @@ test("pricing publishes the six scoped budgets, original commitments, and one co
   assert.ok(visible.includes(pricing.websiteOffer.eligibility));
   assert.ok(visible.includes(pricing.budgetNote));
   assert.ok(visible.includes(pricing.runningCosts));
-  assert.ok(visible.includes(pricing.hourlySupportExample));
   const cards = [...html.matchAll(/<article\b[^>]*data-pricing-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.equal(cards.length, pricing.entries.length);
   for (const entry of pricing.entries) {
     const card = cards.find(([, id]) => id === entry.id);
     assert.ok(card, `${entry.title}: a server-rendered pricing card is present`);
     const content = text(card[2]);
-    const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(entry.amount) ? 0 : 2, maximumFractionDigits: 2 }).format(entry.amount);
-    for (const value of [entry.title, entry.summary, amount, ...entry.includes]) assert.ok(content.includes(value), `${entry.title}: ${value}`);
-    assert.equal(content.includes("From "), entry.kind === "starting-budget");
+    for (const value of [entry.title, entry.summary, ...entry.includes]) assert.ok(content.includes(value), `${entry.title}: ${value}`);
     assert.equal(content.includes("Website package"), entry.kind === "fixed-price");
-    assert.equal(content.includes("/hour"), entry.kind === "hourly");
   }
   for (const section of launchOffer.sections) assert.ok(visible.includes(section.text), `${section.heading}: unchanged full offer scope and terms`);
   for (const section of clientCare.sections) assert.ok(visible.includes(section.text), `${section.id}: unchanged shared commitment`);
@@ -309,8 +298,7 @@ test("structured data points to the canonical business and matches visible servi
     if (!value || typeof value !== "object") return;
     assert.ok(!hasType(value, "Person"), `${route}: independent business identity`);
     for (const [key, child] of Object.entries(value)) {
-      const approvedOfferPrice = route === "/offer/" && hasType(value, "Offer") && ["price", "priceCurrency"].includes(key);
-      assert.ok(!forbidden.has(key) || approvedOfferPrice, `${route}: no unsupported ${key}`);
+      assert.ok(!forbidden.has(key), `${route}: no unsupported ${key}`);
       if (typeof child === "object") inspect(child, route);
     }
   };
@@ -590,7 +578,7 @@ test("salon and restaurant services explain the business workflow and connect to
     assert.equal(title(html), service.metaTitle);
     assert.equal(h1s(html)[0], serviceHeadings[service.slug]);
     assert.equal(metadata(html, "description")[0]?.content, service.description);
-    assert.equal(sitemapDates.get(route), "2026-12-15");
+    assert.equal(sitemapDates.get(route), "2026-12-22");
     assert.ok(linksTo(homeServices, "/", "/services/web-app-development/"), "homepage gives a clear general workflow starting point");
     assert.ok(linksTo(documents.get("/services/"), "/services/", route), `${service.title}: service directory entry`);
     for (const content of [service.intro, service.proofIntro, ...service.when.flatMap(({ title, text }) => [title, text]),
@@ -622,7 +610,7 @@ test("salon and restaurant services explain the business workflow and connect to
   }
 
   for (const route of routes) {
-    const expectedModified = route.startsWith("/work/") || route === "/services/website-development/" ? "2026-12-20" : "2026-12-15";
+    const expectedModified = route.startsWith("/services/") || ["/", "/pricing/", "/offer/", "/project-brief/", "/work/", "/work/taylor-drew-comedy/", "/work/hvac-code-check/", "/work/too-graphic-4u/", "/work/role-call/", "/work/dictype/", "/work/bleepkit/", "/work/vlognudge/"].includes(route) ? "2026-12-22" : route.startsWith("/work/") ? "2026-12-20" : "2026-12-15";
     assert.equal(sitemapDates.get(route), expectedModified, `${route}: the modification date reflects its latest content change`);
   }
 });
@@ -1071,10 +1059,10 @@ test("immutable caching applies only to content-versioned assets and keeps one c
   }
 });
 
-test("published pages, data, routes, and assets contain only the fifteen selected projects", async () => {
-  const excludedIds = ["LoveStoryCinema", "Role-Call", "bleepkit", "dictype", "vlognudge"];
+test("published pages, data, routes, and assets contain only the 21 selected projects", async () => {
+  const excludedIds = ["LoveStoryCinema"];
   const excludedProjects = auditedProjects.filter((project) => excludedIds.includes(project.id));
-  assert.equal(excludedProjects.length, 5, "Unselected projects still exist in the internal audited inventory");
+  assert.equal(excludedProjects.length, 1, "Unselected projects still exist in the internal audited inventory");
   const excluded = [...excludedIds,
     ...excludedProjects.map((project) => project.title), ...excludedProjects.map((project) => `/work/${projectSlugs[project.id]}/`)];
   const outputFiles = await filesUnder(output);

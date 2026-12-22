@@ -80,8 +80,8 @@ for (const javaScriptEnabled of [true, false]) {
     test("the offer shows genuine work and attributed feedback and opens the consultation request", async ({ page }) => {
       await page.goto("/offer/");
       const main = page.locator("main");
-      await expect(main).toContainText("$300");
-      await expect(main).toContainText("$600");
+      await expect(main).toContainText(/custom website/i);
+      await expect(main).toContainText(/booking or ordering/i);
       await expect(main).toContainText(/(?:three|3) months of content changes after launch/i);
       await expect(main).toContainText(/first design review.*before any code is written.*deposit comes back/i);
       await expect(main.locator("form, iframe, input[type='date'], input[type='time'], input[type='datetime-local']")).toHaveCount(0);

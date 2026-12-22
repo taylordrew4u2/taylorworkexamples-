@@ -1,6 +1,6 @@
 # 4u Digital — Developer Portfolio
 
-[4u Digital](https://customtechbuilt4u.com/) leads with website design and development for businesses and individuals; web apps, native Apple apps, and custom software remain additional services. The homepage has a short introduction, three project examples, compact services, and contact. Reviews and guarantee details open on request; there are no floating booking controls. The Projects page has 15 selected personal projects, with separate case studies and original full-color galleries. The existing website and NYC service pages describe the same primary offer with concise, distinct search titles.
+[4u Digital](https://customtechbuilt4u.com/) leads with website design and development for businesses and individuals; web apps, native Apple apps, and custom software remain additional services. The homepage has a short introduction, three project examples, compact services, and contact. Reviews and guarantee details open on request; there are no floating booking controls. The Projects page has 21 selected personal projects, with separate case studies and original full-color galleries. The existing website and NYC service pages describe the same primary offer with concise, distinct search titles.
 
 ## Run and verify locally
 

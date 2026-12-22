@@ -79,15 +79,15 @@ for (const javaScriptEnabled of [true, false]) {
       await offer.locator(":scope > summary").click();
       const link = await linkTo(offer, page, "/offer/");
       await expect(link).toBeVisible();
-      await expect(offer).toContainText("$300");
-      await expect(offer).toContainText("$600");
+      await expect(offer).toContainText(/custom website/i);
+      await expect(offer).toContainText(/booking or ordering/i);
       expect(await offer.evaluate((element) => Boolean(
         document.querySelector("#service-choices").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
       )), "Clients can choose a business need before seeing the website-specific promotion").toBe(true);
       await link.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/\/offer\/$/);
-      await expect(page.locator("main")).toContainText("$300");
+      await expect(page.locator("main")).toContainText(/custom website/i);
       await expectDirectBooking(page.locator(".page-intro [data-consultation-link]"));
     });
 

@@ -1,6 +1,36 @@
 // Capabilities reflect the selected projects. Business uses are
 // illustrative starting points for a new build, not client work or results.
 export const projectClientUses = {
+  "HVACCodeCheck": {
+    capabilities: ["Brand lookup", "Quote checklist", "Print view"],
+    businessUse: "An estimating team could give customers a checklist to compare written proposals.",
+    serviceSlug: "web-app-development",
+  },
+  "toographic4u": {
+    capabilities: ["Category filters", "Mobile menus", "Shopping bag"],
+    businessUse: "A clothing label could test a collection layout before connecting checkout.",
+    serviceSlug: "website-development",
+  },
+  "Role-Call": {
+    capabilities: ["Screenplay import", "Shot lists", "Crew documents"],
+    businessUse: "A studio could turn a script into a shared production plan.",
+    serviceSlug: "web-app-development",
+  },
+  "bleepkit": {
+    capabilities: ["Video import", "Timed captions", "Censor controls"],
+    businessUse: "A media team could review captions before publishing short videos.",
+    serviceSlug: "app-development",
+  },
+  "dictype": {
+    capabilities: ["Dictation", "Text entry", "Typing speed"],
+    businessUse: "A writer could dictate a draft into an existing editor.",
+    serviceSlug: "app-development",
+  },
+  "vlognudge": {
+    capabilities: ["Reminders", "Short clips", "Calendar history"],
+    businessUse: "A creative team could document a project with daily clips.",
+    serviceSlug: "app-development",
+  },
   taylordrewwebsite: {
     capabilities: ["Distinctive personal design", "Shows and photo galleries", "Playable browser game"],
     businessUse: "A performer, artist, or independent business could bring its work, events, photos, and contact options into a personal website with its own visual style. This is an illustrative comparable need, not commissioned client work.",

@@ -1,5 +1,25 @@
 // Image evidence, source links, and accurate capture labels. README artwork refreshed 2026-10-19.
+function siteCapture(name, subject, sourceUrl, notes) {
+  const gallery = ["desktop", "mobile"].map((size, i) => ({
+    label: i ? "Mobile website" : "Desktop website",
+    image: `./assets/site-captures/${name}-${size}.png`,
+    imageAlt: `${subject} on ${size}.`,
+    width: i ? 500 : 1800, height: i ? 1050 : 1188, portrait: Boolean(i),
+    caption: `Website capture · ${subject} on ${size}.`, sourceUrl,
+  }));
+  const cover = gallery[0];
+  return {
+    image: cover.image, imageAlt: cover.imageAlt, imageWidth: cover.width, imageHeight: cover.height,
+    imageKind: "app-screenshot", imageLabel: "Website screenshot", imageCaption: cover.caption,
+    portrait: false, gallery, notes,
+  };
+}
+
 export const projectVisuals = {
+  HVACCodeCheck: siteCapture("hvac", "HVACCodeCheck replacement quote checklist and scope score",
+    "https://hvaccodecheck.com/quote-check", "The checklist compares written coverage. Its score does not assess equipment safety."),
+  toographic4u: siteCapture("shop", "Too Graphic 4U storefront with a messenger window and graphic tee",
+    "https://toographic4u.pages.dev/", "This is the static storefront prototype. It does not process payments or send orders."),
   LoveStoryCinema: {
     image: "./assets/love-story-cinema/home-desktop.webp",
     imageAlt: "Love Story Cinema desktop homepage with its wedding-film introduction and previews of both featured couples.",
@@ -1699,7 +1719,9 @@ export const projectVisuals = {
         "portrait": false,
         "caption": "Development capture · Retro desktop, assistant, and photo windows",
         "sourceUrl": "https://github.com/taylordrew4u2/taylordrewwebsite/blob/9938dd84487780d2df51a1a33960de0e7b2b76a1/lib/render.js"
-      }
+      },
+      ...siteCapture("comedy", "Taylor Drew Comedy with retro desktop windows and photo viewer",
+        "https://www.taylordrew4u.com/").gallery.map(frame => ({ ...frame, label: frame.label + " · December 22" })),
     ],
     "notes": "The first image is a genuine live website capture from December 20, 2026. The earlier development capture is retained with its repository-default text and existing portrait. This is the owner's personal comedy website, not commissioned client work. The separate interactive demo keeps sample scores and contact previews in the current tab; it does not send email, reserve tickets, or update the live website."
   },

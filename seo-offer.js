@@ -4,27 +4,23 @@ import { clientCare } from "./client-care.js";
 export const launchOfferPaymentTerms = "Half is paid at the start and half at launch. If the first design review, before any code is written, is not right, the deposit comes back.";
 export const launchOfferContentChangeTerms = "This website offer also includes three months of content changes after launch, so hours, prices, and photos can settle in. That offer-specific benefit is in addition to the 30-day money-back guarantee and reasonable changes included with every project.";
 
-const websitePrice = 300;
-const workflowPrice = 600;
 
 export const launchOffer = {
   title: "Website packages for businesses and individuals",
-  metaTitle: `Website Packages from $${websitePrice} | 4u Digital`,
-  description: `A custom website for $${websitePrice}, or $${workflowPrice} with one booking or ordering workflow. Agree the scope and price before building. Your custom code is yours.`,
+  metaTitle: "Website Packages | 4u Digital",
+  description: "A custom website with optional booking or ordering. Agree the scope and price before building. Your custom code is yours.",
   eyebrow: "WEBSITE PACKAGES",
-  heading: `A website you own, for $${websitePrice}.`,
-  intro: `Get up to five pages for $${websitePrice}, or add one booking or ordering workflow for $${workflowPrice} total.`,
-  modified: "2026-12-15",
-  price: String(websitePrice),
-  workflowPrice: String(workflowPrice),
+  heading: "A website you own.",
+  intro: "Get a custom website with up to five pages and optional booking or ordering.",
+  modified: "2026-12-22",
   scopeDescription: "Up to five pages for a business or personal website. Scope, total price, and timeline agreed in writing before building.",
   sections: [
     {
-      heading: `What the $${websitePrice} site includes.`,
+      heading: "What the website includes.",
       text: `Up to five pages, built in code and laid out for phones first: what you do, your services or menu, hours, address, examples of your work, and a contact or request form that lands in your inbox. The domain and hosting are set up in your name. ${launchOfferContentChangeTerms}`,
     },
     {
-      heading: `What the $${workflowPrice} package adds.`,
+      heading: "Adding booking or ordering.",
       text: "Booking or ordering built into the same site. For a salon or studio, that is choosing a service and requesting a time, with a staff view to accept it. For a restaurant, that is a pickup menu with options and a staff order queue. For a school or program, that is enrollment, tour booking, or a waitlist. A first version covers one complete task; delivery, loyalty, or a native app can come later.",
     },
     {
@@ -33,7 +29,7 @@ export const launchOffer = {
     },
     {
       heading: "What you own.",
-      text: "The code, the domain, the hosting account, and your data. There is no monthly builder fee and no percentage on bookings or orders. After the first year, the domain renews in your name for about $20 a year, and hosting runs $0 to $10 a month depending on traffic.",
+      text: "The code, the domain, the hosting account, and your data. There is no monthly builder fee and no percentage on bookings or orders. After the first year, the domain renews in your name and hosting costs depend on traffic.",
     },
   ],
   faq: [

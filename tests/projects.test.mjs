@@ -72,6 +72,7 @@ function assetDimensions(image) {
 }
 
 const expectedIds = [
+  "HVACCodeCheck", "toographic4u",
   "LoveStoryCinema",
   "pixelatedrecordsnyc-old-layout",
   "FreeScript",
@@ -105,9 +106,9 @@ const removedIds = [
   "staybusy",
 ];
 
-test("the catalog represents 19 public repositories and one approved live website once, excluding profile and portfolio repos", () => {
-  assert.equal(projects.length, 20);
-  assert.equal(new Set(projects.map((project) => project.id)).size, 20);
+test("the catalog represents 21 public repositories and one approved live website once, excluding profile and portfolio repos", () => {
+  assert.equal(projects.length, 22);
+  assert.equal(new Set(projects.map((project) => project.id)).size, 22);
   assert.deepEqual(
     projects.map((project) => project.id).sort(),
     expectedIds.sort(),
@@ -135,32 +136,33 @@ test("featured work is ordered and points to the canonical catalog entries", () 
   }
 });
 
-test("the public portfolio selects fifteen complete projects while the audited inventory stays internal", () => {
+test("the public portfolio selects 21 complete projects while the audited inventory stays internal", () => {
   const expectedPublic = [
     "pixelatedrecordsnyc-old-layout",
     "FreeScript",
     "Showrunner-ICanRunAShow", "The-Bit-Binder", "MyGigCalendar", "Open-Micer-Timer", "Bill-Spilt",
     "the-trip-handler", "PinsAndNeedlesComedyWebsite", "taylordrewwebsite", "usbmic", "BriefBooth.com", "micro-short-website", "nycstandupopenmicmaster", "tlcmassagewellness",
+    "Role-Call", "bleepkit", "dictype", "vlognudge", "HVACCodeCheck", "toographic4u",
   ];
   const expectedFeatured = [
     "BriefBooth.com", "nycstandupopenmicmaster", "tlcmassagewellness", "Showrunner-ICanRunAShow", "The-Bit-Binder", "micro-short-website", "the-trip-handler", "Bill-Spilt", "PinsAndNeedlesComedyWebsite", "MyGigCalendar",
   ];
   assert.deepEqual(portfolioProjectIds, expectedPublic);
   assert.deepEqual(featuredProjectIds, expectedFeatured);
-  assert.equal(publicProjects.length, 15);
+  assert.equal(publicProjects.length, 21);
   assert.deepEqual(publicProjects.map((project) => project.id).sort(), [...expectedPublic].sort());
   assert.deepEqual(publicFeaturedProjects.map((project) => project.id), expectedFeatured);
   assert.deepEqual(publicFeaturedProjects.filter((project) => project.projectType === "Website").map((project) => project.id),
     ["tlcmassagewellness", "micro-short-website", "PinsAndNeedlesComedyWebsite"], "The featured range includes three distinct websites");
   assert.equal(publicFeaturedProjects.filter((project) => project.category === "web" && project.projectType !== "Website").length, 5);
   assert.equal(publicFeaturedProjects.filter((project) => project.category === "ios").length, 2);
-  assert.equal(projects.length, 20, "Unselected evidence remains in the internal audited inventory");
+  assert.equal(projects.length, 22, "Unselected evidence remains in the internal audited inventory");
   for (const project of publicProjects) {
     assert.ok(project.sourceAvailable || project.id === "LoveStoryCinema");
     assert.match(project.caseUrl, /^\.\/work\/[a-z0-9-]+\/$/);
   }
   for (const project of publicFeaturedProjects) assert.equal(project, publicProjects.find((entry) => entry.id === project.id));
-  for (const id of ["Role-Call", "bleepkit", "dictype", "vlognudge"]) {
+  for (const id of ["LoveStoryCinema"]) {
     assert.ok(projects.some((project) => project.id === id), `${id}: internal evidence is retained`);
     assert.equal(publicProjects.some((project) => project.id === id), false, `${id}: excluded from public pages and search data`);
   }
@@ -174,7 +176,7 @@ test("the owner-approved personal comedy website is a complete website example w
   assert.equal(project.caseUrl, "./work/taylor-drew-comedy/");
   assert.equal(project.demoUrl, "https://www.taylordrew4u.com/");
   assert.equal(project.releaseStatus, "Live personal website");
-  assert.equal(project.gallery.length, 2, "The new live capture and earlier development capture are retained");
+  assert.equal(project.gallery.length, 4, "The new live capture and earlier development capture are retained");
   assert.equal(project.gallery[0].sourceKind, "live-site-capture");
   assert.equal(project.gallery[0].sourceUrl, project.demoUrl);
   assert.match(project.gallery[1].caption, /Development capture/);
@@ -247,7 +249,7 @@ test("NYC Open Mic Master List is featured with the unchanged supplied artwork a
 
 test("the audited catalog preserves inventory dates and canonical source links", () => {
   assert.equal(repositoryVerifiedAt, "2026-10-12");
-  assert.equal(Object.keys(publicRepositories).length, 19);
+  assert.equal(Object.keys(publicRepositories).length, 21);
   assert.equal(publicRepositories["BriefBooth.com"].verifiedAt, "2026-10-19");
   assert.equal(publicRepositories["BriefBooth.com"].codeAvailable, false);
   assert.equal(publicRepositories["micro-short-website"].verifiedAt, "2026-10-22");
@@ -423,7 +425,7 @@ test("all 19 genuine project icons match their asset dimensions and have primary
 
 test("the film website uses neutral initials and preserves its five original repository captures", () => {
   const withoutIcons = projects.filter((project) => !project.icon);
-  assert.deepEqual(withoutIcons.map((project) => project.id), ["micro-short-website"]);
+  assert.deepEqual(withoutIcons.map((project) => project.id), ["HVACCodeCheck", "toographic4u", "micro-short-website"]);
   const film = publicProjects.find((project) => project.id === "micro-short-website");
   assert.ok(film, "The original film website is part of the approved public selection");
   assert.equal(film.icon, null);
@@ -1001,9 +1003,9 @@ test("limited capture states retain their user-facing disclosures beside their o
 });
 
 test("platform filters are case-insensitive and keep all three platforms populated", () => {
-  assert.equal(filterProjects(projects).length, 20);
+  assert.equal(filterProjects(projects).length, 22);
   for (const [category, count] of [
-    ["web", 12],
+    ["web", 14],
     ["ios", 5],
     ["desktop", 3],
   ]) {
@@ -1044,7 +1046,7 @@ test("search finds names, repository names, summaries, stacks, and categories wi
       .filter((project) => project.category === "desktop")
       .every((project) => desktopSearch.includes(project)),
   );
-  assert.equal(filterProjects(projects, "all", "   ").length, 20);
+  assert.equal(filterProjects(projects, "all", "   ").length, 22);
   assert.deepEqual(
     filterProjects(projects, "all", "no-project-matches-this"),
     [],

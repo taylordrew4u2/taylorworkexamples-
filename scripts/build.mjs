@@ -13,6 +13,7 @@ const output = path.join(root, "dist");
 const browserFiles = [
   "demo.css",
   "demo-runtime.js",
+  "project-demo.js",
   "demo-shared.js",
   "demo-native.js",
   "demo-native.css",

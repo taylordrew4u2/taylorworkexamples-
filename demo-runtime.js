@@ -1,3 +1,4 @@
+import { sampleDemos } from "./project-demo.js";
 import { nativeDemos } from "./demo-native.js";
 import { websiteDemos } from "./demo-websites.js";
 import { appDemos } from "./demo-apps.js";
@@ -6,7 +7,7 @@ import { createDemoStore, demoStorageKey } from "./demo-shared.js";
 
 const root = document.querySelector("#demo-root");
 const data = document.querySelector("[data-demo-id]")?.dataset;
-const mounts = { ...nativeDemos, ...websiteDemos, ...appDemos, ...comedyDemos };
+const mounts = { ...nativeDemos, ...websiteDemos, ...appDemos, ...comedyDemos, ...sampleDemos };
 const storageNote = document.querySelector("#demo-storage-note");
 let dispose;
 
