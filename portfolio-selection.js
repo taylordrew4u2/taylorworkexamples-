@@ -14,6 +14,7 @@ export const portfolioProjectIds = [
   "micro-short-website",
   "nycstandupopenmicmaster",
   "tlcmassagewellness",
+  "taylordrewwebsite",
 ];
 
 export const featuredProjectIds = [

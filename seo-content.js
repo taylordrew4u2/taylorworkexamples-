@@ -50,7 +50,7 @@ export const services = [
         text: "We agree the domain, hosting, email, booking connections, and ongoing costs before building. Page titles and descriptions can be included; search rankings are not guaranteed.",
       },
     ],
-    projectIds: ["micro-short-website", "tlcmassagewellness", "PinsAndNeedlesComedyWebsite"],
+    projectIds: ["micro-short-website", "tlcmassagewellness", "PinsAndNeedlesComedyWebsite", "taylordrewwebsite"],
     proofIntro: "Micro-short is a film website. TLC Massage Wellness is a service-business website demo. Pins & Needles Comedy is a show website. All three are personal projects; each page explains its images and context.",
     faq: [
       {
@@ -454,6 +454,7 @@ export const projectSlugs = {
   "Open-Micer-Timer": "open-micer-timer",
   PinsAndNeedlesComedyWebsite: "pins-and-needles-comedy",
   usbmic: "sobstage",
+  taylordrewwebsite: "taylor-drew-comedy",
   tlcmassagewellness: "tlc-massage-wellness",
   vlognudge: "vlognudge",
 };

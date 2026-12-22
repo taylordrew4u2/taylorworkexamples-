@@ -38,8 +38,8 @@ test("the service directory helps phone visitors choose a need before presenting
     const promotion = page.locator("#services-website-offer");
     await expect(promotion).not.toHaveAttribute("open", "");
     await promotion.locator(":scope > summary").click();
-    await expect(promotion).toContainText("$1,500");
-    await expect(promotion).toContainText("$3,000");
+    await expect(promotion).toContainText(/custom website/i);
+    await expect(promotion).toContainText(/booking or ordering/i);
     await expect(promotion).toContainText(/New York City|NYC/i);
     expect(await promotion.evaluate((element) => Boolean(
       document.querySelector("#service-choices").compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,

@@ -82,28 +82,21 @@ before(async () => {
   }
 });
 
-test("revised prices stay consistent across all public pages and structured offers", () => {
+test("public pages and planner omit amounts and price metadata", async () => {
   for (const [route, html] of documents) {
-    assert.doesNotMatch(html, /\$(?:1,200|1,900|3,750|4,750|190\b|475\b|575\b|950\b|9\.50\b|4\.75\b|70(?:\D|$)|35\/hour)/, `${route}: no superseded development prices`);
+    assert.doesNotMatch(html, /\$\s*\d|\bUSD\b|See starting prices/i, route);
   }
+  assert.doesNotMatch(await readFile(path.join(output, "project-brief-schema.js"), "utf8"), /\$\s*\d/);
   const offer = documents.get("/offer/");
-  assert.match(text(offer), /A website you own, for \$1,500\./);
-  assert.match(text(offer), /WEBSITE \+ BOOKING OR ORDERING \$3,000/);
-  const structuredOffer = schemaNodes(offer).find(node => hasType(node, "Service"))?.offers;
-  assert.ok(structuredOffer, "the website has a structured offer");
-  assert.equal(Number(structuredOffer.price), 1500);
-  assert.equal(structuredOffer.priceCurrency, "USD");
-  const visiblePricing = text(documents.get("/pricing/"));
-  assert.match(visiblePricing, /Additional work \$75\s*\/hour/);
-  assert.match(visiblePricing, /additional changes \$37\.50\/hour/);
-  assert.doesNotMatch(visiblePricing, /Additional work \$10\s*\/hour/);
+  assert.match(text(offer), /Website with booking or ordering/);
+  assert.equal(schemaNodes(offer).find(node => hasType(node, "Service")).offers.validThrough, launchOffer.validUntil);
 });
 
 test("the sitemap indexes exactly the public service, project, guide, and business pages", async () => {
-  assert.equal(projects.length, 14);
+  assert.equal(projects.length, 15);
   assert.equal(articles.length, 19);
   assert.equal(services.length, 6);
-  assert.equal(routes.length, 54);
+  assert.equal(routes.length, 55);
   assert.equal(site.origin, origin);
   assert.equal(new Set(routes).size, routes.length);
   const xml = await readFile(path.join(output, "sitemap.xml"), "utf8");
@@ -128,7 +121,7 @@ test("the sitemap indexes exactly the public service, project, guide, and busine
   assert.equal(canonical(missing)[0]?.href, `${origin}/404.html`);
 });
 
-test("pricing publishes the six scoped budgets, original commitments, and one content-level booking action", () => {
+test("pricing publishes the six project scopes, original commitments, and one content-level booking action", () => {
   const html = documents.get(pricing.path);
   const visible = text(html);
   assert.equal(title(html), pricing.title);
@@ -138,18 +131,14 @@ test("pricing publishes the six scoped budgets, original commitments, and one co
   assert.ok(visible.includes(pricing.websiteOffer.eligibility));
   assert.ok(visible.includes(pricing.budgetNote));
   assert.ok(visible.includes(pricing.runningCosts));
-  assert.ok(visible.includes(pricing.hourlySupportExample));
   const cards = [...html.matchAll(/<article\b[^>]*data-pricing-id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.equal(cards.length, pricing.entries.length);
   for (const entry of pricing.entries) {
     const card = cards.find(([, id]) => id === entry.id);
     assert.ok(card, `${entry.title}: a server-rendered pricing card is present`);
     const content = text(card[2]);
-    const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: Number.isInteger(entry.amount) ? 0 : 2, maximumFractionDigits: 2 }).format(entry.amount);
-    for (const value of [entry.title, entry.summary, amount, ...entry.includes]) assert.ok(content.includes(value), `${entry.title}: ${value}`);
-    assert.equal(content.includes("From "), entry.kind === "starting-budget");
-    assert.equal(content.includes("Limited NYC website offer"), entry.kind === "nyc-offer");
-    assert.equal(content.includes("/hour"), entry.kind === "hourly");
+    for (const value of [entry.title, entry.summary, ...entry.includes]) assert.ok(content.includes(value), `${entry.title}: ${value}`);
+    assert.equal(content.includes("Past NYC website offer"), entry.kind === "nyc-offer");
   }
   for (const section of launchOffer.sections) assert.ok(visible.includes(section.text), `${section.heading}: unchanged full offer scope and terms`);
   for (const section of clientCare.sections) assert.ok(visible.includes(section.text), `${section.id}: unchanged shared commitment`);
@@ -284,8 +273,7 @@ test("structured data points to the canonical business and matches visible servi
     if (!value || typeof value !== "object") return;
     assert.ok(!hasType(value, "Person"), `${route}: independent business identity`);
     for (const [key, child] of Object.entries(value)) {
-      const approvedOfferPrice = route === "/offer/" && hasType(value, "Offer") && ["price", "priceCurrency"].includes(key);
-      assert.ok(!forbidden.has(key) || approvedOfferPrice, `${route}: no unsupported ${key}`);
+      assert.ok(!forbidden.has(key), `${route}: no unsupported ${key}`);
       if (typeof child === "object") inspect(child, route);
     }
   };
@@ -567,7 +555,7 @@ test("salon and restaurant services explain the business workflow and connect to
     assert.equal(title(html), service.metaTitle);
     assert.equal(h1s(html)[0], serviceHeadings[service.slug]);
     assert.equal(metadata(html, "description")[0]?.content, service.description);
-    assert.equal(sitemapDates.get(route), "2026-11-20");
+    assert.equal(sitemapDates.get(route), "2026-12-22");
     assert.ok(linksTo(homeServices, "/", "/services/web-app-development/"), "homepage gives a clear general workflow starting point");
     assert.ok(linksTo(documents.get("/services/"), "/services/", route), `${service.title}: service directory entry`);
     for (const content of [service.intro, service.proofIntro, ...service.when.flatMap(({ title, text }) => [title, text]),
@@ -598,9 +586,9 @@ test("salon and restaurant services explain the business workflow and connect to
       `${article.title}: the generated opening and navigation changed while the publication date remains unchanged`);
   }
   const latestUpdates = new Map([
-    ["/", "2026-11-27"],
+    ...["/", "/work/", "/work/taylor-drew-comedy/", "/pricing/", "/offer/", "/project-brief/", "/services/",
+      ...services.map(({ slug }) => `/services/${slug}/`)].map(route => [route, "2026-12-22"]),
     ["/about/", "2026-11-27"],
-    ["/services/website-development/", "2026-11-21"],
     ["/new-york-city/", "2026-11-21"],
   ]);
   for (const route of routes) {
@@ -1048,11 +1036,11 @@ test("immutable caching applies only to content-versioned assets and keeps one c
   }
 });
 
-test("published pages, data, routes, and assets contain only the fourteen selected projects", async () => {
-  const excludedIds = ["Role-Call", "bleepkit", "dictype", "vlognudge", "taylordrewwebsite"];
+test("published pages, data, routes, and assets contain only the fifteen selected projects", async () => {
+  const excludedIds = ["Role-Call", "bleepkit", "dictype", "vlognudge"];
   const excludedProjects = auditedProjects.filter((project) => excludedIds.includes(project.id));
-  assert.equal(excludedProjects.length, 5, "Unselected projects still exist in the internal audited inventory");
-  const excluded = ["https://www.taylordrew4u.com", ...excludedIds,
+  assert.equal(excludedProjects.length, 4, "Unselected projects still exist in the internal audited inventory");
+  const excluded = [...excludedIds,
     ...excludedProjects.map((project) => project.title), ...excludedProjects.map((project) => `/work/${projectSlugs[project.id]}/`)];
   const outputFiles = await filesUnder(output);
   const published = outputFiles.filter((file) => /\.(?:html|js|json|xml|txt)$/.test(file));
@@ -1061,7 +1049,7 @@ test("published pages, data, routes, and assets contain only the fourteen select
     for (const value of excluded) assert.ok(!contents.toLowerCase().includes(value.toLowerCase()),
       `${path.relative(output, file)} excludes ${value}`);
     // The owner-authorized operator disclosure is a legal entity, not a personal credit.
-    const withoutLegalEntity = contents.replaceAll("TaylorDrew4u LLC", "");
+    const withoutLegalEntity = contents.replaceAll("TaylorDrew4u LLC", "").replaceAll("Taylor Drew Comedy", "");
     assert.doesNotMatch(withoutLegalEntity, /\bTaylor\s+Drew\b|\bTaylorDrew\b|by taylordrew4u|class=["'][^"']*owner-credit/i);
   }
   const assetsFor = (project) => [project.image, project.icon,
@@ -1091,5 +1079,9 @@ test("published pages, data, routes, and assets contain only the fourteen select
     }
   }
   assert.ok(!documents.has("/work/retro-desktop-website/"));
-  await assert.rejects(stat(path.join(output, "assets/taylosite-capture.webp")), { code: "ENOENT" });
+  const comedy = documents.get("/work/taylor-drew-comedy/");
+  assert.match(comedy, /github.com\/taylordrew4u2\/taylordrewwebsite/);
+  assert.match(comedy, /Development capture/);
+  assert.match(documents.get("/services/website-development/"), /work\/taylor-drew-comedy\//);
+  assert.ok((await stat(path.join(output, "assets/taylosite-capture.webp"))).isFile());
 });

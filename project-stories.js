@@ -1,6 +1,14 @@
 // Client-facing explanations of the existing catalog workflows.
 // Each description matches the workflow heading at the same index in projects.js.
 export const projectStories = {
+  taylordrewwebsite: {
+    audience: "Comedy fans and the performer managing the site",
+    workflowDescriptions: [
+      "Open the show calendar to find dates, venues and ticket links.",
+      "Browse photos, watch reels or open the contact page.",
+      "Update show listings, images and page text through the admin panel.",
+    ],
+  },
   "pixelatedrecordsnyc-old-layout": {
     audience: "venue visitors and the staff who update the website",
     workflowDescriptions: [

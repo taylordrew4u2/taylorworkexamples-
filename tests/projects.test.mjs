@@ -134,19 +134,19 @@ test("featured work is ordered and points to the canonical catalog entries", () 
   }
 });
 
-test("the public portfolio selects fourteen complete projects while the audited inventory stays internal", () => {
+test("the public portfolio selects fifteen complete projects while the audited inventory stays internal", () => {
   const expectedPublic = [
     "pixelatedrecordsnyc-old-layout",
     "FreeScript",
     "Showrunner-ICanRunAShow", "The-Bit-Binder", "MyGigCalendar", "Open-Micer-Timer", "Bill-Spilt",
-    "the-trip-handler", "PinsAndNeedlesComedyWebsite", "usbmic", "BriefBooth.com", "micro-short-website", "nycstandupopenmicmaster", "tlcmassagewellness",
+    "the-trip-handler", "PinsAndNeedlesComedyWebsite", "usbmic", "BriefBooth.com", "micro-short-website", "nycstandupopenmicmaster", "tlcmassagewellness", "taylordrewwebsite",
   ];
   const expectedFeatured = [
     "BriefBooth.com", "nycstandupopenmicmaster", "tlcmassagewellness", "Showrunner-ICanRunAShow", "The-Bit-Binder", "micro-short-website", "the-trip-handler", "Bill-Spilt", "PinsAndNeedlesComedyWebsite", "MyGigCalendar",
   ];
   assert.deepEqual(portfolioProjectIds, expectedPublic);
   assert.deepEqual(featuredProjectIds, expectedFeatured);
-  assert.equal(publicProjects.length, 14);
+  assert.equal(publicProjects.length, 15);
   assert.deepEqual(publicProjects.map((project) => project.id).sort(), [...expectedPublic].sort());
   assert.deepEqual(publicFeaturedProjects.map((project) => project.id), expectedFeatured);
   assert.deepEqual(publicFeaturedProjects.filter((project) => project.projectType === "Website").map((project) => project.id),
@@ -159,7 +159,7 @@ test("the public portfolio selects fourteen complete projects while the audited 
     assert.match(project.caseUrl, /^\.\/work\/[a-z0-9-]+\/$/);
   }
   for (const project of publicFeaturedProjects) assert.equal(project, publicProjects.find((entry) => entry.id === project.id));
-  for (const id of ["Role-Call", "bleepkit", "dictype", "vlognudge", "taylordrewwebsite"]) {
+  for (const id of ["Role-Call", "bleepkit", "dictype", "vlognudge"]) {
     assert.ok(projects.some((project) => project.id === id), `${id}: internal evidence is retained`);
     assert.equal(publicProjects.some((project) => project.id === id), false, `${id}: excluded from public pages and search data`);
   }

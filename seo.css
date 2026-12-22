@@ -553,9 +553,6 @@ html:has(body.project-detail-page) { scroll-behavior: auto; }
 .pricing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
 .pricing-card { min-width: 0; padding: 1.5rem; border: 1px solid var(--line); border-radius: .5rem; background: #fff; }
 .pricing-card h2 { margin: 0; font-size: 1.25rem; line-height: 1.4; }
-.pricing-amount { display: flex; align-items: baseline; flex-wrap: wrap; gap: .3rem; margin-top: 1rem; line-height: 1.2; }
-.pricing-amount strong { font-family: var(--display); font-size: clamp(2rem, 3.5vw, 2.75rem); font-weight: 600; letter-spacing: -.055em; }
-.pricing-from, .pricing-unit { color: var(--muted); font-size: .9375rem; }
 .pricing-availability { margin-top: .75rem; color: var(--muted); font-size: .8125rem; line-height: 1.6; }
 .pricing-summary { margin-top: 1rem; color: var(--ink); font-size: .9375rem; line-height: 1.7; }
 .pricing-card ul { margin: 1rem 0 0; padding-left: 1.125rem; color: var(--muted); font-size: .875rem; line-height: 1.7; }
@@ -563,7 +560,6 @@ html:has(body.project-detail-page) { scroll-behavior: auto; }
 .pricing-care > .text-link,
 .pricing-offer-details > .text-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .875rem; }
 .pricing-offer-details > .text-link { margin-bottom: 1rem; }
-.pricing-support-example { padding-top: 1rem; border-top: 1px solid var(--line); }
 .pricing-page .pricing-closing { padding: 2rem 0; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
 .pricing-closing .booking-destination { margin-bottom: 0; font-size: .8125rem; }
 @media (max-width: 700px) {
@@ -642,8 +638,7 @@ html:has(body.project-detail-page) { scroll-behavior: auto; }
 }
 .offer-package-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .offer-package-grid > article { min-width: 0; padding: clamp(1.5rem, 3vw, 2.5rem); border: 1px solid var(--line); border-radius: var(--corner); background: #f7f7f7; }
-.offer-package-grid .eyebrow { font-size: .6875rem; }
-.offer-package-grid h2 { margin-top: 1rem; font-size: 3rem; }
+.offer-package-grid h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
 .offer-package-grid .page-list { margin-bottom: 0; }
 .local-meeting-choices .page-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .local-preparation { margin-top: 1.25rem; }
@@ -789,7 +784,6 @@ html:has(body.project-detail-page) { scroll-behavior: auto; }
   .service-detail-page .service-capabilities { margin-top: 1.125rem; }
   .insights-index-page .page-section-nav { gap: .125rem 1.25rem; padding-block: .5rem; }
   .guide-choice-card { padding: 1.25rem; }
-  .pricing-card .pricing-amount { margin-top: .625rem; }
   .pricing-card .pricing-availability { margin-top: .5rem; }
   .legal-business { margin-bottom: 1rem; }
 }

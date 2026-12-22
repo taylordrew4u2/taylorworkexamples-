@@ -562,7 +562,10 @@ export function initProjectBrief(doc = document) {
     const stored = JSON.parse(win.localStorage.getItem(draftKey) || "null");
     if (stored?.version === 1 && stored.answers && typeof stored.answers === "object" && !Array.isArray(stored.answers)) {
       for (const field of briefFields) {
-        const value = stored.answers[field.id];
+        // Older drafts used preset ranges. Keep the client's budget preference without quoting a range.
+        const saved = stored.answers[field.id];
+        const value = field.id === "budgetRange" && ["under_1500", "1500_3000", "3000_6000", "6000_12000", "12000_plus"].includes(saved)
+          ? "defined" : saved;
         for (const control of controlsFor(field.id)) {
           if (field.type === "checkboxes") control.checked = Array.isArray(value) && value.includes(control.value);
           else if (field.type === "radio") control.checked = value === control.value;

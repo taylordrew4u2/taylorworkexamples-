@@ -934,7 +934,10 @@ export const projects = [
   },
   {
     id: "taylordrewwebsite",
-    title: "Retro desktop website",
+    title: "Taylor Drew Comedy",
+    projectType: "Website",
+    modified: "2026-12-22",
+    releaseStatus: "Development capture · Sample content",
     category: "web",
     summary:
       "A retro desktop-window personal website with a full admin panel for editing copy, links, photos, dates, and colors.",
@@ -945,13 +948,13 @@ export const projects = [
       "Desktop-window interaction design",
     ],
     repoUrl: "https://github.com/taylordrew4u2/taylordrewwebsite",
-    demoUrl: "https://www.taylordrew4u.com",
-    demoLabel: "Live site",
+    demoUrl: null,
+    demoLabel: null,
     image: null,
     imageAlt: "",
     portrait: false,
     tone: "blue",
-    badge: "LIVE WEB APP",
+    badge: "WEBSITE",
     experiment: false,
     sources: [
       "https://github.com/taylordrew4u2/taylordrewwebsite",

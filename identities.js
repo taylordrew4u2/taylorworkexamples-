@@ -239,7 +239,7 @@ export const projectIdentities = {
     "iconNotes": "Original app icon proportionally reduced from 1024×1024 to 512×512. Entire canvas, original colors and alpha retained; no crop, mask, repaint, or generated identity. Current Resources/AppIcon.png is the SobStage sob-face icon; public Tools/make_icon.py documents the shipped identity."
   },
   "taylordrewwebsite": {
-    "purpose": "A personal website presented as desktop windows, with an admin panel for updates.",
+    "purpose": "A retro desktop-style comedy website where visitors can find show dates and watch reels.",
     "workflows": [
       "Browse desktop windows",
       "Open photos and links",
