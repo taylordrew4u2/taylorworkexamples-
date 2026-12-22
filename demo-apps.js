@@ -414,7 +414,7 @@ function billDemo(root, context) {
   }
   function renderBalances() {
     const balances = householdBalances(state);
-    return '<section class="demo-card"><h3>Who owes what?</h3><div class="demo-grid app-balance-grid">' + balances.map((member) => '<article class="demo-card"><h4>' + esc(member.name) + '</h4><p class="app-total">' + formatMoney(Math.abs(member.net)) + '</p><p>' + (member.net > 0 ? "is owed back" : member.net < 0 ? "still owes" : "all settled") + '</p><dl class="app-facts"><div><dt>Paid for expenses</dt><dd>' + formatMoney(member.paid) + '</dd></div><div><dt>Expense share</dt><dd>' + formatMoney(member.share) + "</dd></div></dl></article>").join("") + '</div><div class="demo-actions"><button type="button" data-tab="expenses">Add an expense</button><button type="button" data-tab="settle">See repayment plan</button></div><p class="demo-muted">Amounts use cents throughout, so split totals stay exact.</p></section>';
+    return '<section class="demo-card"><h3>Who owes what?</h3><div class="demo-grid app-balance-grid">' + balances.map((member) => '<article class="demo-card" data-balance="' + (member.net > 0 ? "owed" : member.net < 0 ? "owes" : "settled") + '"><h4>' + esc(member.name) + '</h4><p class="app-total">' + formatMoney(Math.abs(member.net)) + '</p><p>' + (member.net > 0 ? "is owed back" : member.net < 0 ? "still owes" : "all settled") + '</p><dl class="app-facts"><div><dt>Paid for expenses</dt><dd>' + formatMoney(member.paid) + '</dd></div><div><dt>Expense share</dt><dd>' + formatMoney(member.share) + "</dd></div></dl></article>").join("") + '</div><div class="demo-actions"><button type="button" data-tab="expenses">Add an expense</button><button type="button" data-tab="settle">See repayment plan</button></div><p class="demo-muted">Amounts use cents throughout, so split totals stay exact.</p></section>';
   }
   function expenseList() {
     const filtered = state.expenses.filter((expense) => (expense.title + " " + expense.category + " " + nameOf(expense.payer)).toLowerCase().includes(search.toLowerCase()));
@@ -548,10 +548,10 @@ function micDemo(root, context) {
     const [hour, minutes] = time.split(":").map(Number);
     return (hour % 12 || 12) + ":" + String(minutes).padStart(2, "0") + (hour < 12 ? " AM" : " PM");
   };
-  function matching() {
+  function matching(borough = filters.borough) {
     return state.listings.filter((mic) =>
       (!filters.search || (mic.title + " " + mic.venue + " " + mic.borough).toLowerCase().includes(filters.search.toLowerCase())) &&
-      (filters.borough === "all" || mic.borough === filters.borough) &&
+      (borough === "all" || mic.borough === borough) &&
       (filters.day === "all" || mic.day === Number(filters.day)) &&
       (filters.cost === "all" || filters.cost === "free" && mic.cost === 0 || filters.cost === "five" && mic.cost <= 500) &&
       (filters.signup === "all" || mic.signup === filters.signup) &&
@@ -566,10 +566,11 @@ function micDemo(root, context) {
   function renderDirectory() {
     return '<section class="demo-card"><div class="app-filter-grid"><label class="demo-label">Search mics or venues<input type="search" data-filter="search" value="' + esc(filters.search) + '" placeholder="Name, venue, or borough"></label><label class="demo-label">Day<select data-filter="day" aria-label="Day">' + options([["all", "All days"], ...DAYS.map((day, index) => [index, day])], filters.day) + '</select></label><label class="demo-label">Borough<select data-filter="borough" aria-label="Borough">' + options([["all", "All boroughs"], ...BOROUGHS.map((borough) => [borough, borough])], filters.borough) + '</select></label><label class="demo-label">Entry fee<select data-filter="cost" aria-label="Entry fee">' + options([["all", "Any fee"], ["free", "Free"], ["five", "$5 or less"]], filters.cost) + '</select></label><label class="demo-label">Signup<select data-filter="signup" aria-label="Signup">' + options([["all", "Any signup"], ["In person", "In person"], ["Online", "Online"]], filters.signup) + '</select></label></div><div class="demo-row app-directory-toolbar"><label class="app-checkbox"><input type="checkbox" data-filter="saved"' + (filters.saved ? " checked" : "") + '> Saved only</label><div class="demo-actions">' + button("Reset filters", "reset-filters") + button("Download sample listings", "export-mics") + '</div></div><div class="demo-actions" aria-label="Directory view">' + ["list", "map", "both"].map((item) => '<button type="button" data-action="directory-view" data-id="' + item + '" aria-pressed="' + (view === item) + '">' + ({ list: "List", map: "Map", both: "Both" }[item]) + "</button>").join("") + '</div><div data-mic-results>' + renderResults() + "</div></section>";
   }
-  function renderMap(rows) {
+  function renderMap() {
+    const rows = matching("all");
     return '<section class="app-borough-map" aria-label="Illustrative borough map"><div class="demo-row"><h3>Sample locations</h3><div class="demo-actions"><button type="button" data-action="zoom-out" aria-label="Zoom out"' + (zoom === 1 ? " disabled" : "") + '>−</button><button type="button" data-action="zoom-in" aria-label="Zoom in"' + (zoom === 2 ? " disabled" : "") + '>+</button>' + button("Show all boroughs", "map-reset") + '</div></div><div class="app-map-window"><div class="app-map-drawing" data-zoom="' + zoom + '"><svg viewBox="0 0 600 440" role="img" aria-label="Schematic map of New York City boroughs"><path class="map-land" d="M335 28L392 32L429 88L391 138L348 136L318 93Z M313 111L339 133L281 284L258 270Z M356 156L465 117L550 161L524 255L414 280L346 232Z M294 277L344 237L417 280L410 357L319 392L271 344Z M105 286L180 288L201 352L163 406L83 392L63 341Z"/><path class="map-river" d="M300 110L254 273M342 146L300 265M266 289L217 359"/></svg>' + BOROUGHS.map((borough) => {
       const count = rows.filter((mic) => mic.borough === borough).length;
-      return '<button type="button" class="app-map-pin pin-' + boroughClass(borough) + '" data-action="filter-borough" data-id="' + esc(borough) + '" aria-label="Filter ' + esc(borough) + ': ' + count + ' sample mics"><strong>' + esc(borough) + '</strong><span>' + count + "</span></button>";
+      return '<button type="button" class="app-map-pin pin-' + boroughClass(borough) + '" data-action="filter-borough" aria-pressed="' + (filters.borough === borough) + '" data-id="' + esc(borough) + '" aria-label="Filter ' + esc(borough) + ': ' + count + ' sample mics"><strong>' + esc(borough) + '</strong><span>' + count + "</span></button>";
     }).join("") + '</div></div><p class="demo-muted">Illustrative borough view. These sample locations are not a navigational map.</p></section>';
   }
   function renderResults() {
@@ -577,7 +578,7 @@ function micDemo(root, context) {
     const pages = Math.max(1, Math.ceil(rows.length / 6));
     page = Math.max(0, Math.min(page, pages - 1));
     const list = rows.slice(page * 6, page * 6 + 6);
-    return '<p class="app-result-count" role="status" aria-live="polite">' + rows.length + (rows.length === 1 ? " sample mic" : " sample mics") + '</p><div class="app-directory-layout view-' + view + '">' + (view !== "list" ? renderMap(rows) : "") +
+    return '<p class="app-result-count" role="status" aria-live="polite">' + rows.length + (rows.length === 1 ? " sample mic" : " sample mics") + '</p><div class="app-directory-layout view-' + view + '">' + (view !== "list" ? renderMap() : "") +
       (view !== "map" ? '<section aria-label="Matching sample mics">' + (list.length ? '<ul class="app-list">' + list.map((mic) => '<li class="app-list-item"><div><p class="demo-muted">' + DAYS[mic.day] + " · " + timeLabel(mic.time) + '</p><h3>' + esc(mic.title) + '</h3><p>' + esc(mic.venue) + " · " + esc(mic.borough) + '</p><p class="demo-muted">' + (mic.cost === 0 ? "Free" : formatMoney(mic.cost)) + " · " + mic.minutes + " minutes · " + esc(mic.signup) + ' signup</p><div class="demo-actions">' + button("Details for " + mic.title, "mic-details", mic.id) + '<button type="button" data-action="save-mic" data-id="' + mic.id + '" aria-pressed="' + mic.saved + '">' + (mic.saved ? "Unsave " : "Save ") + esc(mic.title) + "</button></div></div></li>").join("") + '</ul><div class="demo-row app-pagination"><button type="button" data-action="mic-previous"' + (page === 0 ? " disabled" : "") + '>Previous page</button><span>Page ' + (page + 1) + " of " + pages + '</span><button type="button" data-action="mic-next"' + (page >= pages - 1 ? " disabled" : "") + '>Next page</button></div>' : '<div class="demo-empty"><h3>No matching mics.</h3><p>Change your filters or add a sample listing.</p>' + button("Show all sample mics", "reset-filters") + "</div>") + "</section>" : "") + "</div>";
   }
   function renderSubmissions() {
@@ -616,7 +617,7 @@ function micDemo(root, context) {
       else { filters.borough = "all"; zoom = 1; }
       page = 0; message = ""; render(); return;
     }
-    if (action === "filter-borough") { filters.borough = id; page = 0; render(); return; }
+    if (action === "filter-borough") { filters.borough = filters.borough === id ? "all" : id; page = 0; render(); return; }
     if (action === "directory-view") { view = id; render(); return; }
     if (action === "mic-previous" || action === "mic-next") { page += action === "mic-next" ? 1 : -1; root.querySelector("[data-mic-results]").innerHTML = renderResults(); return; }
     if (action === "zoom-in" || action === "zoom-out") { zoom = action === "zoom-in" ? 2 : 1; root.querySelector("[data-mic-results]").innerHTML = renderResults(); return; }

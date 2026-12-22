@@ -167,6 +167,11 @@ test("NYC demo filters sample mics, shows details, saves favorites and exports t
   await page.getByRole("button", { name: "Reset filters", exact: true }).click();
   await page.getByRole("button", { name: /^Filter Queens:/ }).click();
   await expect(page.getByLabel("Borough", { exact: true })).toHaveValue("Queens");
+  await expect(page.getByRole("button", { name: /^Filter Brooklyn:/ })).toHaveAccessibleName(/^Filter Brooklyn: [1-9]/);
+  const queens = page.getByRole("button", { name: /^Filter Queens:/ });
+  await expect(queens).toHaveAttribute("aria-pressed", "true");
+  await queens.click();
+  await expect(page.getByLabel("Borough", { exact: true })).toHaveValue("all");
   await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(page.getByRole("region", { name: "Matching sample mics" })).toHaveCount(0);
   await page.getByRole("button", { name: "Zoom in", exact: true }).click();

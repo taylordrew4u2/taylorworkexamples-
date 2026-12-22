@@ -39,3 +39,44 @@
 }
 .demo-image.is-portrait { height: clamp(24rem, 60vh, 38rem); }
 .demo-image { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+
+/* Match the project artwork while keeping the outer portfolio navigation neutral. */
+.demo-controls > :is(small, progress, div) { width: 100%; }
+.demo-controls progress { accent-color: var(--demo-accent); height: 1rem; }
+#demo .demo-controls button { overflow-wrap: anywhere; }
+#demo .demo-controls button[hidden] { display: none; }
+#demo .demo-controls button[aria-pressed=true] { background: var(--demo-accent); border-color: transparent; }
+[data-demo-id="HVACCodeCheck"] .demo-console { --demo-accent: #047857; color: #10182a; }
+[data-demo-id="HVACCodeCheck"] .demo-controls { gap: .25rem; }
+[data-demo-id="HVACCodeCheck"] .demo-controls label { font-size: .92rem; font-weight: 450; border-top: 1px solid #dce1eb; }
+#demo .demo-controls input[type=checkbox] { width: 20px; height: 20px; min-width: 20px; min-height: 20px; margin: 0; padding: 0; }
+[data-demo-id="HVACCodeCheck"] output { background: #10182a; color: white; }
+[data-demo-id="toographic4u"] .demo-console {
+  --demo-accent: #bb005d; background: linear-gradient(135deg,#f2edef,#d3c5ca);
+  border-top: .9rem solid #fa1586; border-radius: .35rem;
+}
+[data-demo-id="toographic4u"] #demo h2 { text-transform: uppercase; font: 1000 clamp(2rem,4vw,4rem)/.91 Arial,sans-serif; letter-spacing: -.07em; }
+[data-demo-id="toographic4u"] #demo button.shop-item { width: calc(50% - .3rem); border-radius: 0; box-shadow: 3px 3px #161114; border-color: #161114; min-height: 5rem; }
+[data-demo-id="toographic4u"] .demo-console output { background: #181015; color: #fff; }
+[data-demo-id="Role-Call"] .demo-console { background: linear-gradient(140deg,#fff1ef,#f5f8fc 60%); color: #10182a; border-top: 6px solid #de243a; }
+[data-demo-id="Role-Call"] .demo-console :is(textarea,output) { font-family: ui-monospace,monospace; background: white; border: 1px solid #cad2df; }
+[data-demo-id="Role-Call"] #demo .demo-controls button:first-of-type { color: white; background: #11192b; }
+[data-demo-id="bleepkit"] .demo-console { --demo-accent: #bb2032; --panel: #101012; --tile: #262629; }
+[data-demo-id="dictype"] .demo-console { --demo-accent: #bd421c; --panel: #12141c; --tile: #24262e; }
+[data-demo-id="vlognudge"] .demo-console { --demo-accent: #116859; --panel: #0c211d; --tile: #203d35; }
+[data-demo-id="vlognudge"] .demo-console h2 { font-family: Georgia,serif; font-weight: 400; }
+[data-demo-id="vlognudge"] .demo-console progress { accent-color: #94ebcf; }
+.caption-tokens { display: flex; flex-wrap: wrap; gap: .3rem; padding-block: 1rem; }
+:is([data-demo-id="bleepkit"],[data-demo-id="dictype"],[data-demo-id="vlognudge"]) #demo .demo-console {
+  background: var(--panel); color: #fff; color-scheme: dark;
+}
+:is([data-demo-id="bleepkit"],[data-demo-id="dictype"],[data-demo-id="vlognudge"]) #demo .demo-console :is(output,input,button:not([aria-pressed=true])) {
+  background: var(--tile); color: white; border-color: #ffffff50;
+}
+#demo .demo-console output { border-left: 4px solid var(--demo-accent); }
+#demo .demo-console :focus-visible { outline-color: currentColor; }
+@media print {
+  [data-demo-id="HVACCodeCheck"] :is(header,footer,.demo-shell-intro,.demo-gallery,button,.demo-note) { display: none !important; }
+  [data-demo-id="HVACCodeCheck"] #demo { display: block; }
+  [data-demo-id="HVACCodeCheck"] .demo-console output { color: black; }
+}

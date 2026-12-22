@@ -92,6 +92,24 @@ function gigCalendar(root, context) {
   const abort = new AbortController();
   const save = () => storage.save(state);
   const sorted = () => [...state.gigs].sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+  function monthGrid(date) {
+    const first = new Date(date.slice(0, 7) + '-01T12:00:00');
+    const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const title = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const cells = Array.from({ length: days }, (_, i) => {
+      const day = afterDays(i, date.slice(0, 7) + '-01');
+      const matches = sorted().filter(gig => gig.date === day);
+      if (!matches.length) return `<span>${i + 1}</span>`;
+      return button(i + 1, 'jump', `data-id="${esc(matches[0].id)}" aria-label="${esc(dateLabel(day))} · ${matches.length} ${matches.length === 1 ? 'gig' : 'gigs'}"`);
+    });
+    return `<section class="demo-card native-month"><div class="demo-row">
+      ${button('‹', 'previous-month', 'aria-label="Previous month"')}
+      <strong aria-live="polite">${title}</strong>
+      ${button('›', 'next-month', 'aria-label="Next month"')}</div>
+      <div class="native-days">${[...'SMTWTFS'].map(d => `<strong>${d}</strong>`).join('')}
+      ${'<span></span>'.repeat(first.getDay())}${cells.join('')}</div></section>`;
+  }
+  let month = sorted()[0]?.date || today();
   const selected = () => state.gigs.find((gig) => gig.id === chosen) || state.gigs[0];
   const icsEscape = (value) => String(value).replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
   function exportCalendar() {
@@ -104,7 +122,7 @@ function gigCalendar(root, context) {
   function render() {
     const item = state.gigs.find((gig) => gig.id === editing) || { title: '', venue: '', date: afterDays(1), time: '19:00', notes: '', public: true };
     root.innerHTML = `<div class="demo-stack native-gigs"><div class="demo-tabs" aria-label="Calendar screens">${button('My gigs', 'gigs', `aria-pressed="${tab === 'gigs'}"`)}${button('Fan calendar', 'fan', `aria-pressed="${tab === 'fan'}"`)}${button('Flyer studio', 'flyer', `aria-pressed="${tab === 'flyer'}"`)}</div><p class="demo-status" role="status">${esc(message)}</p>
-      ${tab === 'gigs' ? `<div class="demo-grid"><section class="demo-stack"><div class="demo-row"><h2>Upcoming gigs</h2>${button('Add a gig', 'new')}</div>${sorted().map((gig) => `<article class="demo-card"><p class="demo-muted">${esc(dateLabel(gig.date))} · ${esc(gig.time)}</p><h3>${esc(gig.title)}</h3><p>${esc(gig.venue)}</p><p>${esc(gig.notes)}</p><p class="demo-badge">${gig.public ? 'On sample fan calendar' : 'Private'}</p><div class="demo-actions">${button('Edit', 'edit', `data-id="${esc(gig.id)}" aria-label="Edit ${esc(gig.title)}"`)}${button('Make flyer', 'make-flyer', `data-id="${esc(gig.id)}" aria-label="Make flyer for ${esc(gig.title)}"`)}${button('Delete', 'delete', `data-id="${esc(gig.id)}" aria-label="Delete ${esc(gig.title)}"`)}</div></article>`).join('') || '<p class="demo-empty">No gigs yet. Add your first sample gig.</p>'}</section>
+      ${tab === 'gigs' ? `<div class="demo-grid"><section class="demo-stack">${monthGrid(month)}<div class="demo-row"><h2>Upcoming gigs</h2>${button('Add a gig', 'new')}</div>${sorted().map((gig) => `<article class="demo-card"><p class="demo-muted">${esc(dateLabel(gig.date))} · ${esc(gig.time)}</p><h3>${esc(gig.title)}</h3><p>${esc(gig.venue)}</p><p>${esc(gig.notes)}</p><p class="demo-badge">${gig.public ? 'On sample fan calendar' : 'Private'}</p><div class="demo-actions">${button('Edit', 'edit', `data-id="${esc(gig.id)}" aria-label="Edit ${esc(gig.title)}"`)}${button('Make flyer', 'make-flyer', `data-id="${esc(gig.id)}" aria-label="Make flyer for ${esc(gig.title)}"`)}${button('Delete', 'delete', `data-id="${esc(gig.id)}" aria-label="Delete ${esc(gig.title)}"`)}</div></article>`).join('') || '<p class="demo-empty">No gigs yet. Add your first sample gig.</p>'}</section>
       <section class="demo-card"><h2>${editing ? 'Edit gig' : 'Add a gig'}</h2><form class="demo-stack" data-form="gig"><label>Show name<input name="title" maxlength="100" value="${esc(item.title)}" required></label><label>Venue<input name="venue" maxlength="100" value="${esc(item.venue)}" required></label><div class="demo-grid"><label>Date<input name="date" type="date" value="${esc(item.date)}" required></label><label>Time<input name="time" type="time" value="${esc(item.time)}" required></label></div><label>Private notes<textarea name="notes" aria-label="Private notes" rows="3" maxlength="1000">${esc(item.notes)}</textarea></label><label class="native-check"><input name="public" type="checkbox" ${item.public ? 'checked' : ''}> Include on the sample fan calendar</label><button type="submit">Save gig</button></form></section></div>` : ''}
       ${tab === 'fan' ? `<section class="demo-stack"><div class="demo-row"><div><h2>Your fan calendar</h2><p class="demo-muted">Preview only. These fictional events are not published anywhere.</p></div>${button('Download calendar', 'calendar-download', `${state.gigs.some(gig => gig.public) ? '' : 'disabled'}`)}</div><div class="demo-grid">${sorted().filter((gig) => gig.public).map((gig) => `<article class="demo-card"><p class="demo-muted">${esc(dateLabel(gig.date))} · ${esc(gig.time)}</p><h3>${esc(gig.title)}</h3><p>${esc(gig.venue)}</p>${button('View show flyer', 'make-flyer', `data-id="${esc(gig.id)}" aria-label="View show flyer: ${esc(gig.title)}"`)}</article>`).join('') || '<p class="demo-empty">No public sample gigs. Turn on the fan calendar option when editing a gig.</p>'}</div></section>` : ''}
       ${tab === 'flyer' ? `<section class="demo-grid"><div class="demo-card demo-stack"><h2>Make a show flyer</h2>${state.gigs.length ? `<label>Choose a gig<select name="flyer-gig" aria-label="Choose a gig">${sorted().map((gig) => `<option value="${esc(gig.id)}" ${gig.id === selected()?.id ? 'selected' : ''}>${esc(gig.title)}</option>`).join('')}</select></label><p>The flyer uses your saved show details.</p>${button('Download flyer', 'flyer-download')}<p class="demo-muted">Downloads an SVG image you can open in a browser.</p>` : `<p class="demo-empty">Add a gig to create a flyer.</p>${button('Add a gig', 'new')}`}</div>${selected() ? flyer(selected()) : ''}</section>` : ''}</div>`;
@@ -113,12 +131,26 @@ function gigCalendar(root, context) {
     event.preventDefault(); const data = formValues(event.target);
     if (!data.title.trim() || !data.venue.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return;
     const item = { id: editing || uid(), title: data.title.trim(), venue: data.venue.trim(), date: data.date, time: data.time, notes: data.notes.trim(), public: data.public === 'on' };
-    state.gigs = state.gigs.filter(gig => gig.id !== item.id); state.gigs.push(item); editing = item.id; chosen = item.id; message = 'Gig saved in this demo.'; save(); render();
+    state.gigs = state.gigs.filter(gig => gig.id !== item.id); state.gigs.push(item); editing = item.id; chosen = item.id; month = item.date; message = 'Gig saved in this demo.'; save(); render();
   }, { signal: abort.signal });
   root.addEventListener('change', (event) => { if (event.target.name === 'flyer-gig') { chosen = event.target.value; render(); } }, { signal: abort.signal });
   root.addEventListener('click', (event) => {
     const control = event.target.closest('[data-action]'); if (!control) return;
     const { action, id } = control.dataset;
+    if (action === 'previous-month' || action === 'next-month') {
+      const date = new Date(month.slice(0, 7) + '-01T12:00:00');
+      date.setMonth(date.getMonth() + (action === 'next-month' ? 1 : -1));
+      month = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-01';
+      root.querySelector('.native-month').outerHTML = monthGrid(month);
+      root.querySelector(`[data-action="${action}"]`).focus({ preventScroll: true });
+      return;
+    }
+    if (action === 'jump') {
+      const target = [...root.querySelectorAll('[data-action="edit"]')].find(el => el.dataset.id === id);
+      target?.closest('article').scrollIntoView({ block: 'center' });
+      target?.focus({ preventScroll: true });
+      return;
+    }
     if (['gigs', 'fan', 'flyer'].includes(action)) { tab = action; message = ''; }
     if (action === 'new') { tab = 'gigs'; editing = null; message = ''; }
     if (action === 'edit') { tab = 'gigs'; editing = id; message = ''; }

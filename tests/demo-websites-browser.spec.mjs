@@ -138,6 +138,7 @@ test('Pins audience decisions reach the producer and screen, with a working time
   const decision = app(page).locator('[data-decision-id]').filter({ hasText: 'I bought a second planner' });
   await expect(decision).toContainText('Anonymous');
   await decision.getByRole('button', { name: 'Show on screen' }).click();
+  await expect(decision.getByRole('button', { name: 'On the demo screen' })).toBeDisabled();
   await app(page).getByLabel('Performer name').fill('New Demo Performer');
   await app(page).getByLabel('Set length in minutes').fill('3');
   await app(page).getByRole('button', { name: 'Add performer' }).click();

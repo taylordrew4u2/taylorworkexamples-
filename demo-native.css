@@ -50,3 +50,17 @@
   .native-type-character textarea { padding-left: 12%; }
   .native-type-dialogue textarea, .native-type-parenthetical textarea { padding-left: 5%; padding-right: 5%; }
 }
+
+.native-bitbinder { --demo-accent: #1464ce; --demo-line: #dbe6f6; }
+.native-bitbinder .native-joke-card { border-left: .24rem solid #5ca2fa; }
+.native-gigs { --demo-accent: #c02134; --demo-line: #e8dfe0; }
+.native-gigs article.demo-card { border-top: .25rem solid #ee3b4a; }
+.native-freescript { --demo-accent: #42392c; --demo-bg: #f7f3ea; --demo-line: #d7cfc1; padding: 1rem; background: #e8e1d5; }
+.native-freescript .native-script-sheet, .native-freescript .native-script-element textarea { background: #fffdf6; border-color: #e5dfd3; }
+.native-timer-face.native-final-minute { background: linear-gradient(#ffc12a,#eda313); color: #080704; }
+.native-timer-controls button[data-action=pause] { background: #cb2338; border-color: #cb2338; }
+.native-month { background: #fff; }
+.native-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); margin-top: 1rem; gap: .2rem; text-align: center; align-items: center; font-variant-numeric: tabular-nums; }
+.native-days strong { color: #606268; font-size: .8rem; }
+.native-days span { line-height: 2.7; }
+.native-days button { padding: 0; min-width: 0; border-radius: 1rem; }
