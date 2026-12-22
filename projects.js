@@ -9,6 +9,26 @@ export const email = "admin@customtechbuilt4u.com";
 // experiment marks focused utilities and development projects for the tools filter.
 export const projects = [
   {
+    id: "HVACCodeCheck", title: "HVACCodeCheck", category: "web", projectType: "Web application",
+    summary: "A searchable HVAC reference and a printable checklist for comparing replacement quotes.",
+    stack: ["Next.js", "TypeScript", "Supabase"],
+    features: ["Equipment brand directory", "Written scope checklist", "Printable results"],
+    repoUrl: publicRepositories.HVACCodeCheck.repoUrl,
+    demoUrl: "https://hvaccodecheck.com/quote-check", demoLabel: "Live checklist",
+    tone: "slate", experiment: false,
+    sources: [publicRepositories.HVACCodeCheck.repoUrl, "https://hvaccodecheck.com/"],
+  },
+  {
+    id: "toographic4u", title: "Too Graphic 4U", category: "web", projectType: "Website",
+    summary: "A static storefront prototype with category filters and a shopping bag. Checkout is disconnected.",
+    stack: ["HTML", "CSS", "JavaScript"],
+    features: ["Mobile navigation", "Clothing categories", "Shopping bag"],
+    repoUrl: publicRepositories.toographic4u.repoUrl,
+    demoUrl: publicRepositories.toographic4u.homepage, demoLabel: "Storefront demo",
+    tone: "dark", experiment: false,
+    sources: [publicRepositories.toographic4u.repoUrl],
+  },
+  {
     id: "pixelatedrecordsnyc-old-layout",
     title: "Pixelated Records",
     category: "web",
@@ -937,7 +957,7 @@ export const projects = [
     title: "Taylor Drew Comedy",
     projectType: "Website",
     modified: "2026-12-22",
-    releaseStatus: "Development capture · Sample content",
+    releaseStatus: "Live website",
     category: "web",
     summary:
       "A retro desktop-window personal website with a full admin panel for editing copy, links, photos, dates, and colors.",
@@ -948,8 +968,8 @@ export const projects = [
       "Desktop-window interaction design",
     ],
     repoUrl: "https://github.com/taylordrew4u2/taylordrewwebsite",
-    demoUrl: null,
-    demoLabel: null,
+    demoUrl: "https://www.taylordrew4u.com/",
+    demoLabel: "Live site",
     image: null,
     imageAlt: "",
     portrait: false,

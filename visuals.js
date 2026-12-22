@@ -1,5 +1,25 @@
 // Image evidence, source links, and accurate capture labels. README artwork refreshed 2026-10-19.
+function siteCapture(name, subject, sourceUrl, notes) {
+  const gallery = ["desktop", "mobile"].map((size, i) => ({
+    label: i ? "Mobile website" : "Desktop website",
+    image: `./assets/site-captures/${name}-${size}.png`,
+    imageAlt: `${subject} on ${size}.`,
+    width: i ? 500 : 1800, height: i ? 1050 : 1188, portrait: Boolean(i),
+    caption: `Website capture · ${subject} on ${size}.`, sourceUrl,
+  }));
+  const cover = gallery[0];
+  return {
+    image: cover.image, imageAlt: cover.imageAlt, imageWidth: cover.width, imageHeight: cover.height,
+    imageKind: "app-screenshot", imageLabel: "Website screenshot", imageCaption: cover.caption,
+    portrait: false, gallery, notes,
+  };
+}
+
 export const projectVisuals = {
+  HVACCodeCheck: siteCapture("hvac", "HVACCodeCheck replacement quote checklist and scope score",
+    "https://hvaccodecheck.com/quote-check", "The checklist compares written coverage. Its score does not assess equipment safety."),
+  toographic4u: siteCapture("shop", "Too Graphic 4U storefront with a messenger window and graphic tee",
+    "https://toographic4u.pages.dev/", "This is the static storefront prototype. It does not process payments or send orders."),
   "pixelatedrecordsnyc-old-layout": {
     image: "./assets/pixelated-records/storefront-desktop.webp",
     imageAlt: "Pixelated Records portfolio demo showing the nighttime storefront and sky navigation.",
@@ -1604,29 +1624,8 @@ export const projectVisuals = {
     "notes": "Real native app captures from an isolated simulator. The countdown was started through the original interface; the yellow screen shows its final-minute cue. Seven owner-supplied product images added on October 13, 2026 are labeled as promotional artwork; they are separate from native runtime capture evidence and do not establish new remote-control or device validation.",
     "previewContext": "Owner-supplied promotional artwork; original colors and full-resolution pixels preserved."
   },
-  "taylordrewwebsite": {
-    "image": "./assets/taylosite-capture.webp",
-    "imageAlt": "Retro desktop website with browser-like content and assistant windows",
-    "imageWidth": 1440,
-    "imageHeight": 900,
-    "portrait": false,
-    "imageKind": "development-capture",
-    "imageLabel": "Website screenshot",
-    "imageCaption": "Development capture · Retro desktop, assistant, and photo windows",
-    "gallery": [
-      {
-        "label": "Desktop website",
-        "image": "./assets/taylosite-capture.webp",
-        "imageAlt": "Retro desktop website with browser-like content and assistant windows",
-        "width": 1440,
-        "height": 900,
-        "portrait": false,
-        "caption": "Development capture · Retro desktop, assistant, and photo windows",
-        "sourceUrl": "https://github.com/taylordrew4u2/taylordrewwebsite/blob/9938dd84487780d2df51a1a33960de0e7b2b76a1/lib/render.js"
-      }
-    ],
-    "notes": "Captured from the actual local website build with repository-default text and the existing portfolio portrait. This is a development example, not a live booking schedule."
-  },
+  taylordrewwebsite: siteCapture("comedy", "Taylor Drew Comedy with retro desktop windows and photo viewer",
+    "https://www.taylordrew4u.com/", "Desktop and mobile website captures. The earlier development capture uses sample content."),
   "dictype": {
     "image": "./assets/readme-overviews/dictype.png",
     "imageAlt": "DicType repository product artwork illustrating recognized speech being typed character by character into Notes on a Mac.",
@@ -1989,3 +1988,14 @@ export const projectVisuals = {
     }
   }
 };
+
+projectVisuals.taylordrewwebsite.gallery.push({
+  "label": "Earlier desktop build",
+  "image": "./assets/taylosite-capture.webp",
+  "imageAlt": "Retro desktop website with browser-like content and assistant windows",
+  "width": 1440,
+  "height": 900,
+  "portrait": false,
+  "caption": "Development capture · Retro desktop, assistant, and photo windows",
+  "sourceUrl": "https://github.com/taylordrew4u2/taylordrewwebsite/blob/9938dd84487780d2df51a1a33960de0e7b2b76a1/lib/render.js"
+});

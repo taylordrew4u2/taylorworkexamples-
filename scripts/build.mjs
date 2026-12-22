@@ -14,6 +14,7 @@ const browserFiles = [
   "seo.css",
   "app.js",
   "navigation.js",
+  "project-demo.js",
   "projects-page.js",
   "booking.js",
   "kickoff-form.js",

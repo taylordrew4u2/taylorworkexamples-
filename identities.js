@@ -1,5 +1,17 @@
 // Genuine product icons and client-facing explanations. BriefBooth verified October 19, 2026.
 export const projectIdentities = {
+  HVACCodeCheck: {
+    purpose: "Look up equipment codes and check what a replacement estimate covers in writing.",
+    workflows: ["Choose a brand", "Review a quote", "Save the checklist"],
+    previewContext: "Public checklist capture", icon: null, iconFallback: "HC", iconKind: "neutral-initials",
+    iconNotes: "Neutral initials, not an official project logo.",
+  },
+  toographic4u: {
+    purpose: "Browse a retro clothing storefront by style and explore the shopping bag.",
+    workflows: ["Explore the collection", "Filter by style", "Review the bag"],
+    previewContext: "Static storefront demo", icon: null, iconFallback: "TG", iconKind: "neutral-initials",
+    iconNotes: "Neutral initials, not an official project logo.",
+  },
   "pixelatedrecordsnyc-old-layout": {
     purpose: "Explore a record shop and bar through its rooms, menus, and venue information.",
     workflows: [

@@ -93,10 +93,10 @@ test("public pages and planner omit amounts and price metadata", async () => {
 });
 
 test("the sitemap indexes exactly the public service, project, guide, and business pages", async () => {
-  assert.equal(projects.length, 15);
+  assert.equal(projects.length, 21);
   assert.equal(articles.length, 19);
   assert.equal(services.length, 6);
-  assert.equal(routes.length, 55);
+  assert.equal(routes.length, 61);
   assert.equal(site.origin, origin);
   assert.equal(new Set(routes).size, routes.length);
   const xml = await readFile(path.join(output, "sitemap.xml"), "utf8");
@@ -586,7 +586,7 @@ test("salon and restaurant services explain the business workflow and connect to
       `${article.title}: the generated opening and navigation changed while the publication date remains unchanged`);
   }
   const latestUpdates = new Map([
-    ...["/", "/work/", "/work/taylor-drew-comedy/", "/pricing/", "/offer/", "/project-brief/", "/services/",
+    ...["/", "/work/", ...projects.map(p => `/work/${projectSlugs[p.id]}/`), "/pricing/", "/offer/", "/project-brief/", "/services/",
       ...services.map(({ slug }) => `/services/${slug}/`)].map(route => [route, "2026-12-22"]),
     ["/about/", "2026-11-27"],
     ["/new-york-city/", "2026-11-21"],
@@ -714,11 +714,11 @@ test("minimal project stories preserve original workflows, optional technical co
     assert.ok(tags(html, "body")[0]?.class?.split(/\s+/).includes("project-detail-page"),
       `${project.title}: the dedicated project layout is present`);
     const clientScripts = tags(html, "script").filter((tag) => tag.src);
-    assert.equal(clientScripts.length, 2, `${project.title}: static project content only needs the shared contact and navigation modules`);
+    assert.equal(clientScripts.length, 3, `${project.title}: shared scripts and interactive demo`);
     assert.deepEqual(clientScripts.map((script) => path.posix.basename(pathname(script.src, route))).sort(),
-      ["analytics.js", "navigation.js"]);
+      ["analytics.js", "navigation.js", "project-demo.js"]);
     for (const script of clientScripts) {
-      assert.match(pathname(script.src, route), /^\/static\/[a-f0-9]{16}\/(?:analytics|navigation)\.js$/);
+      assert.match(pathname(script.src, route), /^\/static\/[a-f0-9]{16}\/(?:analytics|navigation|project-demo)\.js$/);
       assert.equal(script.type, "module");
     }
     const visible = text(html);
@@ -1036,12 +1036,10 @@ test("immutable caching applies only to content-versioned assets and keeps one c
   }
 });
 
-test("published pages, data, routes, and assets contain only the fifteen selected projects", async () => {
-  const excludedIds = ["Role-Call", "bleepkit", "dictype", "vlognudge"];
-  const excludedProjects = auditedProjects.filter((project) => excludedIds.includes(project.id));
-  assert.equal(excludedProjects.length, 4, "Unselected projects still exist in the internal audited inventory");
-  const excluded = [...excludedIds,
-    ...excludedProjects.map((project) => project.title), ...excludedProjects.map((project) => `/work/${projectSlugs[project.id]}/`)];
+test("published pages, data, routes, and assets contain only the 21 selected projects", async () => {
+  const excludedProjects = auditedProjects.filter(p => !projects.some(selected => selected.id === p.id));
+  const excluded = ["pixelatedrecordsnyc/", "/work/pixelte/", "/work/markvegas/",
+    ...excludedProjects.flatMap(p => [p.id, p.title, `/work/${projectSlugs[p.id]}/`])];
   const outputFiles = await filesUnder(output);
   const published = outputFiles.filter((file) => /\.(?:html|js|json|xml|txt)$/.test(file));
   for (const file of published) {

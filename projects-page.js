@@ -48,3 +48,14 @@ if (controls && search && count && empty && reset && cards.length) {
   update();
   controls.hidden = false;
 }
+
+// Keep the ordinary case links usable even when enhancements are disabled.
+for (const actions of document.querySelectorAll(".work-project-actions")) {
+  const story = actions.querySelector(".work-project-action");
+  const demo = document.createElement("a");
+  demo.href = story.href + "#demo";
+  demo.className = "text-link work-demo";
+  demo.textContent = "Try demo";
+  demo.setAttribute("aria-label", "Try demo for " + actions.closest("article").querySelector("h3").textContent.trim());
+  actions.prepend(demo);
+}

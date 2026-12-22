@@ -146,6 +146,7 @@ export function pageHead(page, homepage = false) {
     <script type="module" src="${local(page.path, "navigation.js")}?v=${release}"></script>
     ${page.kickoffForm ? `<script type="module" src="${local(page.path, "kickoff-form.js")}?v=${release}"></script>` : ""}
     ${page.projectBrief ? `<link rel="stylesheet" href="${local(page.path, "project-brief.css")}?v=${release}" /><script type="module" src="${local(page.path, "project-brief.js")}?v=${release}"></script>` : ""}
+    ${page.project ? `<script type="module" src="${local(page.path, "project-demo.js")}"></script>` : ""}
     ${page.projectIndex ? `<script type="module" src="${local(page.path, "projects-page.js")}?v=${release}"></script>` : ""}
     ${homepage ? `<script type="module" src="./app.js?v=${release}"></script>` : ""}
   </head>`;
@@ -540,7 +541,7 @@ function projectPage(project) {
   const route = `/work/${projectSlugs[project.id]}/`;
   const page = { path: route, title: `${project.title} — ${projectType(project)} | 4u Digital`,
     description: `${project.purpose} See the screens, workflows, and development details in the 4u Digital portfolio.`,
-    project, modified: [project.modified || "", "2026-11-20"].sort().at(-1), image: project.image, imageAlt: project.imageAlt,
+    project, modified: [project.modified || "", "2026-12-22"].sort().at(-1), image: project.image, imageAlt: project.imageAlt,
     imageWidth: project.imageWidth, imageHeight: project.imageHeight,
     breadcrumbs: [{ name: "Projects", path: "/work/" }, { name: project.title, path: route }],
   };
@@ -552,7 +553,26 @@ function projectPage(project) {
   const pageNavigation = `<nav class="project-story-nav" aria-label="On this project page">${storySections.map(([id, label]) => `<a href="#${id}">${label} <span aria-hidden="true">↓</span></a>`).join("")}</nav>`;
   const releaseNote = project.id === "usbmic" ? "Physical microphone validation is still pending." : project.id === "FreeScript" ? "PDF import needs selectable text. Scanned PDFs require OCR first. Physical Intel testing is pending." : "";
   const content = `<section class="project-story-hero">${intro(projectType(project), project.title, project.purpose,
-    `<p class="project-audience"><span>Made for</span> ${escape(story.audience)}</p><div class="project-release-context"><p class="project-personal-note">Selected personal project</p>${status ? `<p class="project-release-status">${escape(status)}</p>` : ""}</div>${releaseNote ? `<p class="project-release-note">${escape(releaseNote)}</p>` : ""}<div class="page-actions">${project.demoUrl ? `<a class="text-link" href="${escape(project.demoUrl)}" target="_blank" rel="noopener noreferrer">${escape(project.demoLabel || "Visit the project")} <span aria-hidden="true">↗</span></a>` : ""}<a class="text-link" href="${escape(project.repoUrl)}" target="_blank" rel="noopener noreferrer">${project.codeAvailable === false ? "Project repository" : "Source code"} <span aria-hidden="true">↗</span></a></div>`, iconFor(project, route))}<div class="project-page-gallery" aria-label="Main image from ${escape(project.title)}">${projectFrame(project.gallery[0], 0, route).replace("<figure ", '<figure tabindex="-1" ')}</div></section>` + pageNavigation +
+    `<p class="project-audience"><span>Made for</span> ${escape(story.audience)}</p><div class="project-release-context"><p class="project-personal-note">Selected personal project</p>${status ? `<p class="project-release-status">${escape(status)}</p>` : ""}</div>${releaseNote ? `<p class="project-release-note">${escape(releaseNote)}</p>` : ""}<button class="demo-trigger" type="button" hidden aria-controls="demo" aria-expanded="false">Try interactive demo <span aria-hidden="true">↓</span></button><div class="page-actions">${project.demoUrl ? `<a class="text-link" href="${escape(project.demoUrl)}" target="_blank" rel="noopener noreferrer">${escape(project.demoLabel || "Visit the project")} <span aria-hidden="true">↗</span></a>` : ""}<a class="text-link" href="${escape(project.repoUrl)}" target="_blank" rel="noopener noreferrer">${project.codeAvailable === false ? "Project repository" : "Source code"} <span aria-hidden="true">↗</span></a></div>`, iconFor(project, route))}<div class="project-page-gallery" aria-label="Main image from ${escape(project.title)}">${projectFrame(project.gallery[0], 0, route).replace("<figure ", '<figure tabindex="-1" ')}</div></section>` + pageNavigation +
+    `<section id="demo" data-demo="${escape(project.id)}" aria-labelledby="demo-title" tabindex="-1" hidden>
+      <div class="demo-console">
+        <p class="eyebrow">Interactive sample</p>
+        <h2 id="demo-title"></h2>
+        <p class="demo-note">Try one task here with sample data. Nothing is saved or sent.</p>
+        <div class="demo-controls"></div>
+        <output aria-live="polite"></output>
+        <div class="demo-toolbar"><button type="button" class="demo-reset">Reset demo</button><button type="button" class="demo-close">Close</button></div>
+      </div>
+      <div class="demo-gallery">
+        <a class="demo-image" target="_blank" rel="noopener noreferrer" aria-label="Open original image in a new tab"></a>
+        <div class="demo-toolbar">
+          <button type="button" class="demo-back" aria-label="Previous project image">←</button>
+          <span class="demo-caption" aria-live="polite"></span>
+          <button type="button" class="demo-next" aria-label="Next project image">→</button>
+        </div>
+        <p class="demo-note">Original project images, separate from the sample.</p>
+      </div>
+    </section>` +
     `<section id="overview" class="page-section project-overview"><div class="project-section-heading"><div><h2>How it works</h2></div></div><div class="project-workflow-grid">${project.workflows.map((workflow, index) => `<article class="project-workflow-card"><h3>${escape(workflow)}</h3><p>${escape(story.workflowDescriptions[index])}</p></article>`).join("")}</div><details class="project-extra project-capabilities"><summary>More features</summary><ul class="project-quick-capabilities" aria-label="What ${escape(project.title)} does">${context.capabilities.map((capability) => `<li>${escape(capability)}</li>`).join("")}</ul>${project.highlights?.length ? `<div class="page-columns">${project.highlights.map(({ title, text }) => `<article><h4>${escape(title)}</h4><p>${escape(text)}</p></article>`).join("")}</div>` : ""}</details></section>` +
     projectViews(project, route) +
     `<section id="your-business" class="page-section project-business-fit" aria-labelledby="project-business-title"><div><h2 id="project-business-title">Need something similar?</h2><details class="project-extra project-build-care"><summary>How this could apply to your business</summary><div class="project-business-example"><h3>A similar business need</h3><p>${escape(context.businessUse)}</p></div><p>${escape(projectBuildCare[project.id])}</p><ul class="project-client-promises"><li>Design, development, testing, and launch with a direct line to the person building your product.</li><li>Scope, price, start date, and target launch agreed before development.</li><li>Your custom code and deployment handover, with the 30-day money-back guarantee after the completed product launches.</li></ul></details></div><div class="project-client-offer"><p>Your custom code is 100% yours. Client work stays private unless you give permission.</p><div class="project-fit-actions">${bookingLink()}<a class="text-link" href="${local(route, `services/${service.slug}/`)}">${escape(service.title)}</a><a class="text-link" href="${local(route, "guarantee/")}">Guarantee &amp; support</a></div></div></section>` +

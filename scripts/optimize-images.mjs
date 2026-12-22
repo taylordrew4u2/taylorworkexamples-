@@ -66,6 +66,7 @@ export async function optimizeImages({ root, output, assets }) {
       await mkdir(cacheDirectory, { recursive: true });
 
       const widths = [...new Set([
+        ...(metadata.height > metadata.width ? [320] : []),
         ...displayWidths.filter((width) => width <= metadata.width),
         Math.min(metadata.width, 2560),
       ])].sort((first, second) => first - second);

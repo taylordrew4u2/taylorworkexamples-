@@ -438,6 +438,8 @@ export const guide = {
 };
 
 export const projectSlugs = {
+  HVACCodeCheck: "hvac-code-check",
+  toographic4u: "too-graphic-4u",
   "pixelatedrecordsnyc-old-layout": "pixelated-records",
   FreeScript: "freescript",
   "BriefBooth.com": "briefbooth",

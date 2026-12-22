@@ -1,6 +1,12 @@
 // Source-backed engineering examples from the selected personal projects.
 // These describe implementation choices, not new runtime tests or client results.
 export const projectBuildCare = {
+  HVACCodeCheck: "Keep checklist answers in the current tab and offer a printable record without requiring an account.",
+  toographic4u: "Keep catalog entries separate from the storefront layout so new listings can use the same filters.",
+  "Role-Call": "Use the screenplay parser to prepare a shot list for review.",
+  bleepkit: "Keep edits tied to timed words when rebuilding the caption and censor layers.",
+  dictype: "Let the user adjust the pace at which recognized text appears.",
+  vlognudge: "Show daily clip activity in a calendar so gaps are easy to spot.",
   taylordrewwebsite: "Remove past shows from the homepage automatically while keeping them in the show calendar.",
   "pixelatedrecordsnyc-old-layout": "Keep private drafts, authenticated previews, and published content separate; persist edits and reject outdated saves instead of silently overwriting another editor's work.",
   FreeScript: "Tested paste formatting, undo, PDF export-and-reimport, continued editing, and autosave in the installed signed Mac app, using temporary storage to protect the writer’s library.",

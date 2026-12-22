@@ -1,6 +1,22 @@
 // Client-facing explanations of the existing catalog workflows.
 // Each description matches the workflow heading at the same index in projects.js.
 export const projectStories = {
+  HVACCodeCheck: {
+    audience: "Homeowners comparing written estimates",
+    workflowDescriptions: [
+      "Start with the equipment brand to browse the code directory.",
+      "Check the items a contractor has included in writing, from permits to warranty coverage.",
+      "Print the checklist to compare it with another estimate.",
+    ],
+  },
+  toographic4u: {
+    audience: "Shoppers browsing graphic apparel",
+    workflowDescriptions: [
+      "Enter the shop from a homepage styled like an early instant messenger.",
+      "Switch between tees, hoodies and crewnecks to narrow the catalog.",
+      "Open the bag to review selections. This static prototype does not take orders or payments.",
+    ],
+  },
   taylordrewwebsite: {
     audience: "Comedy fans and the performer managing the site",
     workflowDescriptions: [
