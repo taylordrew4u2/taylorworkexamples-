@@ -1,9 +1,9 @@
 export const localConsultation = {
   title: "Website design and development in New York City",
-  metaTitle: "Website Design & Development in NYC | 4u Digital",
-  description: "Custom website design and development for NYC businesses and individuals. Connect by phone, Zoom, email, or text; visits in Manhattan, Brooklyn, and parts of Queens by arrangement.",
+  metaTitle: "NYC Website Design for Shops & Service Businesses | 4u Digital",
+  description: "Work directly with a freelance web developer in NYC. Try a storefront or appointment demo, then request a consultation about your business website.",
   heading: "Website design & development in New York City.",
-  intro: "I build websites for New York City businesses and individuals, from service pages and online shops to personal portfolios. Choose a free consultation by phone, Zoom, email, or text. In-person visits can be arranged when your project needs one.",
+  intro: "I’m a freelance web developer in NYC. I build websites for businesses and individuals, from online shops to personal portfolios. Tell me what your customers need to do, and we’ll plan it together.",
   visitExample: "We can look at a reception desk, booking handoff, order station, or shared workspace. Seeing who uses the system, where they use it, and how they pass work along helps us choose the right screens, devices, and workflow.",
   preparation: "Bring a current website, form, spreadsheet, or example of a task you’d like to improve. If something often goes wrong, such as a changed appointment or a missing order detail, that’s useful to see too.",
   afterConsultation: "We agree on what to build, what it will cost, and who will handle hosting and maintenance before work starts. A first version can focus on one useful workflow.",
