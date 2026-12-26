@@ -656,7 +656,7 @@ export async function generateSEO(output) {
     ...renderLegalPages({ frame, intro, local }),
     { ...about, html: frame(about, aboutContent(about.path)) },
     { ...contact, html: frame(contact, intro("", "Contact 4u Digital.",
-      "Choose how you’d like to connect. Email and text questions don’t require an appointment. No account, payment, or full project plan needed.") + renderConsultationRequest() +
+      "Ask a question or tell me about your project. Email and text questions don’t require an appointment. No account, payment, or full project plan needed.") + renderConsultationRequest() +
       `<div class="contact-other-options"><details><summary>Have more to share?</summary><p>The <a class="text-link" href="${local(contact.path, "project-brief/")}">optional project planner</a> lets you send ideas and files before or after we talk.</p></details><details><summary>Need an in-person visit in NYC?</summary><p>Visits in Manhattan, Brooklyn, and parts of Queens can be arranged when your project needs one. <a class="text-link" href="${local(contact.path, "new-york-city/")}">About NYC consultations</a>.</p></details><details class="existing-client-resource"><summary>Already working together?</summary><p>Use the <a class="text-link" href="${local(contact.path, "project-kickoff/")}">kickoff form</a> to record the agreed scope, approvals, and handover.</p></details></div>`) },
   ].map((page) => ({
     ...page,

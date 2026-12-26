@@ -29,6 +29,6 @@ export function renderConsultationRequest() {
       <p id="consultation-status" class="consultation-status" role="status" aria-live="polite"></p>
     </form>
     <noscript><p>Choose phone, Zoom, email, or text in an email to <a class="text-link" href="mailto:admin@customtechbuilt4u.com?subject=Consultation%20request">admin@customtechbuilt4u.com</a>. Include your name and the email address or phone number you’d like me to use. No account or appointment time is needed to ask.</p></noscript>
-    <section id="consultation-result" class="consultation-result" tabindex="-1" aria-labelledby="consultation-result-title" hidden><h2 id="consultation-result-title">Your request is on its way.</h2><p id="consultation-result-message"></p><p id="consultation-reference" class="consultation-hint"></p><a class="text-link" href="../work/">Explore the work <span aria-hidden="true">→</span></a></section>
+    <section id="consultation-result" class="consultation-result" tabindex="-1" aria-labelledby="consultation-result-title" hidden><h2 id="consultation-result-title">Your request is on its way.</h2><p id="consultation-result-message"></p><p id="consultation-reference" class="consultation-hint"></p><a class="text-link" href="../work/">View projects <span aria-hidden="true">→</span></a></section>
   </section>`;
 }
