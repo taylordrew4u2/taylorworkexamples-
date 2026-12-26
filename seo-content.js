@@ -195,11 +195,12 @@ export const services = [
     slug: "custom-software-development",
     title: "Custom software",
     serviceLabel: "Custom software",
-    modified: "2026-11-20",
-    metaTitle: "Custom Software Development for Your Business | 4u Digital",
-    description: "Custom software for internal tools, document tasks, and connections between existing systems. See examples and discuss your project with 4u Digital.",
+    modified: "2026-12-26",
+    metaTitle: "Custom Business Software & Internal Tools | 4u Digital",
+    description: "Turn a shared spreadsheet or manual approval process into a tool for your team. Explore 4u Digital projects and discuss what to keep, connect or build.",
     heading: "Custom software.",
-    intro: "I build tools for tasks your existing software does not handle well, from managing records to connecting systems.",
+    intro: "I build custom software for tasks your team repeats. For example, when several people update a shared spreadsheet, a tool can show who submitted a request, who needs to review it and what changed.",
+    planningGuide: { slug: "spreadsheet-to-business-software", label: "When to move beyond a spreadsheet" },
     eyebrow: "CUSTOM SOFTWARE",
     topic: "software",
     when: [
@@ -239,7 +240,7 @@ export const services = [
       },
       {
         question: "Do I need to replace my current tools?",
-        answer: "Not necessarily. We look at what already works and whether a connection or a smaller addition would solve the problem.",
+        answer: "If one person maintains a simple list, a spreadsheet may be enough. If several people need different permissions or keep chasing approvals, we can add a review step and keep the parts that work.",
       },
       {
         question: "What if my idea is unfinished?",

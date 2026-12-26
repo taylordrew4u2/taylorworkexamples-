@@ -66,11 +66,15 @@ export const projectStories = {
     ],
   },
   "The-Bit-Binder": {
-    audience: "Comedians organizing their writing and sets",
+    audience: "Stand-up comedians writing and rehearsing material",
+    metaTitle: "The BitBinder | Joke Writing & Set Lists for iPhone | 4u Digital",
+    metaDescription: "Write jokes and build a stand-up set with The BitBinder. Try the browser demo with sample material, see iPhone screenshots or open the App Store listing.",
+    modified: "2026-12-26",
+    demoNote: "In the browser demo, add a joke, move it to the top of the set and download your set list. The App Store link opens the iPhone app listing.",
     workflowDescriptions: [
-      "Bring ideas, recordings, and imported notes into one writing library.",
-      "Review imported material and develop it into organized jokes.",
-      "Choose material for a set and put it in performance order.",
+      "Save an idea on your iPhone, import a note or record a set for transcription.",
+      "In the demo, search by tag, open a joke and rewrite the punchline.",
+      "Pick an opener, put the rest of your jokes in order and review the set before you go on stage.",
     ],
   },
   "the-trip-handler": {

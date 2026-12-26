@@ -610,6 +610,7 @@ test("salon and restaurant services explain the business workflow and connect to
   }
 
   const revised = new Set([
+    "/work/bitbinder/", "/services/", "/about/", "/services/custom-software-development/",
     "/", "/new-york-city/", "/services/website-development/", "/services/web-app-development/",
     "/services/salon-booking-app-development/", "/services/restaurant-ordering-app-development/",
     "/insights/restaurant-ordering-app/", "/guides/website-or-app/",
@@ -620,9 +621,22 @@ test("salon and restaurant services explain the business workflow and connect to
   }
 });
 
+test("BitBinder distinguishes its working browser demo from the App Store listing", () => {
+  const route = "/work/bitbinder/";
+  const app = documents.get(route);
+  assert.match(title(app), /The BitBinder.*Joke Writing.*Set Lists.*iPhone/);
+  assert.match(metadata(app, "description")[0].content, /browser demo.*App Store/);
+  assert.match(text(app), /download your set list/);
+  const destinations = tags(app, "a").filter(({ href }) => href).map(({ href }) => new URL(href, origin + route).href);
+  assert.ok(destinations.includes(origin + "/demos/bitbinder/"));
+  assert.ok(destinations.includes("https://apps.apple.com/us/app/the-bitbinder/id6756085897"));
+});
+
 test("shop and service owners can reach relevant demos and planning guidance through static links", () => {
   const targets = {
     "/": ["/new-york-city/"],
+    "/about/": ["/work/too-graphic-4u/", "/work/tlc-massage-wellness/", "/services/"],
+    "/services/custom-software-development/": ["/insights/spreadsheet-to-business-software/"],
     "/new-york-city/": ["/work/too-graphic-4u/", "/work/tlc-massage-wellness/"],
     "/services/website-development/": ["/work/too-graphic-4u/", "/new-york-city/"],
     "/services/salon-booking-app-development/": ["/work/tlc-massage-wellness/"],

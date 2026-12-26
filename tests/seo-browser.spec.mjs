@@ -426,11 +426,14 @@ test("the comparison guide, business information, and contact remain usable with
   const about = await linkTo(page, "/about/");
   await about.click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("You know your business. I’ll build the technology.");
+  const examples = page.getByRole("navigation", { name: "Services and example projects" });
+  await expect(examples.getByRole("link", { name: "Storefront demo" })).toHaveAttribute("href", "../work/too-graphic-4u/");
+  await expect(examples.getByRole("link", { name: "Appointment demo" })).toHaveAttribute("href", "../work/tlc-massage-wellness/");
   await expect(page.locator("main")).not.toContainText(/Taylor Drew|stand-up biography/i);
   await expectPageFit(page);
   const contact = await linkTo(page, "/contact/");
   await contact.click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Book a free consultation.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact 4u Digital.");
   await expect(page.locator("#request noscript p")).toBeVisible();
   await expect(page.locator("#request noscript p")).toContainText(/phone.*Zoom.*email.*text/i);
   await expect(page.locator("#consultation-email-fallback")).toBeVisible();
@@ -646,7 +649,7 @@ test("a business guide connects the idea to a service and the supplied consultat
   await contactLink.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/contact\/#request$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Book a free consultation.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact 4u Digital.");
   const local = await linkTo(page, "/new-york-city/");
   await local.focus();
   await page.keyboard.press("Enter");
