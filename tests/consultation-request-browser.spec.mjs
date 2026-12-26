@@ -4,6 +4,13 @@ const endpoint = "**/api/project-brief";
 const contact = { name: "Sample Client", email: "sample@example.test", phone: "+1 212 555 0100" };
 const receipt = { ok: true, status: "sent", reference: "CONSULT-TEST-0001" };
 
+function mailtoFields(draft) {
+  return Object.fromEntries(draft.search.slice(1).split("&").map((field) => {
+    const separator = field.indexOf("=");
+    return [decodeURIComponent(field.slice(0, separator)), decodeURIComponent(field.slice(separator + 1))];
+  }));
+}
+
 async function chooseChannel(page, channel) {
   await page.locator(`[name="preferredChannel"][value="${channel}"]`).check();
 }
@@ -125,8 +132,8 @@ test("changing preference preserves typed details but sends only the selected co
   const fallback = new URL(await page.locator("#consultation-email-fallback").getAttribute("href"));
   expect(fallback.protocol).toBe("mailto:");
   expect(fallback.pathname).toBe("admin@customtechbuilt4u.com");
-  expect(fallback.searchParams.get("body")).toContain("Preferred contact: Email");
-  expect(fallback.searchParams.get("body")).not.toContain(contact.phone);
+  expect(mailtoFields(fallback).body).toContain("Preferred contact: Email");
+  expect(mailtoFields(fallback).body).not.toContain(contact.phone);
   await page.getByRole("button", { name: /^Send request/ }).click();
   await expect(page.locator("#consultation-result")).toBeVisible();
   expect(payload).toMatchObject({ preferredChannel: "email", email: contact.email,
@@ -135,30 +142,59 @@ test("changing preference preserves typed details but sends only the selected co
 
 test("email and Gmail drafts retain selected details without inactive contact fields", async ({ page }) => {
   await enterMinimum(page, "phone");
+  const name = "Sample Client — José 客户 𐐀";
+  const email = "sample+shop@example.test";
   const availability = "Weekday afternoons, Eastern time";
-  const message = "Website & shop details\nKeep the existing domain.";
+  const message = "C++ & café + shop\nKeep 你好 𐐀 on the existing domain.";
+  await page.locator("#consultation-name").fill(name);
   await page.locator("#consultation-availability").fill(availability);
   await page.locator("#consultation-message").fill(message);
   await chooseChannel(page, "email");
-  await page.locator("#consultation-email").fill(contact.email);
+  await page.locator("#consultation-email").fill(email);
 
   for (const channel of ["email", "text"]) {
     await chooseChannel(page, channel);
     const mailto = new URL(await page.locator("#consultation-email-fallback").getAttribute("href"));
+    const fields = mailtoFields(mailto);
     const gmail = new URL(await page.locator("#consultation-gmail-fallback").getAttribute("href"));
+    expect(mailto.search).toContain("subject=Consultation%20request");
+    expect(mailto.search).toContain("%2B");
+    expect(mailto.search).toContain("%26");
+    expect(mailto.search).not.toContain("+");
+    expect(mailto.search).toContain("%0D%0A");
+    expect(mailto.search.replace(/%0D%0A/gi, "")).not.toMatch(/%0[AD]/i);
+    expect(fields.subject).toBe("Consultation request");
+    expect(fields.body).toContain(`What I need: ${message.replace(/\n/g, "\r\n")}`);
     expect(gmail.origin).toBe("https://mail.google.com");
     expect(gmail.searchParams.get("view")).toBe("cm");
     expect(gmail.searchParams.get("to")).toBe(mailto.pathname);
-    expect(gmail.searchParams.get("su")).toBe(mailto.searchParams.get("subject"));
-    expect(gmail.searchParams.get("body")).toBe(mailto.searchParams.get("body"));
+    expect(gmail.searchParams.get("su")).toBe(fields.subject);
+    expect(gmail.searchParams.get("body")).toBe(fields.body.replace(/\r\n/g, "\n"));
     const body = gmail.searchParams.get("body");
-    expect(body).toContain(`Name: ${contact.name}`);
+    expect(body).toContain(`Name: ${name}`);
     expect(body).toContain(`Preferred contact: ${channel === "email" ? "Email" : "Text"}`);
     expect(body).toContain(`What I need: ${message}`);
-    expect(body).toContain(channel === "email" ? contact.email : contact.phone);
-    expect(body).not.toContain(channel === "email" ? contact.phone : contact.email);
+    expect(body).toContain(channel === "email" ? email : contact.phone);
+    expect(body).not.toContain(channel === "email" ? contact.phone : email);
     expect(body).not.toContain(availability);
   }
+  await expect(page.locator("#consultation-result")).toBeHidden();
+});
+
+test("malformed pasted Unicode cannot break either email draft", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await enterMinimum(page, "email");
+  await page.locator("#consultation-message").evaluate((input) => {
+    input.value = `Start ${String.fromCharCode(0xD800)} middle ${String.fromCharCode(0xDC00)} end\nCafé 𐐀`;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  const mailto = new URL(await page.locator("#consultation-email-fallback").getAttribute("href"));
+  const gmail = new URL(await page.locator("#consultation-gmail-fallback").getAttribute("href"));
+  expect(mailtoFields(mailto).body).toContain("Start \uFFFD middle \uFFFD end\r\nCafé 𐐀");
+  expect(gmail.searchParams.get("body")).toContain("Start \uFFFD middle \uFFFD end\nCafé 𐐀");
+  expect(errors).toEqual([]);
+  await expect(page.locator("#consultation-request")).toBeVisible();
   await expect(page.locator("#consultation-result")).toBeHidden();
 });
 

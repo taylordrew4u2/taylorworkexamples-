@@ -16,6 +16,7 @@ if (form) {
   const copyEmail = byId("consultation-copy-email");
   const copyStatus = byId("consultation-copy-status");
   const businessEmail = "admin@customtechbuilt4u.com";
+  const encodeMailtoValue = (value) => encodeURIComponent(value.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/gu, "\uFFFD"));
   const online = canSendBriefOnline(window.location.hostname);
   let pending = false;
   let lastAnswers = "";
@@ -40,10 +41,9 @@ if (form) {
       answers.availability && `Availability: ${answers.availability}`,
       answers.message && `What I need: ${answers.message}`,
     ].filter((line) => line !== false && line !== "").join("\n");
-    const draft = new URL(`mailto:${businessEmail}`);
-    draft.searchParams.set("subject", "Consultation request");
-    draft.searchParams.set("body", lines);
-    fallback.href = draft.href;
+    // mailto needs URI-encoded spaces and CRLF, rather than HTML form encoding.
+    const mailtoBody = lines.replace(/\r\n|\r|\n/g, "\r\n");
+    fallback.href = `mailto:${businessEmail}?subject=${encodeMailtoValue("Consultation request")}&body=${encodeMailtoValue(mailtoBody)}`;
     const gmailDraft = new URL("https://mail.google.com/mail/");
     gmailDraft.searchParams.set("view", "cm");
     gmailDraft.searchParams.set("fs", "1");
