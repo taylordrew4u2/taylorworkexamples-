@@ -7,6 +7,8 @@ import { generateDemos } from "./demos.mjs";
 import { contactPages } from "../contact-pages.js";
 import { optimizeImages } from "./optimize-images.mjs";
 import { responsiveHTML, fingerprintAssets } from "./cache-assets.mjs";
+import { writePagesHeaders } from "./pages-headers.mjs";
+import { transformHTML } from "./prepaint-enhancements.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = path.join(root, "dist");
@@ -83,9 +85,10 @@ await writeFile(path.join(output, "image-variants.js"), `export const imageVaria
 const routes = [...pages.map((page) => page.path), ...demoRoutes, "/404.html"];
 for (const route of routes) {
   const file = path.join(output, route.replace(/^\//, ""), route.endsWith("/") ? "index.html" : "");
-  await writeFile(file, responsiveHTML(await readFile(file, "utf8"), route, imageVariants));
+  await writeFile(file, responsiveHTML(transformHTML(await readFile(file, "utf8")), route, imageVariants));
 }
 const version = await fingerprintAssets({ output, routes, names: [
   ...browserFiles, "contact-pages.js", "public-projects.js", "image-variants.js",
 ] });
+await writePagesHeaders({ output, version });
 console.log(`4u Digital built in dist/: ${pages.length} indexable pages, ${projects.length} public projects, ${demoRoutes.length} interactive demos, ${Object.keys(imageVariants).length} responsive images. Static version: ${version}.`);

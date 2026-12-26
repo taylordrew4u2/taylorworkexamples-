@@ -8,7 +8,7 @@ export function initNavigation(doc = document) {
   const navigation = header?.querySelector("nav#main-nav");
   const win = doc.defaultView;
   if (!header || !button || !navigation || !win || button.getAttribute("aria-controls") !== navigation.id) return false;
-  if (initializedHeaders.has(header)) return true;
+  if (initializedHeaders.has(header) || header.classList.contains("navigation-ready")) return true;
 
   const desktop = win.matchMedia("(min-width: 901px)");
   const isOpen = () => button.getAttribute("aria-expanded") === "true";

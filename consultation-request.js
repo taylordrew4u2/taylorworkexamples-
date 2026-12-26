@@ -1,7 +1,7 @@
 import { briefEndpoint, canSendBriefOnline } from "./project-brief-config.js";
 
 const form = document.querySelector("#consultation-request");
-if (form) {
+if (form && form.dataset.consultationReady !== "true") {
   const startedAt = new Date().toISOString();
   const byId = (id) => document.getElementById(id);
   const name = byId("consultation-name");
@@ -80,7 +80,6 @@ if (form) {
     updateFields();
     send.textContent = value ? "Sending…" : online ? "Send request →" : "Open email draft →";
   }
-  form.hidden = false;
   updateFields();
   copyEmail.addEventListener("click", async () => {
     copyStatus.textContent = "";
@@ -98,7 +97,6 @@ if (form) {
       copyEmail.disabled = false;
     }
   });
-  copyEmail.hidden = false;
   if (!online) {
     send.textContent = "Open email draft →";
     setStatus("This preview opens an email draft. You choose whether to send it. You can also use the form on customtechbuilt4u.com.");
@@ -163,4 +161,7 @@ if (form) {
       setPending(false);
     }
   });
+  form.hidden = false;
+  copyEmail.hidden = false;
+  form.dataset.consultationReady = "true";
 }

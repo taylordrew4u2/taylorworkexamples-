@@ -1,6 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { expectConsultationLink, followConsultationLink } from "./consultation-link-helpers.mjs";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/project-brief", (route) => route.abort());
+});
+
 const routes = ["/", "/services/salon-booking-app-development/"];
 
 function headerControls(page) {
@@ -157,18 +161,44 @@ test.describe("navigation without JavaScript", () => {
   }
 });
 
-test("a navigation script failure leaves the inner-page links available", async ({ page }) => {
+test("a blocked navigation module keeps the inline menu working", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route("**/navigation.js*", (route) => route.abort());
   await page.goto(routes[1]);
   const controls = headerControls(page);
-  await expect(controls.toggle).toBeHidden();
+  await expect(controls.toggle).toBeVisible();
+  await expect(controls.navigation).toBeHidden();
+  await controls.toggle.click();
   await expect(controls.navigation).toBeVisible();
   const projects = controls.navigation.getByRole("link", { name: "Projects", exact: true });
   await projects.focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/work\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("blocking all scripts leaves the inner-page navigation links visible", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(`**${routes[1]}`, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": "script-src 'none'" } });
+  });
+  await page.goto(routes[1]);
+  const controls = headerControls(page);
+  await expect(controls.toggle).toBeHidden();
+  await expect(controls.navigation).toBeVisible();
+  await expect(controls.navigation.getByRole("link", { name: "Projects", exact: true })).toBeVisible();
+});
+
+test("mobile project previews reserve image space before artwork loads", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/assets/**", (route) => route.request().resourceType() === "image" ? route.abort() : route.continue());
+  await page.goto("/");
+  const preview = page.locator(".simple-project > img").first();
+  expect(await preview.evaluate((image) => image.naturalWidth)).toBe(0);
+  const bounds = await preview.boundingBox();
+  expect(bounds.width).toBeGreaterThan(300);
+  expect(bounds.height).toBeGreaterThan(150);
 });
 
 test("the focused optional planner keeps its direct booking alternative", async ({ page }) => {

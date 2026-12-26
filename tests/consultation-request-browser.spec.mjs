@@ -222,8 +222,23 @@ for (const mode of ["denied", "unavailable"]) {
   });
 }
 
-test("a blocked contact module leaves the business email and Gmail draft usable", async ({ page }) => {
+test("a blocked contact module keeps the inline form and email options working", async ({ page }) => {
   await page.route("**/consultation-request.js*", (route) => route.abort());
+  await page.reload();
+  await expect(page.locator("#consultation-request")).toBeVisible();
+  await expect(page.locator("#consultation-copy-email")).toBeVisible();
+  await enterMinimum(page, "text");
+  const fields = mailtoFields(new URL(await page.locator("#consultation-email-fallback").getAttribute("href")));
+  expect(fields.body).toContain(contact.phone);
+  await expect(page.locator("#consultation-gmail-fallback")).toBeVisible();
+  await expect(page.locator("#consultation-result")).toBeHidden();
+});
+
+test("blocking inline and external scripts retains static email and Gmail fallbacks", async ({ page }) => {
+  await page.route("**/contact/", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), "content-security-policy": "script-src 'none'" } });
+  });
   await page.reload();
   await expectStaticContactOptions(page);
   await expect(page.locator("#consultation-request")).toBeHidden();
