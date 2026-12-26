@@ -15,6 +15,24 @@ async function enterMinimum(page, channel) {
     .fill(["email", "zoom"].includes(channel) ? contact.email : contact.phone);
 }
 
+async function expectStaticContactOptions(page) {
+  const email = page.locator("#consultation-email-fallback");
+  await expect(email).toBeVisible();
+  await expect(email).toHaveText("admin@customtechbuilt4u.com");
+  await expect(email).toHaveAttribute("href", /^mailto:admin@customtechbuilt4u\.com\?/);
+  const gmail = page.getByRole("link", { name: /^Open in Gmail/ });
+  await expect(gmail).toBeVisible();
+  await expect(gmail).toHaveAttribute("target", "_blank");
+  await expect(gmail).toHaveAttribute("rel", "noopener noreferrer");
+  const draft = new URL(await gmail.getAttribute("href"));
+  expect(draft.origin).toBe("https://mail.google.com");
+  expect(draft.pathname).toBe("/mail/");
+  expect(Object.fromEntries(draft.searchParams)).toEqual({
+    view: "cm", fs: "1", to: "admin@customtechbuilt4u.com", su: "Consultation request",
+  });
+  await expect(page.locator("#consultation-copy-email")).toBeHidden();
+}
+
 test.beforeEach(async ({ page }) => {
   // A missing test stub must never send a real inquiry.
   await page.route(endpoint, (route) => route.abort());
@@ -22,6 +40,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("the short form asks only for the chosen contact method and optional context", async ({ page }) => {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact 4u Digital.");
   const form = page.locator("#consultation-request");
   await expect(form).toBeVisible();
   await expect(form.getByRole("radio")).toHaveCount(4);
@@ -114,6 +133,67 @@ test("changing preference preserves typed details but sends only the selected co
     phone: "", availability: "", message: "I need a simple business website." });
 });
 
+test("email and Gmail drafts retain selected details without inactive contact fields", async ({ page }) => {
+  await enterMinimum(page, "phone");
+  const availability = "Weekday afternoons, Eastern time";
+  const message = "Website & shop details\nKeep the existing domain.";
+  await page.locator("#consultation-availability").fill(availability);
+  await page.locator("#consultation-message").fill(message);
+  await chooseChannel(page, "email");
+  await page.locator("#consultation-email").fill(contact.email);
+
+  for (const channel of ["email", "text"]) {
+    await chooseChannel(page, channel);
+    const mailto = new URL(await page.locator("#consultation-email-fallback").getAttribute("href"));
+    const gmail = new URL(await page.locator("#consultation-gmail-fallback").getAttribute("href"));
+    expect(gmail.origin).toBe("https://mail.google.com");
+    expect(gmail.searchParams.get("view")).toBe("cm");
+    expect(gmail.searchParams.get("to")).toBe(mailto.pathname);
+    expect(gmail.searchParams.get("su")).toBe(mailto.searchParams.get("subject"));
+    expect(gmail.searchParams.get("body")).toBe(mailto.searchParams.get("body"));
+    const body = gmail.searchParams.get("body");
+    expect(body).toContain(`Name: ${contact.name}`);
+    expect(body).toContain(`Preferred contact: ${channel === "email" ? "Email" : "Text"}`);
+    expect(body).toContain(`What I need: ${message}`);
+    expect(body).toContain(channel === "email" ? contact.email : contact.phone);
+    expect(body).not.toContain(channel === "email" ? contact.phone : contact.email);
+    expect(body).not.toContain(availability);
+  }
+  await expect(page.locator("#consultation-result")).toBeHidden();
+});
+
+for (const mode of ["denied", "unavailable"]) {
+  test(`when the clipboard is ${mode}, manual email copying stays available without a false success`, async ({ page }) => {
+    await page.addInitScript((clipboardMode) => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: clipboardMode === "denied" ? {
+          writeText: async () => { throw new Error("Clipboard denied for contact test"); },
+        } : undefined,
+      });
+    }, mode);
+    await page.reload();
+    const copy = page.getByRole("button", { name: "Copy email", exact: true });
+    await expect(copy).toBeVisible();
+    await copy.click();
+    await expect(copy).toBeEnabled();
+    const status = page.locator("#consultation-copy-status");
+    await expect(status).toHaveAttribute("aria-live", "polite");
+    await expect(status).toContainText(/copy.*manually/i);
+    await expect(status).not.toContainText("Email address copied.");
+    await expect(page.locator("#consultation-email-fallback")).toBeVisible();
+    await expect(page.locator("#consultation-result")).toBeHidden();
+  });
+}
+
+test("a blocked contact module leaves the business email and Gmail draft usable", async ({ page }) => {
+  await page.route("**/consultation-request.js*", (route) => route.abort());
+  await page.reload();
+  await expectStaticContactOptions(page);
+  await expect(page.locator("#consultation-request")).toBeHidden();
+  await expect(page.locator("#consultation-result")).toBeHidden();
+});
+
 test("pending requests prevent duplicates, and an uncertain result retains details for a safe retry", async ({ page }) => {
   const requests = [];
   let release;
@@ -198,7 +278,7 @@ test.describe("consultation without JavaScript", () => {
     await expect(page.locator("#request noscript p")).toBeVisible();
     await expect(page.locator("#request noscript p")).toContainText(/phone.*Zoom.*email.*text/i);
     await expect(page.locator("#request noscript a")).toHaveAttribute("href", /^mailto:admin@customtechbuilt4u\.com\?/);
-    await expect(page.locator("#consultation-email-fallback")).toBeVisible();
+    await expectStaticContactOptions(page);
     await expect(page.locator("#consultation-result")).toBeHidden();
   });
 });

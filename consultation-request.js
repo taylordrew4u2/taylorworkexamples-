@@ -12,6 +12,10 @@ if (form) {
   const send = byId("consultation-send");
   const status = byId("consultation-status");
   const fallback = byId("consultation-email-fallback");
+  const gmailFallback = byId("consultation-gmail-fallback");
+  const copyEmail = byId("consultation-copy-email");
+  const copyStatus = byId("consultation-copy-status");
+  const businessEmail = "admin@customtechbuilt4u.com";
   const online = canSendBriefOnline(window.location.hostname);
   let pending = false;
   let lastAnswers = "";
@@ -36,10 +40,17 @@ if (form) {
       answers.availability && `Availability: ${answers.availability}`,
       answers.message && `What I need: ${answers.message}`,
     ].filter((line) => line !== false && line !== "").join("\n");
-    const draft = new URL("mailto:admin@customtechbuilt4u.com");
+    const draft = new URL(`mailto:${businessEmail}`);
     draft.searchParams.set("subject", "Consultation request");
     draft.searchParams.set("body", lines);
     fallback.href = draft.href;
+    const gmailDraft = new URL("https://mail.google.com/mail/");
+    gmailDraft.searchParams.set("view", "cm");
+    gmailDraft.searchParams.set("fs", "1");
+    gmailDraft.searchParams.set("to", businessEmail);
+    gmailDraft.searchParams.set("su", "Consultation request");
+    gmailDraft.searchParams.set("body", lines);
+    gmailFallback.href = gmailDraft.href;
   }
   function updateFields() {
     const selected = channel();
@@ -71,6 +82,23 @@ if (form) {
   }
   form.hidden = false;
   updateFields();
+  copyEmail.addEventListener("click", async () => {
+    copyStatus.textContent = "";
+    if (typeof navigator.clipboard?.writeText !== "function") {
+      copyStatus.textContent = "Copy isn’t available here. Select the email address above and copy it manually.";
+      return;
+    }
+    copyEmail.disabled = true;
+    try {
+      await navigator.clipboard.writeText(businessEmail);
+      copyStatus.textContent = "Email address copied.";
+    } catch {
+      copyStatus.textContent = "The email address could not be copied. Select it above and copy it manually.";
+    } finally {
+      copyEmail.disabled = false;
+    }
+  });
+  copyEmail.hidden = false;
   if (!online) {
     send.textContent = "Open email draft →";
     setStatus("This preview opens an email draft. You choose whether to send it. You can also use the form on customtechbuilt4u.com.");
@@ -111,7 +139,7 @@ if (form) {
       });
       const result = await response.json().catch(() => ({}));
       if (response.status !== 200 || result.ok !== true || result.status !== "sent" || typeof result.reference !== "string" || !result.reference) {
-        const retryMessage = response.status === 429 ? "Please wait a minute before trying again, or email me directly below." : result.status === "uncertain" || response.status === 503 ? "Delivery could not be confirmed. Your details are still here. You can try again or use the email link below." : "Your request could not be sent. Check your details and try again, or use the email link below.";
+        const retryMessage = response.status === 429 ? "Please wait a minute before trying again, or email me directly." : result.status === "uncertain" || response.status === 503 ? "Delivery could not be confirmed. Your details are still here. You can try again or use the email link." : "Your request could not be sent. Check your details and try again, or use the email link.";
         const validation = response.status === 400 && typeof result.message === "string" && result.message.length <= 300;
         throw Object.assign(new Error(validation ? result.message : retryMessage), { field: validation ? result.field : undefined });
       }
@@ -127,7 +155,7 @@ if (form) {
       byId("consultation-result").hidden = false;
       byId("consultation-result").focus();
     } catch (error) {
-      setStatus(error.name === "AbortError" ? "Delivery could not be confirmed. Your details are still here. You can try again or email me below." : error.message || "Your request could not be sent. Please try again or email me below.", "error");
+      setStatus(error.name === "AbortError" ? "Delivery could not be confirmed. Your details are still here. You can try again or email me directly." : error.message || "Your request could not be sent. Please try again or email me directly.", "error");
       setPending(false);
       ({ name, email, phone, message, availability }[error.field])?.focus();
     } finally {

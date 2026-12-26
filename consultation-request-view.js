@@ -3,6 +3,16 @@ import { escape } from "./render-projects.js";
 
 export function renderConsultationRequest() {
   return `<section id="request" class="consultation-request-section" aria-label="Request a consultation">
+    <aside class="consultation-direct-contact" aria-label="Email 4u Digital">
+      <p class="consultation-direct-title">Email 4u Digital</p>
+      <a id="consultation-email-fallback" class="consultation-email-address" href="mailto:admin@customtechbuilt4u.com?subject=Consultation%20request">admin@customtechbuilt4u.com</a>
+      <div class="consultation-direct-actions">
+        <button id="consultation-copy-email" class="consultation-direct-button" type="button" hidden>Copy email</button>
+        <a id="consultation-gmail-fallback" class="consultation-direct-button" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=admin%40customtechbuilt4u.com&amp;su=Consultation%20request" target="_blank" rel="noopener noreferrer">Open in Gmail<span class="sr-only"> (opens an unsent draft in a new tab)</span></a>
+      </div>
+      <p class="consultation-hint">Email links open a draft for you to review and send.</p>
+      <p id="consultation-copy-status" class="consultation-copy-status" role="status" aria-live="polite"></p>
+    </aside>
     <form id="consultation-request" class="consultation-request" hidden>
       <fieldset class="consultation-channel-fieldset">
         <legend>How would you like to connect?</legend>
@@ -20,6 +30,5 @@ export function renderConsultationRequest() {
     </form>
     <noscript><p>Choose phone, Zoom, email, or text in an email to <a class="text-link" href="mailto:admin@customtechbuilt4u.com?subject=Consultation%20request">admin@customtechbuilt4u.com</a>. Include your name and the email address or phone number you’d like me to use. No account or appointment time is needed to ask.</p></noscript>
     <section id="consultation-result" class="consultation-result" tabindex="-1" aria-labelledby="consultation-result-title" hidden><h2 id="consultation-result-title">Your request is on its way.</h2><p id="consultation-result-message"></p><p id="consultation-reference" class="consultation-hint"></p><a class="text-link" href="../work/">Explore the work <span aria-hidden="true">→</span></a></section>
-    <p class="consultation-fallback">Prefer your own email app? <a id="consultation-email-fallback" class="text-link" href="mailto:admin@customtechbuilt4u.com?subject=Consultation%20request">Email me directly</a>.</p>
   </section>`;
 }
