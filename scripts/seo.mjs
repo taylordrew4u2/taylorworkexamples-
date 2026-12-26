@@ -380,12 +380,25 @@ function projectBriefPage() {
   return { ...page, html: frame(page, content) };
 }
 
+function articleComparison({ columns, rows }, sectionId) {
+  return `<div class="table-scroll" role="region" aria-labelledby="${sectionId}" tabindex="0">
+    <table>
+      <thead><tr>${columns.map((label) => `<th scope="col">${escape(label)}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(([label, ...options]) => `<tr><th scope="row">${escape(label)}</th>${options.map((value) => `<td>${escape(value)}</td>`).join("")}</tr>`).join("")}</tbody>
+    </table>
+  </div>`;
+}
+
 function articlePage(article) {
   const route = `/insights/${article.slug}/`;
-  const page = { path: route, title: article.metaTitle, description: article.description, article: { ...article, modified: "2026-10-26" }, modified: "2026-10-26", faq: article.faq,
+  const modified = article.contentModified || "2026-10-26";
+  const page = { path: route, title: article.metaTitle, description: article.description, article: { ...article, modified }, modified, faq: article.faq,
     breadcrumbs: [{ name: "Business guides", path: "/insights/" }, { name: article.title, path: route }],
   };
-  const sections = article.sections.map(({ heading, text, paragraphs }, index) => `<section id="guide-section-${index + 1}" class="page-section"><h2>${escape(heading)}</h2>${(paragraphs || [text]).filter(Boolean).map((paragraph) => `<p>${escape(paragraph)}</p>`).join("")}</section>`).join("");
+  const sections = article.sections.map(({ heading, text, paragraphs, comparison }, index) => {
+    const id = `guide-section-${index + 1}`;
+    return `<section id="${id}" class="page-section"><h2${comparison ? ` id="${id}-title"` : ""}>${escape(heading)}</h2>${(paragraphs || [text]).filter(Boolean).map((paragraph) => `<p>${escape(paragraph)}</p>`).join("")}${comparison ? articleComparison(comparison, `${id}-title`) : ""}</section>`;
+  }).join("");
   const contents = `<nav class="article-contents" aria-label="Guide sections"><p class="eyebrow">IN THIS GUIDE</p><ol>${article.sections.map(({ heading }, index) => `<li><a href="#guide-section-${index + 1}">${escape(heading)}</a></li>`).join("")}</ol></nav>`;
   const readingGuide = article.businessType
     ? `<div class="industry-guide-sidebar"><aside class="industry-guide-summary" aria-label="${escape(article.businessLabel)} website essentials"><span class="business-guide-icon">${businessIcon(article.businessType)}</span><p class="eyebrow">AT A GLANCE</p><p class="industry-guide-takeaway">${escape(article.takeaway)}</p><ul role="list">${article.essentials.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></aside><details class="industry-contents"><summary>Jump to a section <span aria-hidden="true">+</span></summary>${contents}</details></div>`
@@ -409,11 +422,19 @@ function articlePage(article) {
 function localPage() {
   const route = "/new-york-city/";
   const page = { path: route, title: localConsultation.metaTitle, description: localConsultation.description,
-    service: localConsultation, local: true, modified: "2026-11-21", faq: localConsultation.faq,
+    service: localConsultation, local: true, modified: "2026-12-26", faq: localConsultation.faq,
     breadcrumbs: [{ name: "Website development in NYC", path: route }],
   };
   const content = intro("NEW YORK CITY", localConsultation.heading, localConsultation.intro,
     `<div class="page-actions">${bookingLink()}<a class="text-link" href="mailto:${site.email}">${site.email} ↗</a></div>${bookingDestinationNote()}`) +
+    `<section class="page-section" aria-labelledby="local-examples-title">
+      <h2 id="local-examples-title">What should visitors be able to do?</h2>
+      <p>Filter shirts by style or request a visit. Open a project and select “Try demo” to walk through it with sample data. Neither demo places an order or books an appointment.</p>
+      <nav class="related-links" aria-label="NYC website examples">
+        <a href="${local(route, `work/${projectSlugs.toographic4u}/`)}">Too Graphic 4U storefront demo</a>
+        <a href="${local(route, `work/${projectSlugs.tlcmassagewellness}/`)}">TLC Massage appointment demo</a>
+      </nav>
+    </section>` +
     `<section class="page-section local-meeting-choices" aria-labelledby="meeting-choices-title"><h2 id="meeting-choices-title">Choose how we work through it.</h2><div class="page-columns"><article><h3>Connect your way.</h3><p>Choose phone, Zoom, email, or text. Bring a rough idea, a question, or an example of something you want to make easier. For calls, we’ll agree a time together.</p></article><article><h3>Arrange a visit in NYC.</h3><p>We can walk through your space if you’re unsure what you need or the technology has to fit a specific workflow. Visits are available in Manhattan, Brooklyn, and parts of Queens.</p></article></div></section>` +
     `<section class="page-section" aria-labelledby="consultation-examples-title"><h2 id="consultation-examples-title">See the space before deciding on the software.</h2><p>${escape(localConsultation.visitExample)}</p><div class="faq-list local-preparation"><details class="faq-item"><summary>What should I bring to the consultation?</summary><p>${escape(localConsultation.preparation)}</p></details><details class="faq-item"><summary>What happens after we talk?</summary><p>${escape(localConsultation.afterConsultation)}</p></details></div></section>` +
     `<section class="page-section"><h2>What could we build for your business?</h2><nav class="related-links" aria-label="Local development services">${localConsultation.serviceSlugs.map((slug) => services.find((service) => service.slug === slug)).filter(Boolean).map((service) => `<a href="${local(route, `services/${service.slug}/`)}">${escape(service.title)}</a>`).join("")}</nav><p>See how a booking or ordering workflow could be scoped before committing to a build.</p><nav class="related-links" aria-label="Business workflow guides"><a href="${local(route, "insights/salon-booking-website/")}">Planning a salon booking website</a><a href="${local(route, "insights/restaurant-ordering-app/")}">Planning restaurant online ordering</a><a href="${local(route, "work/")}">The 4u Digital project portfolio</a></nav></section>` +
@@ -487,22 +508,25 @@ function offerPage() {
 function servicePage(service) {
   const route = `/services/${service.slug}/`;
   const page = { path: route, title: service.metaTitle, description: service.description, service, faq: service.faq,
-    modified: "2026-12-22",
+    modified: [service.modified, "2026-12-22"].sort().at(-1),
     breadcrumbs: [{ name: "Services", path: "/services/" }, { name: service.title, path: route }],
   };
   const examples = service.projectIds.map((id) => projects.find((project) => project.id === id)).filter(Boolean);
   const leadingExamples = examples.slice(0, 2);
   const remainingExamples = examples.slice(leadingExamples.length);
   const exampleCard = (project) => {
-    const status = project.id === "usbmic" ? "Desktop release candidate. Physical-microphone validation is pending." : project.id === "FreeScript" ? "Signed Mac release. Not notarized." : project.demoLabel === "App Store" ? "Available on the App Store." : "";
+    const status = project.id === "tlcmassagewellness" ? "Wellness demo with sample appointment requests." : project.id === "usbmic" ? "Desktop release candidate. Physical-microphone validation is pending." : project.id === "FreeScript" ? "Signed Mac release. Not notarized." : project.demoLabel === "App Store" ? "Available on the App Store." : "";
     return `<article class="service-example" data-project-id="${escape(project.id)}"><a class="service-example-link" href="${local(route, `work/${projectSlugs[project.id]}/`)}" aria-labelledby="service-example-${escape(projectSlugs[project.id])}"><div class="service-example-heading">${iconFor(project, route)}<h3 id="service-example-${escape(projectSlugs[project.id])}">${escape(project.title)}</h3></div><div class="service-example-image"><img class="service-example-artwork" src="${local(route, project.image.replace(/^\.\//, ""))}" alt="${escape(project.imageAlt)}" width="${project.imageWidth}" height="${project.imageHeight}" loading="lazy" decoding="async" /></div><p class="service-example-caption">${escape(project.imageLabel || "Project image")}</p><p class="service-example-purpose">${escape(project.purpose)}</p>${status ? `<p class="service-example-status">${escape(status)}</p>` : ""}<span class="text-link">See how it works <span aria-hidden="true">→</span></span></a></article>`;
   };
+  const localLink = service.topic === "website"
+    ? `<a class="text-link" href="${local(route, "new-york-city/")}">Website design in NYC <span aria-hidden="true">→</span></a>`
+    : "";
   const storeProof = service.slug === "app-development" ? `<p class="service-opening-proof"><a class="text-link" href="${local(route, "work/")}#app-store-proof">3 apps published on the App Store <span aria-hidden="true">↗</span></a></p>` : "";
   const websiteOffer = launchOffer.serviceSlugs.includes(service.slug) ? `<aside class="service-website-offer service-offer-quiet"><p><strong>Website packages:</strong> ${escape(launchOffer.intro)} Scope and price agreed before building.</p><a class="text-link" href="${local(route, "offer/")}">See the website packages <span aria-hidden="true">→</span></a></aside>` : "";
   const content = intro("", serviceChoices[service.slug].title, service.intro, `<div class="page-actions">${bookingLink()}<a class="text-link" href="#examples">See project examples <span aria-hidden="true">↓</span></a></div>${bookingDestinationNote()}<ul class="service-capabilities" aria-label="What this service can include">${serviceChoices[service.slug].capabilities.map((capability) => `<li>${escape(capability)}</li>`).join("")}</ul>${storeProof}`) +
-    `<section id="examples" class="page-section service-examples"><h2>Project examples</h2><p>${/salon|restaurant/.test(service.slug) ? "Related personal projects, not salon or restaurant client work. Your own workflow would be designed with you." : "Personal projects. Open one to see what it does."}</p><div class="service-example-grid">${leadingExamples.map(exampleCard).join("")}</div>${remainingExamples.length ? `<nav class="related-links service-more-projects" aria-label="More related project examples">${remainingExamples.map((project) => `<a href="${local(route, `work/${projectSlugs[project.id]}/`)}">${escape(project.title)} <span aria-hidden="true">→</span></a>`).join("")}</nav>` : ""}<details class="service-details service-evidence"><summary>About these examples</summary><p>${escape(service.proofIntro)}</p></details></section>` +
+    `<section id="examples" class="page-section service-examples"><h2>Project examples</h2><p>${/salon|restaurant/.test(service.slug) ? "Related personal projects, not salon or restaurant client work. Your own workflow would be designed with you." : "Personal projects. Open one to see what it does."}</p><div class="service-example-grid">${leadingExamples.map(exampleCard).join("")}</div>${remainingExamples.length ? `<nav class="related-links service-more-projects" aria-label="More related project examples">${remainingExamples.map((project) => `<a href="${local(route, `work/${projectSlugs[project.id]}/`)}">${escape(project.title)}${project.id === "toographic4u" ? " storefront demo" : ""} <span aria-hidden="true">→</span></a>`).join("")}</nav>` : ""}<details class="service-details service-evidence"><summary>About these examples</summary><p>${escape(service.proofIntro)}</p></details></section>` +
     websiteOffer +
-    `<section class="page-section service-planning" aria-labelledby="service-planning-title"><h2 id="service-planning-title">Before work starts</h2><p>We agree on the work, price, and timeline in writing.</p><p class="service-pricing-link"><a class="text-link" href="${local(route, "pricing/")}">How quotes work <span aria-hidden="true">→</span></a></p><details id="service-fit" class="service-details"><summary>What this can include</summary><div class="service-reading">${service.when.map(({ title, text }) => `<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details><details id="service-scope" class="service-details"><summary>Planning your scope</summary><div class="service-reading">${service.scope.map(({ title, text }) => `<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details></section>` +
+    `<section class="page-section service-planning" aria-labelledby="service-planning-title"><h2 id="service-planning-title">Before work starts</h2><p>We agree on the work, price, and timeline in writing.</p><p class="service-pricing-link"><a class="text-link" href="${local(route, "pricing/")}">How quotes work <span aria-hidden="true">→</span></a>${localLink}</p><details id="service-fit" class="service-details"><summary>What this can include</summary><div class="service-reading">${service.when.map(({ title, text }) => `<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details><details id="service-scope" class="service-details"><summary>Planning your scope</summary><div class="service-reading">${service.scope.map(({ title, text }) => `<article><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details></section>` +
     `<details id="client-care" class="service-details service-care"><summary>Code ownership, guarantee &amp; support</summary><p>Your custom code is 100% yours. Client work stays private unless you give permission. Every project includes the 30-day money-back guarantee after the completed product launches.</p><a class="text-link" href="${local(route, "guarantee/")}">Guarantee, refunds &amp; support <span aria-hidden="true">→</span></a><div class="service-reading">${clientCare.sections.map(({ id, title, text }) => `<article data-client-care="${escape(id)}"><h3>${escape(title)}</h3><p>${escape(text)}</p></article>`).join("")}</div></details>` +
     faqBlock(`Questions about ${service.title.toLowerCase()}`, service.faq, "service-questions") +
     `<details class="service-details service-other-options"><summary>Still comparing your options?</summary><p>A website, browser app, and native app solve different problems.</p><nav class="related-links" aria-label="Service planning guides"><a href="${local(route, "guides/website-or-app/")}">Compare websites and apps <span aria-hidden="true">→</span></a>${service.guideSlug ? `<a href="${local(route, `insights/${service.guideSlug}/`)}">${service.topic === "salon" ? "Salon booking" : "Restaurant ordering"} planning guide <span aria-hidden="true">→</span></a>` : ""}</nav><nav class="related-links" aria-label="Other development services">${services.filter((other) => other.slug !== service.slug).map((other) => `<a href="${local(route, `services/${other.slug}/`)}">${escape(other.serviceLabel)}</a>`).join("")}</nav></details>` +
@@ -568,7 +592,7 @@ function projectPage(project) {
 
 function guidePage() {
   const route = "/guides/website-or-app/";
-  const page = { path: route, title: guide.metaTitle, description: guide.description, modified: "2026-11-20", faq: guide.faq,
+  const page = { path: route, title: guide.metaTitle, description: guide.description, modified: "2026-12-26", faq: guide.faq,
     breadcrumbs: [{ name: "Website or app?", path: route }],
   };
   const content = intro("", guide.title, guide.intro) +
@@ -576,14 +600,14 @@ function guidePage() {
     guide.sections.map(({ heading, text }) => `<section class="page-section"><h2>${escape(heading)}</h2><p>${escape(text)}</p></section>`).join("") +
     faqBlock("Questions about choosing a website or app", guide.faq) +
     `<aside class="page-callout"><h2>Tell 4u Digital what needs to work better.</h2><p>You don’t need to arrive with a platform choice. Describe the users and the task, and we can choose a sensible starting point.</p><div class="page-actions">${bookingLink()}${inquiry("general", "Email a quick question", "", "text-link")}</div></aside>` +
-    `<p class="content-review">Reviewed October 26, 2026 · 4u Digital development services. A comparison of websites, browser apps, native apps, and custom business software.</p>`;
+    `<p class="content-review">A guide from 4u Digital. A comparison of websites, browser apps, native apps, and custom business software.</p>`;
   return { ...page, html: frame(page, content) };
 }
 
 export async function generateSEO(output) {
   const home = { path: "/", title: "Website Design & Development | 4u Digital",
     description: "Work directly with a web design artist on your business website, online shop, or personal portfolio. Explore past projects and book a consultation with 4u Digital.",
-    modified: "2026-12-22",
+    modified: "2026-12-26",
   };
   let html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   html = html.replace(/<head>[\s\S]*?<\/head>/, pageHead(home, true));

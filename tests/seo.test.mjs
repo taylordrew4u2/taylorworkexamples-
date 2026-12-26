@@ -352,7 +352,7 @@ test("structured data points to the canonical business and matches visible servi
       assert.equal(schema.mainEntityOfPage["@id"], page["@id"]);
       assert.equal(page.mainEntity["@id"], schema["@id"]);
       assert.equal(schema.datePublished, article.published || site.published);
-      assert.equal(schema.dateModified, "2026-10-26", `${route}: the opening and shared navigation were updated`);
+      assert.equal(schema.dateModified, article.slug === "restaurant-ordering-app" ? "2026-12-26" : "2026-10-26", `${route}: article revision date`);
       assert.equal(metadata(html, "article:modified_time")[0].content, schema.dateModified);
       assert.ok(schema.dateModified >= schema.datePublished, `${route}: modification does not precede publication`);
       assert.deepEqual(tags(html, "time").map((tag) => tag.datetime), [schema.datePublished]);
@@ -578,7 +578,7 @@ test("salon and restaurant services explain the business workflow and connect to
     assert.equal(title(html), service.metaTitle);
     assert.equal(h1s(html)[0], serviceHeadings[service.slug]);
     assert.equal(metadata(html, "description")[0]?.content, service.description);
-    assert.equal(sitemapDates.get(route), "2026-12-22");
+    assert.equal(sitemapDates.get(route), "2026-12-26");
     assert.ok(linksTo(homeServices, "/", "/services/web-app-development/"), "homepage gives a clear general workflow starting point");
     assert.ok(linksTo(documents.get("/services/"), "/services/", route), `${service.title}: service directory entry`);
     for (const content of [service.intro, service.proofIntro, ...service.when.flatMap(({ title, text }) => [title, text]),
@@ -599,20 +599,46 @@ test("salon and restaurant services explain the business workflow and connect to
     assert.ok(serviceGuide, `${service.title}: the planning guide remains part of the published collection`);
     assert.ok(linksTo(html, route, guideRoute), `${service.title}: relevant planning guide`);
     assert.ok(linksTo(documents.get(guideRoute), guideRoute, route), `${service.title}: guide links back to the service`);
-    assert.equal(sitemapDates.get(guideRoute), "2026-12-15");
+    assert.equal(sitemapDates.get(guideRoute), serviceGuide.contentModified || "2026-12-15");
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] || "";
     assert.ok(!tags(main, "a").some((tag) => tag.href?.startsWith("mailto:")),
       `${service.title}: the service uses direct booking without a competing email request`);
   }
-  for (const article of articles.filter((entry) => !entry.modified)) {
+  for (const article of articles.filter((entry) => !entry.modified && !entry.contentModified)) {
     assert.equal(sitemapDates.get(`/insights/${article.slug}/`), "2026-12-15",
       `${article.title}: the generated opening and navigation changed while the publication date remains unchanged`);
   }
 
+  const revised = new Set([
+    "/", "/new-york-city/", "/services/website-development/", "/services/web-app-development/",
+    "/services/salon-booking-app-development/", "/services/restaurant-ordering-app-development/",
+    "/insights/restaurant-ordering-app/", "/guides/website-or-app/",
+  ]);
   for (const route of routes) {
-    const expectedModified = route.startsWith("/services/") || ["/", "/pricing/", "/offer/", "/project-brief/", "/work/", "/work/taylor-drew-comedy/", "/work/hvac-code-check/", "/work/too-graphic-4u/", "/work/role-call/", "/work/dictype/", "/work/bleepkit/", "/work/vlognudge/"].includes(route) ? "2026-12-22" : route.startsWith("/work/") ? "2026-12-20" : "2026-12-15";
+    const expectedModified = revised.has(route) ? "2026-12-26" : route.startsWith("/services/") || ["/", "/pricing/", "/offer/", "/project-brief/", "/work/", "/work/taylor-drew-comedy/", "/work/hvac-code-check/", "/work/too-graphic-4u/", "/work/role-call/", "/work/dictype/", "/work/bleepkit/", "/work/vlognudge/"].includes(route) ? "2026-12-22" : route.startsWith("/work/") ? "2026-12-20" : "2026-12-15";
     assert.equal(sitemapDates.get(route), expectedModified, `${route}: the modification date reflects its latest content change`);
   }
+});
+
+test("shop and service owners can reach relevant demos and planning guidance through static links", () => {
+  const targets = {
+    "/": ["/new-york-city/"],
+    "/new-york-city/": ["/work/too-graphic-4u/", "/work/tlc-massage-wellness/"],
+    "/services/website-development/": ["/work/too-graphic-4u/", "/new-york-city/"],
+    "/services/salon-booking-app-development/": ["/work/tlc-massage-wellness/"],
+    "/services/web-app-development/": ["/work/briefbooth/", "/work/hvac-code-check/"],
+    "/guides/website-or-app/": ["/services/website-development/", "/services/web-app-development/"],
+  };
+  for (const [route, destinations] of Object.entries(targets)) {
+    const main = documents.get(route).match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)[1];
+    const links = tags(main, "a").filter(({ href }) => href && sameSite(href, route));
+    for (const target of destinations) {
+      assert.ok(links.some(({ href }) => pathname(href, route) === target), `${route} links to ${target}`);
+    }
+  }
+  const comparison = documents.get("/insights/restaurant-ordering-app/").match(/<table>([\s\S]*?)<\/table>/)[1];
+  assert.deepEqual(tags(comparison, "th").map(({ scope }) => scope), ["col", "col", "col", "row", "row", "row"]);
+  assert.match(text(comparison), /One location.*Several locations.*Menu.*Pickup.*Staff/i);
 });
 
 test("minimal portfolio cards explain each personal project and keep fuller business context on its case page", () => {

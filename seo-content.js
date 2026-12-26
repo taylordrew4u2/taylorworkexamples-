@@ -15,11 +15,11 @@ export const services = [
     slug: "website-development",
     title: "Websites",
     serviceLabel: "Websites",
-    modified: "2026-12-20",
-    metaTitle: "Business & Personal Website Design | 4u Digital",
-    description: "Website design and development for businesses and individuals: company websites, online shops, and personal portfolios. View examples and discuss your project.",
+    modified: "2026-12-26",
+    metaTitle: "Small Business & Personal Website Design | 4u Digital",
+    description: "Explore small business website design, online shops and personal portfolios. Try a storefront or appointment demo and discuss your site with 4u Digital.",
     heading: "Website design & development.",
-    intro: "I design and build business websites, online shops, and personal portfolios. Start a new site or improve one you already have.",
+    intro: "I design and build small business websites, online shops, and personal portfolios. Start a new site or improve one you already have.",
     eyebrow: "WEBSITES",
     topic: "website",
     when: [
@@ -50,8 +50,8 @@ export const services = [
         text: "We agree the domain, hosting, email, booking connections, and ongoing costs before building. Page titles and descriptions can be included; search rankings are not guaranteed.",
       },
     ],
-    projectIds: ["micro-short-website", "tlcmassagewellness", "PinsAndNeedlesComedyWebsite", "taylordrewwebsite"],
-    proofIntro: "Micro-short is a film website. TLC Massage Wellness is a service-business website demo. Pins & Needles Comedy is a show website. Taylor Drew Comedy is a personal performer website. These are personal projects; each page explains its images and context.",
+    projectIds: ["micro-short-website", "tlcmassagewellness", "toographic4u", "PinsAndNeedlesComedyWebsite", "taylordrewwebsite"],
+    proofIntro: "Micro-short is a film website. TLC Massage Wellness shows a sample appointment request. Too Graphic 4U lets you filter shirts and review a shopping bag in a demo. Pins & Needles Comedy is a show website. Taylor Drew Comedy is a personal performer website. These are personal projects; each page explains its images and context.",
     faq: [
       {
         question: "Do I need finished copy?",
@@ -75,11 +75,11 @@ export const services = [
     slug: "web-app-development",
     title: "Web apps",
     serviceLabel: "Web apps",
-    modified: "2026-11-20",
-    metaTitle: "Web App Development for Business Workflows | 4u Digital",
-    description: "Custom tools that work in a browser, including booking systems, customer portals, and shared team tools. See 4u Digital projects.",
+    modified: "2026-12-26",
+    metaTitle: "Custom Web App Development for Businesses | 4u Digital",
+    description: "Explore custom web app development for bookings, searchable directories and customer portals. Try a consultation request or a code lookup with sample data.",
     heading: "Web apps.",
-    intro: "I build tools people use in a web browser: booking systems, customer portals, and shared team tools.",
+    intro: "I build booking systems, customer portals and lookup tools that run in a browser. Try requesting a consultation in BriefBooth or looking up an equipment code in HVACCodeCheck.",
     eyebrow: "WEB APPS",
     topic: "web-app",
     when: [
@@ -110,8 +110,8 @@ export const services = [
         text: "We check whether your email, payment service, or database supports the connections you need, then agree setup and running costs.",
       },
     ],
-    projectIds: ["BriefBooth.com", "nycstandupopenmicmaster", "the-trip-handler", "Showrunner-ICanRunAShow", "Bill-Spilt"],
-    proofIntro: "Examples include consultation booking, an open-mic directory, group-trip planning, show management, and shared expenses. These are personal projects; their galleries label demo screens and product artwork.",
+    projectIds: ["BriefBooth.com", "HVACCodeCheck", "nycstandupopenmicmaster", "the-trip-handler", "Showrunner-ICanRunAShow", "Bill-Spilt"],
+    proofIntro: "Examples include consultation booking, an equipment code lookup, an open-mic directory, group-trip planning, show management, and shared expenses. These are personal projects; their galleries label demo screens and product artwork.",
     faq: [
       {
         question: "What is a web app?",
@@ -255,12 +255,12 @@ export const services = [
     slug: "salon-booking-app-development",
     title: "Salon booking app development",
     serviceLabel: "Salon bookings",
-    modified: "2026-10-23",
+    modified: "2026-12-26",
     guideSlug: "salon-booking-website",
-    metaTitle: "Custom Salon Booking Apps & Websites | 4u Digital",
+    metaTitle: "Salon Booking Website Design & App Development | 4u Digital",
     description: "Custom salon booking websites and apps for services, staff, appointment requests, and schedule management. Discuss your booking workflow with 4u Digital.",
     heading: "Make booking fit the way your salon works.",
-    intro: "I design and build salon booking websites and apps around your services and staff. Bring your current booking process, and we’ll work out which parts need a custom build.",
+    intro: "I build salon booking websites and apps around your staff and services. For example, a customer chooses a cut and requests Friday at noon. The stylist checks the schedule and confirms the time or suggests another opening.",
     eyebrow: "SALON BOOKING WEBSITES & APPS",
     topic: "salon",
     when: [
@@ -291,8 +291,8 @@ export const services = [
         text: "A first version could cover choosing a service, requesting a time, and reviewing the request in a staff workspace. We agree the necessary screens, who maintains the service list, and how exceptions are handled. The scope and price are settled before building; hosting and maintenance need an arrangement too.",
       },
     ],
-    projectIds: ["MyGigCalendar", "PinsAndNeedlesComedyWebsite"],
-    proofIntro: "My Gig Calendar shows native scheduling connected to a public calendar. Pins & Needles Comedy connects a public website to audience submissions and producer controls. These are related examples of scheduling, customer-facing information, and operator workflows; they are not salon client projects or evidence of automatic appointment confirmation.",
+    projectIds: ["tlcmassagewellness", "MyGigCalendar", "PinsAndNeedlesComedyWebsite"],
+    proofIntro: "TLC Massage Wellness is a wellness demo with sample appointment requests. My Gig Calendar shows native scheduling connected to a public calendar. Pins & Needles Comedy connects a public website to audience submissions and producer controls. These are related examples of scheduling, customer-facing information, and operator workflows; they are not salon client projects or evidence of automatic appointment confirmation.",
     faq: [
       {
         question: "Do salon customers need to download an app?",
@@ -316,12 +316,12 @@ export const services = [
     slug: "restaurant-ordering-app-development",
     title: "Restaurant ordering app development",
     serviceLabel: "Restaurant ordering",
-    modified: "2026-10-23",
+    modified: "2026-12-26",
     guideSlug: "restaurant-ordering-app",
-    metaTitle: "Custom Restaurant Ordering Apps & Websites | 4u Digital",
+    metaTitle: "Custom Restaurant Ordering App Development | 4u Digital",
     description: "Custom restaurant ordering websites and apps for menus, pickup, staff order queues, and payment workflows. Plan your ordering system with 4u Digital.",
     heading: "Build an ordering flow your restaurant can run.",
-    intro: "I design and build restaurant ordering websites and apps for customers and staff. Bring your menu and current ordering process, and we’ll plan how orders should be placed and handled.",
+    intro: "I design restaurant ordering websites and apps for customers and staff. For example, a customer requests pickup at six. The app shows “Requested” until the kitchen accepts the order. Then the customer sees “Accepted” and the pickup time.",
     eyebrow: "RESTAURANT ORDERING WEBSITES & APPS",
     topic: "restaurant",
     when: [
@@ -378,9 +378,9 @@ export const services = [
 export const guide = {
   slug: "website-or-app",
   title: "Website, app, or business software?",
-  metaTitle: "Website, Web App, or Software? A Practical Guide | 4u Digital",
+  metaTitle: "Website vs. Web App for a Small Business | 4u Digital",
   description: "Compare websites, web apps, native Apple apps, and custom software by the task, users, and device requirements. Find a practical starting point with 4u Digital.",
-  intro: "Start with what people need to do. These four examples show where a website, web app, native app, or custom business software fits.",
+  intro: "A salon can start with a website that lists services, hours and a phone number. When several stylists need to share requests, confirm appointments and track changes, a web app can manage that work alongside the public site.",
   rows: [
     {
       type: "Website",

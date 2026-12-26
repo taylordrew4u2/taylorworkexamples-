@@ -143,8 +143,8 @@ const guides = [
   {
     slug: "restaurant-ordering-app",
     title: "Plan the restaurant order before building the app",
-    metaTitle: "Planning a Restaurant Ordering App | 4u Digital",
-    description: "Define menu options, pickup or delivery, order acceptance, staff handling, payments, and POS access before building a restaurant ordering app.",
+    metaTitle: "Restaurant Ordering App Features by Location | 4u Digital",
+    description: "Compare restaurant ordering app features for one location or several. Plan menu availability, pickup times, staff approvals, payments and POS access.",
     summary: "An ordering app needs a complete path from menu choice to accepted order. Customer screens and restaurant operations should be planned together.",
     intro: "A restaurant ordering app needs to match what happens after someone presses the order button. The menu, fulfillment process, payment status, and staff response all affect the build. 4u Digital can help plan those steps around your restaurant. Related portfolio work demonstrates web-app coordination and payment integration, giving you concrete examples to discuss when defining your ordering workflow.",
     sections: [
@@ -169,6 +169,18 @@ const guides = [
           "A point-of-sale connection depends on the system's available access, documentation, and account setup. Confirm those details before including the integration. Hosting, payment-service costs, staff access, and maintenance also belong in the scope.",
         ],
       },
+      {
+        heading: "Which features change when you add a location?",
+        text: "Walk through a lunch order at each counter. If the two kitchens can run out of different items or offer different pickup times, let customers choose their location before they build an order.",
+        comparison: {
+          columns: ["Decision", "One location", "Several locations"],
+          rows: [
+            ["Menu", "Mark an item sold out for the shop.", "Let each kitchen update its own stock."],
+            ["Pickup", "Show the next available time.", "Show times for the chosen shop and repeat its address at checkout."],
+            ["Staff", "Send requests to one counter.", "Route each request to the selected kitchen for acceptance."],
+          ],
+        },
+      },
     ],
     faq: [
       {
@@ -183,7 +195,7 @@ const guides = [
     serviceSlugs: ["restaurant-ordering-app-development", "web-app-development", "app-development"],
     projectIds: ["the-trip-handler"],
     relatedSlugs: ["restaurant-business-website"],
-    modified: "2026-12-15",
+    contentModified: "2026-12-26",
     closing: "Choose a free 4u Digital consultation by phone, Zoom, email, or text. If you are unsure what to build, or the software needs to fit a particular space or workflow, an NYC in-person consultation can help us work it out. Bring your current ordering process, menu setup, and POS system. We can discuss which part needs a custom build.",
   },
   {
